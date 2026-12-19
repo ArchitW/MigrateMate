@@ -27,7 +27,7 @@ Tickets ordered by build dependency (epic order, then dependency order within ep
 | T-014 | Implement recipe search functionality | [T-013] | P0 | done |
 | T-015 | Implement refresh_recipes MCP tool | [T-003, T-004, T-011, T-012, T-013] | P0 | done |
 | T-016 | Implement search_recipes MCP tool | [T-003, T-004, T-014] | P0 | done |
-| T-017 | Implement get_recipe MCP tool | [T-003, T-004, T-011, T-012, T-013] | P0 | todo |
+| T-017 | Implement get_recipe MCP tool | [T-003, T-004, T-011, T-012, T-013] | P0 | done |
 
 ## Epic E3: Repository Analyzer (13 tickets)
 

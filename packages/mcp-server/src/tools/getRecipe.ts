@@ -1,0 +1,91 @@
+import matter from "gray-matter";
+import { RecipeCache } from "../recipes/recipeCache.js";
+import { getRecipeEntry, loadRecipeIndex } from "../recipes/recipeIndex.js";
+import { buildRawGitHubUrl, GitHubRecipeSource } from "../recipes/githubRecipeSource.js";
+import type { RecipeSource, RecipeSourceConfig } from "../recipes/recipeSource.js";
+import { ERROR_CODES, MigrateMateError } from "../utils/errors.js";
+import type { GetRecipeInput } from "./schemas.js";
+
+export interface GetRecipeOutput {
+  id: string;
+  title: string;
+  frontmatter: Record<string, unknown>;
+  content: string;
+  sourceUrl: string;
+  cached: boolean;
+}
+
+export interface GetRecipeDeps {
+  cache?: RecipeCache;
+  source?: RecipeSource;
+}
+
+function buildRecipeSourceUrl(sourceConfig: Required<RecipeSourceConfig>, recipePath: string): string {
+  const cleanPath = recipePath.replace(/^\/+/, "");
+  const fullPath = cleanPath.startsWith(`${sourceConfig.basePath}/`)
+    ? cleanPath
+    : `${sourceConfig.basePath}/${cleanPath}`;
+  return buildRawGitHubUrl(sourceConfig.repo, sourceConfig.branch, fullPath);
+}
+
+function parseRecipeMarkdown(markdown: string, fallbackTitle: string): { title: string; frontmatter: Record<string, unknown>; content: string } {
+  try {
+    const parsed = matter(markdown);
+    const frontmatter = parsed.data as Record<string, unknown>;
+    const title = typeof frontmatter.title === "string" && frontmatter.title.length > 0 ? frontmatter.title : fallbackTitle;
+    return { title, frontmatter, content: parsed.content };
+  } catch (error) {
+    throw new MigrateMateError(
+      ERROR_CODES.RECIPE_DOWNLOAD_FAILED,
+      `Recipe Markdown could not be parsed: ${error instanceof Error ? error.message : "unknown error"}.`,
+      {}
+    );
+  }
+}
+
+/**
+ * Returns a full recipe by ID, using cached Markdown when available and
+ * downloading it from the recipe source otherwise.
+ */
+export async function handleGetRecipe(input: GetRecipeInput, deps: GetRecipeDeps = {}): Promise<GetRecipeOutput> {
+  const cache = deps.cache ?? new RecipeCache();
+  const index = await loadRecipeIndex(input.ecosystem, cache);
+  const entry = getRecipeEntry(index, input.id);
+  if (!entry) {
+    throw new MigrateMateError(
+      ERROR_CODES.RECIPE_NOT_FOUND,
+      `Recipe "${input.id}" was not found in the ${input.ecosystem} index. Run search_recipes to find valid recipe IDs.`,
+      { id: input.id, ecosystem: input.ecosystem }
+    );
+  }
+
+  const sourceConfig: Required<RecipeSourceConfig> = {
+    repo: index.source.repo,
+    branch: index.source.branch,
+    basePath: index.source.basePath
+  };
+  const sourceUrl = buildRecipeSourceUrl(sourceConfig, entry.path);
+  const source = deps.source ?? new GitHubRecipeSource(sourceConfig);
+
+  let markdown: string | null = null;
+  let cached = false;
+  if (!input.refresh) {
+    markdown = await cache.readRecipe(input.ecosystem, entry.path);
+    cached = markdown !== null;
+  }
+  if (markdown === null) {
+    markdown = await source.getRecipe(entry.path);
+    await cache.writeRecipe(input.ecosystem, entry.path, markdown);
+    cached = false;
+  }
+
+  const parsed = parseRecipeMarkdown(markdown, entry.title);
+  return {
+    id: entry.id,
+    title: parsed.title,
+    frontmatter: parsed.frontmatter,
+    content: parsed.content,
+    sourceUrl,
+    cached
+  };
+}

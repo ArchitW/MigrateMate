@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-017: Implement get_recipe MCP tool
+### T-018: Implement TypeScript types for repository analysis (types.ts)
 - [ ] Status: pending
-- **Done when:** `getRecipe.ts` fetches or reads cached recipe Markdown, parses frontmatter, returns the contract output, and returns `RECIPE_NOT_FOUND` for unknown IDs.
-- **Scope:** `packages/mcp-server/src/tools/getRecipe.ts`, `server.ts` wiring, tests.
+- **Done when:** `analyzers/javascript/types.ts` defines the analysis types matching the tool contract and data models.
+- **Scope:** `packages/mcp-server/src/analyzers/javascript/types.ts`.
 
 ## Bugs
 (none)
 
 ## Done
+### T-017: Implement get_recipe MCP tool
+- [x] Status: done
+- **Evidence:** `getRecipe.ts` reads cache or downloads via RecipeSource, parses frontmatter with gray-matter, and returns contract output; wired in `server.ts`; 4 unit tests passed; package build passed.
+
 ### T-016: Implement search_recipes MCP tool
 - [x] Status: done
 - **Evidence:** `searchRecipes.ts` tool handler loads/validates the index, delegates to `recipeSearch.ts`, and returns `{ matches }`; wired in `server.ts`; 3 unit tests passed; package build passed.
