@@ -82,7 +82,7 @@ Tickets ordered by build dependency (epic order, then dependency order within ep
 | T-049 | Create official recipe: webpack-4-to-5.md | [T-006, T-008] | P0 | done |
 | T-050 | Create official recipe: known-issues-register.md | [T-006, T-008] | P0 | done |
 | T-051 | Create official recipe: migration-readiness-checklist.md | [T-006, T-008] | P0 | done |
-| T-052 | Create official recipe: safe-migration-branching-strategy.md | [T-006, T-008] | P0 | todo |
+| T-052 | Create official recipe: safe-migration-branching-strategy.md | [T-006, T-008] | P0 | done |
 | T-053 | Create README.md with installation and usage instructions | [T-001] | P1 | todo |
 | T-054 | Create CONTRIBUTING.md with recipe contribution guide | [T-001] | P1 | todo |
 | T-055 | Create LICENSE file (MIT) | [T-001] | P1 | todo |

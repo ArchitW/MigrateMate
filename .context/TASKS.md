@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-052: Create official recipe: safe-migration-branching-strategy.md
+### T-053: Create README.md with installation and usage instructions
 - [ ] Status: pending
-- **Done when:** the official recipe exists with complete frontmatter and instructions.
-- **Scope:** `recipes/javascript/practices/safe-migration-branching-strategy.md`, tests if applicable.
+- **Done when:** README.md documents installation, setup, MCP client configuration, tools, and usage.
+- **Scope:** `README.md`.
 
 ## Bugs
 (none)
 
 ## Done
+### T-052: Create official recipe: safe-migration-branching-strategy.md
+- [x] Status: done
+- **Evidence:** `recipes/javascript/practices/safe-migration-branching-strategy.md` created with schema-valid frontmatter, branching model, merge strategy, and rollback procedure; recipe validation tests passed.
+
 ### T-051: Create official recipe: migration-readiness-checklist.md
 - [x] Status: done
 - **Evidence:** `recipes/javascript/practices/migration-readiness-checklist.md` created with schema-valid frontmatter and checklist sections for tests, dependencies, runtime, CI/CD, team, and documentation; recipe validation tests passed.
