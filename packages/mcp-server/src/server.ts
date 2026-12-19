@@ -1,0 +1,166 @@
+import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+
+interface ToolDefinition {
+  name: string;
+  description: string;
+  inputSchema: unknown;
+}
+
+const TOOLS: ToolDefinition[] = [
+  {
+    name: "analyze_repository",
+    description: "Analyzes a local JavaScript/TypeScript repo.",
+    inputSchema: {
+      type: "object",
+      required: ["repoPath"],
+      additionalProperties: false,
+      properties: {
+        repoPath: { type: "string", description: "Absolute or relative path to the repository." },
+        includeFileTree: { type: "boolean", default: false },
+        maxDepth: { type: "number", default: 4 }
+      }
+    }
+  },
+  {
+    name: "refresh_recipes",
+    description: "Downloads the latest recipe index from GitHub.",
+    inputSchema: {
+      type: "object",
+      required: ["ecosystem"],
+      additionalProperties: false,
+      properties: {
+        ecosystem: { type: "string", enum: ["javascript"] },
+        force: { type: "boolean", default: false },
+        source: {
+          type: "object",
+          description: "Optional override for recipe source.",
+          additionalProperties: false,
+          properties: {
+            repo: { type: "string", description: "GitHub repo in owner/name format." },
+            branch: { type: "string", default: "main" },
+            basePath: { type: "string", default: "recipes" }
+          }
+        }
+      }
+    }
+  },
+  {
+    name: "search_recipes",
+    description: "Searches the cached recipe index.",
+    inputSchema: {
+      type: "object",
+      required: ["ecosystem"],
+      additionalProperties: false,
+      properties: {
+        ecosystem: { type: "string", enum: ["javascript"] },
+        query: { type: "string" },
+        category: { type: "string" },
+        tags: { type: "array", items: { type: "string" } },
+        risk: { type: "string", enum: ["low", "medium", "high", "critical"] },
+        status: { type: "string", enum: ["draft", "stable", "deprecated"] }
+      }
+    }
+  },
+  {
+    name: "get_recipe",
+    description: "Downloads or reads a full Markdown recipe.",
+    inputSchema: {
+      type: "object",
+      required: ["ecosystem", "id"],
+      additionalProperties: false,
+      properties: {
+        ecosystem: { type: "string", enum: ["javascript"] },
+        id: { type: "string" },
+        refresh: { type: "boolean", default: false }
+      }
+    }
+  },
+  {
+    name: "recommend_recipes",
+    description: "Analyzes a repo and recommends matching recipes.",
+    inputSchema: {
+      type: "object",
+      required: ["repoPath"],
+      additionalProperties: false,
+      properties: {
+        repoPath: { type: "string" },
+        ecosystem: { type: "string", enum: ["javascript"], default: "javascript" },
+        refreshRecipes: { type: "boolean", default: false },
+        includeDrafts: { type: "boolean", default: false }
+      }
+    }
+  },
+  {
+    name: "generate_migration_plan",
+    description: "Generates an incremental migration plan using repo analysis and selected or recommended recipes.",
+    inputSchema: {
+      type: "object",
+      required: ["repoPath"],
+      additionalProperties: false,
+      properties: {
+        repoPath: { type: "string" },
+        ecosystem: { type: "string", enum: ["javascript"], default: "javascript" },
+        recipeIds: { type: "array", description: "Optional selected recipe IDs. If omitted, recommended recipes are used.", items: { type: "string" } },
+        target: { type: "string", description: "Optional migration target, e.g. node20, react18, next14." },
+        outputFormat: { type: "string", enum: ["json", "markdown"], default: "json" }
+      }
+    }
+  },
+  {
+    name: "generate_report",
+    description: "Writes MigrateMate report files into the target repo.",
+    inputSchema: {
+      type: "object",
+      required: ["repoPath"],
+      additionalProperties: false,
+      properties: {
+        repoPath: { type: "string" },
+        outputPath: { type: "string", default: ".migratemate" },
+        includeRecipes: { type: "boolean", default: true },
+        overwrite: { type: "boolean", default: false }
+      }
+    }
+  }
+];
+
+function structuredError(message: string) {
+  const payload = { error: message };
+  return {
+    content: [{ type: "text", text: JSON.stringify(payload) }],
+    structuredContent: payload,
+    isError: true
+  };
+}
+
+function toolNotImplemented(toolName: string) {
+  return structuredError(`Tool "${toolName}" is not implemented in this ticket`);
+}
+
+export function createServer(): Server {
+  const server = new Server({ name: "migratemate", version: "0.1.0" }, { capabilities: { tools: {} } });
+
+  server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOLS }));
+
+  server.setRequestHandler(CallToolRequestSchema, async (request) => {
+    try {
+      const name = request.params.name;
+      if (!TOOLS.some((tool) => tool.name === name)) {
+        return structuredError(`Unknown tool: ${name}`);
+      }
+      return toolNotImplemented(name);
+    } catch (error) {
+      return structuredError(error instanceof Error ? error.message : "Unknown error");
+    }
+  });
+
+  return server;
+}
+
+export async function startServer(): Promise<void> {
+  console.error("MigrateMate MCP server starting");
+  const server = createServer();
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+}
