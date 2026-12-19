@@ -11,7 +11,10 @@
     "test:unit": "vitest run --passWithNoTests tests/unit",
     "test:integration": "vitest run --passWithNoTests tests/integration",
     "test:coverage": "vitest run --coverage --passWithNoTests",
-    "lint": "pnpm -r run lint"
+    "lint": "pnpm --filter @migratemate/mcp-server run lint",
+    "typecheck": "pnpm --filter @migratemate/mcp-server run typecheck",
+    "validate:recipes": "pnpm --filter @migratemate/mcp-server run validate:recipes",
+    "validate:index": "pnpm --filter @migratemate/mcp-server run validate:index"
   },
   "devDependencies": {
     "typescript": "7.1.2",

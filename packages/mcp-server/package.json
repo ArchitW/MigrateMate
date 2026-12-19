@@ -10,7 +10,11 @@
     "test": "vitest run --passWithNoTests",
     "test:unit": "vitest run --passWithNoTests tests/unit",
     "test:integration": "vitest run --passWithNoTests tests/integration",
-    "test:coverage": "vitest run --coverage --passWithNoTests"
+    "test:coverage": "vitest run --coverage --passWithNoTests",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "validate:recipes": "tsx scripts/validateRecipes.ts recipes",
+    "validate:index": "tsx scripts/validateRecipes.ts index"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
