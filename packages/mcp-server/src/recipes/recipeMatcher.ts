@@ -128,12 +128,14 @@ function scoreRecipe(
   }
 
   let score = 0;
+  let hasStrongMatch = false;
   const evidence: string[] = [];
   const allDependencies = { ...analysis.dependencies, ...analysis.devDependencies };
 
   for (const packageName of applicability.packageDependencies ?? []) {
     if (packageName in analysis.dependencies) {
       score += SCORE_DEPENDENCY;
+      hasStrongMatch = true;
       evidence.push(`Dependency '${packageName}' found in dependencies at version ${analysis.dependencies[packageName]}`);
     }
   }
@@ -141,6 +143,7 @@ function scoreRecipe(
   for (const packageName of applicability.packageDevDependencies ?? []) {
     if (packageName in analysis.devDependencies) {
       score += SCORE_DEV_DEPENDENCY;
+      hasStrongMatch = true;
       evidence.push(
         `Dev dependency '${packageName}' found in devDependencies at version ${analysis.devDependencies[packageName]}`
       );
@@ -153,6 +156,7 @@ function scoreRecipe(
     const actualMajor = parseMajorVersion(analysis.runtime.node);
     if (expectedMajor === undefined || expectedMajor === actualMajor) {
       score += SCORE_RUNTIME_SOURCE;
+      hasStrongMatch = true;
       const sourceLabel = analysis.runtime.sources[0] ?? "package.json";
       evidence.push(`Node.js ${actualMajor ?? analysis.runtime.node} detected in ${sourceLabel}`);
     }
@@ -161,6 +165,7 @@ function scoreRecipe(
     const actualMajor = parseMajorVersion(allDependencies[sourceName]);
     if (expectedMajor === undefined || recipe.source?.versionRange === "*" || expectedMajor === actualMajor) {
       score += SCORE_RUNTIME_SOURCE;
+      hasStrongMatch = true;
       evidence.push(`Source '${sourceName}' matches dependency version ${allDependencies[sourceName]}`);
     }
   }
@@ -171,6 +176,7 @@ function scoreRecipe(
     const found = indicatorTexts.find((entry) => entry.text.toLowerCase().includes(lowerIndicator));
     if (found) {
       score += SCORE_INDICATOR;
+      hasStrongMatch = true;
       evidence.push(`Indicator "${indicator}" found in ${found.label}`);
     }
   }
@@ -193,6 +199,7 @@ function scoreRecipe(
   for (const scriptName of applicability.scripts ?? []) {
     if (analysis.packageJson?.scripts && scriptName in analysis.packageJson.scripts) {
       score += SCORE_SCRIPT;
+      hasStrongMatch = true;
       evidence.push(`Script '${scriptName}' exists in package.json`);
     }
   }
@@ -205,6 +212,9 @@ function scoreRecipe(
     }
   }
 
+  if (!hasStrongMatch) {
+    return { score: 0, evidence: [] };
+  }
   return { score, evidence };
 }
 
