@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-020: Implement package manager detector (packageManagerDetector.ts)
+### T-021: Implement runtime detector (runtimeDetector.ts)
 - [ ] Status: pending
-- **Done when:** `detectPackageManager(repoPath)` detects npm, yarn, pnpm, bun, or unknown from lockfiles and manifest fields.
-- **Scope:** `packages/mcp-server/src/analyzers/javascript/packageManagerDetector.ts`, unit tests.
+- **Done when:** `detectRuntime(repoPath, packageJson)` collects Node versions from engines, .nvmrc, .node-version, Dockerfile, and GitHub Actions with source labels.
+- **Scope:** `packages/mcp-server/src/analyzers/javascript/runtimeDetector.ts`, unit tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-020: Implement package manager detector (packageManagerDetector.ts)
+- [x] Status: done
+- **Evidence:** `detectPackageManager` and `detectPackageManagerInfo` use priority pnpm > yarn > npm > bun and report multiple lockfiles; 3 unit tests passed; package build passed.
+
 ### T-019: Implement package.json analyzer (packageJsonAnalyzer.ts)
 - [x] Status: done
 - **Evidence:** `readPackageJson` parses metadata, scripts, dependencies, and engines; throws `PACKAGE_JSON_NOT_FOUND` / `PACKAGE_JSON_INVALID` / `INVALID_REPO_PATH`; 5 unit tests passed; package build passed.
