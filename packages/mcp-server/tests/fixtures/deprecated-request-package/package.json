@@ -1,0 +1,17 @@
+{
+  "name": "legacy-client",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": "16.x"
+  },
+  "scripts": {
+    "test": "jest"
+  },
+  "dependencies": {
+    "request": "2.88.2"
+  },
+  "devDependencies": {
+    "jest": "29.7.0"
+  }
+}
