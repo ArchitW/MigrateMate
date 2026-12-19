@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-019: Implement package.json analyzer (packageJsonAnalyzer.ts)
+### T-020: Implement package manager detector (packageManagerDetector.ts)
 - [ ] Status: pending
-- **Done when:** `readPackageJson(repoPath)` parses package.json, extracts metadata and dependencies, and throws `PACKAGE_JSON_NOT_FOUND` / `PACKAGE_JSON_INVALID`.
-- **Scope:** `packages/mcp-server/src/analyzers/javascript/packageJsonAnalyzer.ts`, unit tests.
+- **Done when:** `detectPackageManager(repoPath)` detects npm, yarn, pnpm, bun, or unknown from lockfiles and manifest fields.
+- **Scope:** `packages/mcp-server/src/analyzers/javascript/packageManagerDetector.ts`, unit tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-019: Implement package.json analyzer (packageJsonAnalyzer.ts)
+- [x] Status: done
+- **Evidence:** `readPackageJson` parses metadata, scripts, dependencies, and engines; throws `PACKAGE_JSON_NOT_FOUND` / `PACKAGE_JSON_INVALID` / `INVALID_REPO_PATH`; 5 unit tests passed; package build passed.
+
 ### T-018: Implement TypeScript types for repository analysis (types.ts)
 - [x] Status: done
 - **Evidence:** `analyzers/javascript/types.ts` defines all §8.1-8.6 types; package build passed.
