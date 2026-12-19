@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-053: Create README.md with installation and usage instructions
+### T-054: Create CONTRIBUTING.md with recipe contribution guide
 - [ ] Status: pending
-- **Done when:** README.md documents installation, setup, MCP client configuration, tools, and usage.
-- **Scope:** `README.md`.
+- **Done when:** CONTRIBUTING.md documents development setup, recipe contributions, and PR checklist.
+- **Scope:** `CONTRIBUTING.md`.
 
 ## Bugs
 (none)
 
 ## Done
+### T-053: Create README.md with installation and usage instructions
+- [x] Status: done
+- **Evidence:** `README.md` includes description, features, philosophy, installation, MCP client configs for Claude Desktop, Cursor, and VS Code, tool list, usage example, badges, and CONTRIBUTING/LICENSE links.
+
 ### T-052: Create official recipe: safe-migration-branching-strategy.md
 - [x] Status: done
 - **Evidence:** `recipes/javascript/practices/safe-migration-branching-strategy.md` created with schema-valid frontmatter, branching model, merge strategy, and rollback procedure; recipe validation tests passed.
