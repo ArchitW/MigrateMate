@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-039: Implement generate_report MCP tool
+### T-040: Create official recipe: node-12-to-18.md
 - [ ] Status: pending
-- **Done when:** `generateReport.ts` analyzes, recommends, plans, generates 4 Markdown files, and writes them safely.
-- **Scope:** `packages/mcp-server/src/tools/generateReport.ts`, `server.ts` wiring, tests.
+- **Done when:** the official recipe exists with complete frontmatter and instructions.
+- **Scope:** `recipes/javascript/runtime/node-12-to-18.md`, tests if applicable.
 
 ## Bugs
 (none)
 
 ## Done
+### T-039: Implement generate_report MCP tool
+- [x] Status: done
+- **Evidence:** `generateReport.ts` runs analysis, recommendations, planning, report generation, and safe writes; returns repoPath, outputPath, and files; wired in `server.ts`; 3 unit tests passed; package build passed.
+
 ### T-038: Implement safe report file writer
 - [x] Status: done
 - **Evidence:** `reports/reportWriter.ts` writes only under `<repoPath>/.migratemate`, blocks traversal, checks existing files before writing, and respects overwrite; 4 unit tests passed; package build passed.

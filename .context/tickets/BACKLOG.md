@@ -64,7 +64,7 @@ Tickets ordered by build dependency (epic order, then dependency order within ep
 | T-036 | Implement generate_migration_plan MCP tool | [T-003, T-004, T-029, T-013, T-032, T-035] | P0 | done |
 | T-037 | Implement report markdown generators (4 files) | [T-018, T-031, T-034] | P0 | done |
 | T-038 | Implement safe report file writer | [T-010, T-037] | P0 | done |
-| T-039 | Implement generate_report MCP tool | [T-003, T-004, T-029, T-032, T-035, T-037, T-038] | P0 | todo |
+| T-039 | Implement generate_report MCP tool | [T-003, T-004, T-029, T-032, T-035, T-037, T-038] | P0 | done |
 
 ## Epic E6: Recipes & Documentation (18 tickets)
 
