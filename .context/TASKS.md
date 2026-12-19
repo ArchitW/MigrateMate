@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-012: Implement RecipeCache class for local cache management
+### T-013: Implement RecipeIndex loading and validation
 - [ ] Status: pending
-- **Done when:** `RecipeCache` manages index, recipe, and metadata files under `~/.migratemate/cache/recipes/{ecosystem}/` with TTL checks and path safety.
-- **Scope:** `packages/mcp-server/src/recipes/recipeCache.ts`, unit tests.
+- **Done when:** `loadRecipeIndex`, `getRecipeEntry`, and `listRecipes` read the cached index, validate it against `schemas/recipe-index.schema.json`, and return typed results.
+- **Scope:** `packages/mcp-server/src/recipes/recipeIndex.ts`, unit tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-012: Implement RecipeCache class for local cache management
+- [x] Status: done
+- **Evidence:** `RecipeCache` with index/metadata/recipe methods, TTL checks, force bypass, stale fallback, and path safety; 9 unit tests passed; package build passed.
+
 ### T-011: Implement RecipeSource interface and GitHubRecipeSource class
 - [x] Status: done
 - **Evidence:** `recipeSource.ts` and `githubRecipeSource.ts` added; 10 unit tests in `tests/unit/githubRecipeSource.test.ts` passed; package build passed.
