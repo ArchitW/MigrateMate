@@ -10,6 +10,10 @@
 (none)
 
 ## Done
+### T-008: Create initial recipe index (recipes/javascript/index.json)
+- [x] Status: done
+- **Evidence:** `recipes/javascript/index.json` created with both example entries; structural check against `schemas/recipe-index.schema.json` passed.
+
 ### T-007: Create recipe index schema JSON (schemas/recipe-index.schema.json)
 - [x] Status: done
 - **Evidence:** `schemas/recipe-index.schema.json` created from spec §4; node assertion check passed.
