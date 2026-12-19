@@ -44,7 +44,7 @@ Tickets ordered by build dependency (epic order, then dependency order within ep
 | T-026 | Implement CI detector | [T-010, T-018] | P0 | done |
 | T-027 | Implement Docker detector | [T-010, T-018] | P0 | done |
 | T-028 | Implement risk analyzer | [T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027] | P0 | done |
-| T-029 | Implement analyzeJavaScriptRepo orchestrator | [T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028] | P0 | todo |
+| T-029 | Implement analyzeJavaScriptRepo orchestrator | [T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028] | P0 | done |
 | T-030 | Implement analyze_repository MCP tool | [T-003, T-004, T-029] | P0 | todo |
 
 ## Epic E4: Recommendation Engine (3 tickets)

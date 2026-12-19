@@ -15,6 +15,20 @@ export const TEST_FRAMEWORK_DEPENDENCIES = [
 
 const COVERAGE_DEPENDENCIES = ["nyc", "jest", "c8"] as const;
 
+const SCAN_IGNORE_PATTERNS = [
+  "**/node_modules/**",
+  "**/.git/**",
+  "**/dist/**",
+  "**/build/**",
+  "**/coverage/**",
+  "**/.next/**",
+  "**/.nuxt/**",
+  "**/out/**",
+  "**/.cache/**",
+  "**/tmp/**",
+  "**/temp/**"
+];
+
 const TEST_FILE_PATTERNS = [
   "**/*.test.js",
   "**/*.test.ts",
@@ -72,7 +86,7 @@ export async function detectTests(
   const maxDepth = options.maxDepth ?? 4;
   const fileSet = new Set<string>();
   for (const pattern of TEST_FILE_PATTERNS) {
-    const matches = await glob(pattern, { cwd: repoPath, maxDepth });
+    const matches = await glob(pattern, { cwd: repoPath, maxDepth, ignore: SCAN_IGNORE_PATTERNS });
     for (const match of matches) {
       fileSet.add(path.resolve(match));
     }

@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-029: Implement analyzeJavaScriptRepo orchestrator
+### T-030: Implement analyze_repository MCP tool
 - [ ] Status: pending
-- **Done when:** `analyzeJavaScriptRepo(repoPath, options?)` runs all detectors and returns the complete `JavaScriptRepoAnalysis`.
-- **Scope:** `packages/mcp-server/src/analyzers/javascript/analyzeJavaScriptRepo.ts`, unit tests.
+- **Done when:** `analyzeRepository.ts` tool handler validates input, delegates to `analyzeJavaScriptRepo`, and returns the analysis.
+- **Scope:** `packages/mcp-server/src/tools/analyzeRepository.ts`, `server.ts` wiring, tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-029: Implement analyzeJavaScriptRepo orchestrator
+- [x] Status: done
+- **Evidence:** `analyzeJavaScriptRepo` coordinates all detectors, excludes scan directories, and returns full analysis; 4 unit tests passed; package build passed.
+
 ### T-028: Implement risk analyzer (riskAnalyzer.ts)
 - [x] Status: done
 - **Evidence:** `analyzeRisks` and `summarizeRisks` cover all risk dimensions; 4 unit tests passed; package build passed.
