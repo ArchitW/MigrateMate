@@ -6,6 +6,7 @@ import {
   toolInputSchemas,
   type AnalyzeRepositoryInput,
   type GenerateMigrationPlanInput,
+  type GenerateReportInput,
   type GetRecipeInput,
   type RecommendRecipesInput,
   type RefreshRecipesInput,
@@ -14,6 +15,7 @@ import {
 } from "./tools/schemas.js";
 import { handleAnalyzeRepository } from "./tools/analyzeRepository.js";
 import { handleGenerateMigrationPlan } from "./tools/generateMigrationPlan.js";
+import { handleGenerateReport } from "./tools/generateReport.js";
 import { handleGetRecipe } from "./tools/getRecipe.js";
 import { handleRecommendRecipes } from "./tools/recommendRecipes.js";
 import { handleRefreshRecipes } from "./tools/refreshRecipes.js";
@@ -191,6 +193,8 @@ export function createServer(): Server {
           return toToolResult(await handleRecommendRecipes(parsed.data as RecommendRecipesInput));
         case "generate_migration_plan":
           return toToolResult(await handleGenerateMigrationPlan(parsed.data as GenerateMigrationPlanInput));
+        case "generate_report":
+          return toToolResult(await handleGenerateReport(parsed.data as GenerateReportInput));
         default:
           return toolNotImplemented(name);
       }
