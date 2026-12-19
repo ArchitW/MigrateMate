@@ -3,6 +3,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import type { ZodError } from "zod";
 import { toolInputSchemas, type ToolName } from "./tools/schemas.js";
+import { ERROR_CODES, MigrateMateError, toToolError } from "./utils/errors.js";
 
 interface ToolDefinition {
   name: ToolName;
@@ -127,27 +128,22 @@ const TOOLS: ToolDefinition[] = [
   }
 ];
 
-function structuredError(code: string, message: string, details?: Record<string, unknown>) {
-  const payload = { error: { code, message, ...(details ? { details } : {}) } };
-  return {
-    content: [{ type: "text", text: JSON.stringify(payload) }],
-    structuredContent: payload,
-    isError: true
-  };
-}
-
 function validationError(toolName: ToolName, error: ZodError) {
-  return structuredError("INVALID_INPUT", `Invalid input for tool "${toolName}"`, {
-    tool: toolName,
-    issues: error.issues.map((issue) => ({
-      path: issue.path.join("."),
-      message: issue.message
-    }))
-  });
+  return toToolError(
+    new MigrateMateError(ERROR_CODES.INVALID_INPUT, `Invalid input for tool "${toolName}"`, {
+      tool: toolName,
+      issues: error.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message
+      }))
+    })
+  );
 }
 
 function toolNotImplemented(toolName: string) {
-  return structuredError("NOT_IMPLEMENTED", `Tool "${toolName}" is not implemented in this ticket`);
+  return toToolError(
+    new MigrateMateError(ERROR_CODES.NOT_IMPLEMENTED, `Tool "${toolName}" is not implemented in this ticket`)
+  );
 }
 
 export function createServer(): Server {
@@ -159,7 +155,7 @@ export function createServer(): Server {
     try {
       const name = request.params.name;
       if (!TOOLS.some((tool) => tool.name === name)) {
-        return structuredError("UNKNOWN_TOOL", `Unknown tool: ${name}`);
+        return toToolError(new MigrateMateError(ERROR_CODES.UNKNOWN_TOOL, `Unknown tool: ${name}`));
       }
       const toolName = name as ToolName;
       const parsed = toolInputSchemas[toolName].safeParse(request.params.arguments ?? {});
@@ -168,7 +164,7 @@ export function createServer(): Server {
       }
       return toolNotImplemented(name);
     } catch (error) {
-      return structuredError("INTERNAL_ERROR", error instanceof Error ? error.message : "Unknown error");
+      return toToolError(error);
     }
   });
 
