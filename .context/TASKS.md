@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-041: Create official recipe: node-14-to-20.md
+### T-042: Create official recipe: add-characterization-tests.md
 - [ ] Status: pending
 - **Done when:** the official recipe exists with complete frontmatter and instructions.
-- **Scope:** `recipes/javascript/runtime/node-14-to-20.md`, tests if applicable.
+- **Scope:** `recipes/javascript/testing/add-characterization-tests.md`, tests if applicable.
 
 ## Bugs
 (none)
 
 ## Done
+### T-041: Create official recipe: node-14-to-20.md
+- [x] Status: done
+- **Evidence:** `recipes/javascript/runtime/node-14-to-20.md` created with schema-valid frontmatter and all required sections; recipe validation tests passed.
+
 ### T-040: Create official recipe: node-12-to-18.md
 - [x] Status: done
 - **Evidence:** `recipes/javascript/runtime/node-12-to-18.md` created with schema-valid frontmatter, 11 migration steps, and all required sections; recipe validation tests passed.
