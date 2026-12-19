@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-025: Implement build tool detector (buildToolDetector.ts)
+### T-026: Implement CI detector (ciDetector.ts)
 - [ ] Status: pending
-- **Done when:** `detectBuildTools(packageJson, repoPath?)` finds build tools from dependencies and config files.
-- **Scope:** `packages/mcp-server/src/analyzers/javascript/buildToolDetector.ts`, unit tests.
+- **Done when:** `detectCi(repoPath)` detects GitHub Actions workflows and extracts Node versions.
+- **Scope:** `packages/mcp-server/src/analyzers/javascript/ciDetector.ts`, unit tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-025: Implement build tool detector (buildToolDetector.ts)
+- [x] Status: done
+- **Evidence:** `detectBuildTools` detects tools from dependencies and config files; 3 unit tests passed; package build passed.
+
 ### T-024: Implement test detector (testDetector.ts)
 - [x] Status: done
 - **Evidence:** `detectTests` detects frameworks, scripts, files (depth-limited), coverage, and confidence; `glob` gained `maxDepth`; 6 unit tests passed; package build passed.

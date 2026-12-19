@@ -40,7 +40,7 @@ Tickets ordered by build dependency (epic order, then dependency order within ep
 | T-022 | Implement language detector | [T-010, T-018, T-019] | P0 | done |
 | T-023 | Implement framework detector | [T-018, T-019] | P0 | done |
 | T-024 | Implement test detector | [T-010, T-018, T-019] | P0 | done |
-| T-025 | Implement build tool detector | [T-018, T-019] | P0 | todo |
+| T-025 | Implement build tool detector | [T-018, T-019] | P0 | done |
 | T-026 | Implement CI detector | [T-010, T-018] | P0 | todo |
 | T-027 | Implement Docker detector | [T-010, T-018] | P0 | todo |
 | T-028 | Implement risk analyzer | [T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027] | P0 | todo |
