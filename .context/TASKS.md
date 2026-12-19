@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-051: Create official recipe: migration-readiness-checklist.md
+### T-052: Create official recipe: safe-migration-branching-strategy.md
 - [ ] Status: pending
 - **Done when:** the official recipe exists with complete frontmatter and instructions.
-- **Scope:** `recipes/javascript/practices/migration-readiness-checklist.md`, tests if applicable.
+- **Scope:** `recipes/javascript/practices/safe-migration-branching-strategy.md`, tests if applicable.
 
 ## Bugs
 (none)
 
 ## Done
+### T-051: Create official recipe: migration-readiness-checklist.md
+- [x] Status: done
+- **Evidence:** `recipes/javascript/practices/migration-readiness-checklist.md` created with schema-valid frontmatter and checklist sections for tests, dependencies, runtime, CI/CD, team, and documentation; recipe validation tests passed.
+
 ### T-050: Create official recipe: known-issues-register.md
 - [x] Status: done
 - **Evidence:** `recipes/javascript/practices/known-issues-register.md` created with schema-valid frontmatter, template tables, and usage steps; recipe validation tests passed.
