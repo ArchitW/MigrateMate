@@ -1,0 +1,257 @@
+import { minimatch } from "minimatch";
+import type { JavaScriptRepoAnalysis } from "../analyzers/javascript/types.js";
+import type {
+  RecommendationConfidence,
+  RecommendationPriority,
+  RecipeRecommendation
+} from "./recipeMatcherTypes.js";
+import type { RecipeIndex, RecipeIndexEntry, RecipeRisk } from "./recipeTypes.js";
+
+const SCORE_DEPENDENCY = 50;
+const SCORE_DEV_DEPENDENCY = 40;
+const SCORE_RUNTIME_SOURCE = 30;
+const SCORE_INDICATOR = 25;
+const SCORE_FILE = 10;
+const SCORE_SCRIPT = 10;
+const SCORE_TAG = 5;
+
+const PRIORITY_WEIGHT: Record<RecommendationPriority, number> = { low: 1, medium: 2, high: 3 };
+const CONFIDENCE_WEIGHT: Record<RecommendationConfidence, number> = { low: 1, medium: 2, high: 3 };
+const RISK_WEIGHT: Record<RecipeRisk, number> = { low: 1, medium: 2, high: 3, critical: 4 };
+
+function parseMajorVersion(value: string | undefined): number | undefined {
+  if (!value) {
+    return undefined;
+  }
+  const match = /(\d+)/.exec(value.replace(/^[\s^~>=<v]+/, ""));
+  return match?.[1] ? Number.parseInt(match[1], 10) : undefined;
+}
+
+function inferPresentFiles(analysis: JavaScriptRepoAnalysis): string[] {
+  const files = new Set<string>(["package.json"]);
+  if (analysis.docker.detected) {
+    files.add("Dockerfile");
+    files.add("docker-compose.yml");
+  }
+  if (analysis.ci.detected) {
+    files.add(".github/workflows/ci.yml");
+  }
+  if (analysis.languages.includes("typescript")) {
+    files.add("tsconfig.json");
+  }
+  switch (analysis.packageManager) {
+    case "npm":
+      files.add("package-lock.json");
+      break;
+    case "yarn":
+      files.add("yarn.lock");
+      break;
+    case "pnpm":
+      files.add("pnpm-lock.yaml");
+      break;
+    case "bun":
+      files.add("bun.lock");
+      break;
+    default:
+      break;
+  }
+  return [...files];
+}
+
+function buildIndicatorTexts(analysis: JavaScriptRepoAnalysis): Array<{ label: string; text: string }> {
+  const texts: Array<{ label: string; text: string }> = [];
+  if (analysis.docker.nodeImages.length > 0) {
+    texts.push({ label: "Dockerfile", text: analysis.docker.nodeImages.join("\n") });
+  }
+  if (analysis.ci.nodeVersions.length > 0) {
+    texts.push({ label: "GitHub Actions workflows", text: analysis.ci.nodeVersions.join("\n") });
+  }
+  texts.push({
+    label: "package.json",
+    text: JSON.stringify({
+      name: analysis.packageJson?.name,
+      scripts: analysis.packageJson?.scripts,
+      dependencies: analysis.dependencies,
+      devDependencies: analysis.devDependencies
+    })
+  });
+  texts.push({ label: "repository analysis", text: JSON.stringify(analysis) });
+  return texts;
+}
+
+function buildDetectedTagSet(analysis: JavaScriptRepoAnalysis): Set<string> {
+  const tags = new Set<string>();
+  for (const value of [
+    ...analysis.languages,
+    ...analysis.frameworks,
+    ...analysis.buildTools,
+    ...analysis.testing.frameworks,
+    ...Object.keys(analysis.dependencies),
+    ...Object.keys(analysis.devDependencies),
+    analysis.packageManager
+  ]) {
+    if (value && value !== "unknown") {
+      tags.add(value.toLowerCase());
+    }
+  }
+  return tags;
+}
+
+function confidenceFromScore(score: number): RecommendationConfidence {
+  if (score >= 50) {
+    return "high";
+  }
+  if (score >= 25) {
+    return "medium";
+  }
+  return "low";
+}
+
+function priorityFrom(confidence: RecommendationConfidence, risk: RecipeRisk): RecommendationPriority {
+  const riskIsHigh = risk === "high" || risk === "critical";
+  if (confidence === "high" && riskIsHigh) {
+    return "high";
+  }
+  if ((confidence === "high" && risk === "medium") || (confidence === "medium" && riskIsHigh)) {
+    return "medium";
+  }
+  return "low";
+}
+
+function scoreRecipe(
+  recipe: RecipeIndexEntry,
+  analysis: JavaScriptRepoAnalysis
+): { score: number; evidence: string[] } {
+  const applicability = recipe.applicability;
+  if (!applicability) {
+    return { score: 0, evidence: [] };
+  }
+
+  let score = 0;
+  const evidence: string[] = [];
+  const allDependencies = { ...analysis.dependencies, ...analysis.devDependencies };
+
+  for (const packageName of applicability.packageDependencies ?? []) {
+    if (packageName in analysis.dependencies) {
+      score += SCORE_DEPENDENCY;
+      evidence.push(`Dependency '${packageName}' found in dependencies at version ${analysis.dependencies[packageName]}`);
+    }
+  }
+
+  for (const packageName of applicability.packageDevDependencies ?? []) {
+    if (packageName in analysis.devDependencies) {
+      score += SCORE_DEV_DEPENDENCY;
+      evidence.push(
+        `Dev dependency '${packageName}' found in devDependencies at version ${analysis.devDependencies[packageName]}`
+      );
+    }
+  }
+
+  const sourceName = recipe.source?.name?.toLowerCase();
+  if (sourceName === "node" && analysis.runtime.node) {
+    const expectedMajor = parseMajorVersion(recipe.source?.versionRange);
+    const actualMajor = parseMajorVersion(analysis.runtime.node);
+    if (expectedMajor === undefined || expectedMajor === actualMajor) {
+      score += SCORE_RUNTIME_SOURCE;
+      const sourceLabel = analysis.runtime.sources[0] ?? "package.json";
+      evidence.push(`Node.js ${actualMajor ?? analysis.runtime.node} detected in ${sourceLabel}`);
+    }
+  } else if (sourceName && sourceName in allDependencies) {
+    const expectedMajor = parseMajorVersion(recipe.source?.versionRange);
+    const actualMajor = parseMajorVersion(allDependencies[sourceName]);
+    if (expectedMajor === undefined || recipe.source?.versionRange === "*" || expectedMajor === actualMajor) {
+      score += SCORE_RUNTIME_SOURCE;
+      evidence.push(`Source '${sourceName}' matches dependency version ${allDependencies[sourceName]}`);
+    }
+  }
+
+  const indicatorTexts = buildIndicatorTexts(analysis);
+  for (const indicator of applicability.indicators ?? []) {
+    const lowerIndicator = indicator.toLowerCase();
+    const found = indicatorTexts.find((entry) => entry.text.toLowerCase().includes(lowerIndicator));
+    if (found) {
+      score += SCORE_INDICATOR;
+      evidence.push(`Indicator "${indicator}" found in ${found.label}`);
+    }
+  }
+
+  const presentFiles = inferPresentFiles(analysis);
+  const matchedFiles = new Set<string>();
+  for (const pattern of applicability.files ?? []) {
+    for (const file of presentFiles) {
+      if (matchedFiles.has(file)) {
+        continue;
+      }
+      if (minimatch(file, pattern)) {
+        matchedFiles.add(file);
+        score += SCORE_FILE;
+        evidence.push(`File ${file} exists`);
+      }
+    }
+  }
+
+  for (const scriptName of applicability.scripts ?? []) {
+    if (analysis.packageJson?.scripts && scriptName in analysis.packageJson.scripts) {
+      score += SCORE_SCRIPT;
+      evidence.push(`Script '${scriptName}' exists in package.json`);
+    }
+  }
+
+  const detectedTags = buildDetectedTagSet(analysis);
+  for (const tag of recipe.tags) {
+    if (detectedTags.has(tag.toLowerCase())) {
+      score += SCORE_TAG;
+      evidence.push(`Tag '${tag}' matches detected repository metadata`);
+    }
+  }
+
+  return { score, evidence };
+}
+
+/**
+ * Matches recipes against a repository analysis. Draft recipes are excluded
+ * unless includeDrafts is true; deprecated recipes are always excluded.
+ * Recommendations are sorted by priority, confidence, risk, then title.
+ */
+export async function matchRecipes(
+  analysis: JavaScriptRepoAnalysis,
+  recipeIndex: RecipeIndex,
+  includeDrafts = false
+): Promise<RecipeRecommendation[]> {
+  const recommendations: RecipeRecommendation[] = [];
+
+  for (const recipe of recipeIndex.recipes) {
+    if (recipe.status === "deprecated") {
+      continue;
+    }
+    if (recipe.status === "draft" && !includeDrafts) {
+      continue;
+    }
+    const { score, evidence } = scoreRecipe(recipe, analysis);
+    if (score <= 0) {
+      continue;
+    }
+    const confidence = confidenceFromScore(score);
+    const priority = priorityFrom(confidence, recipe.risk);
+    recommendations.push({
+      recipeId: recipe.id,
+      title: recipe.title,
+      priority,
+      confidence,
+      reason: `Matched signals: ${evidence.slice(0, 3).join("; ")}`,
+      evidence,
+      risk: recipe.risk,
+      requiresTests: recipe.requiresTests
+    });
+  }
+
+  recommendations.sort(
+    (a, b) =>
+      PRIORITY_WEIGHT[b.priority] - PRIORITY_WEIGHT[a.priority] ||
+      CONFIDENCE_WEIGHT[b.confidence] - CONFIDENCE_WEIGHT[a.confidence] ||
+      RISK_WEIGHT[b.risk] - RISK_WEIGHT[a.risk] ||
+      a.title.localeCompare(b.title)
+  );
+
+  return recommendations;
+}
