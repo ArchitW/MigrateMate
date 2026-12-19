@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://migratemate.dev/schemas/recipe-index.schema.json",
+  "title": "MigrateMate Recipe Index",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "ecosystem",
+    "generatedAt",
+    "source",
+    "recipes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "examples": ["0.1"]
+    },
+    "ecosystem": {
+      "type": "string"
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "object",
+      "required": ["name", "repo", "branch", "basePath"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "repo": {
+          "type": "string",
+          "examples": ["migratemate/migratemate"]
+        },
+        "branch": {
+          "type": "string",
+          "examples": ["main"]
+        },
+        "basePath": {
+          "type": "string",
+          "examples": ["recipes/javascript"]
+        }
+      }
+    },
+    "recipes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "description",
+          "path",
+          "category",
+          "risk",
+          "status",
+          "requiresTests",
+          "tags"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "risk": {
+            "type": "string",
+            "enum": ["low", "medium", "high", "critical"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["draft", "stable", "deprecated"]
+          },
+          "requiresTests": {
+            "type": "boolean"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "target": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "applicability": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "relatedRecipes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}
