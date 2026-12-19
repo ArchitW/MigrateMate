@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-054: Create CONTRIBUTING.md with recipe contribution guide
+### T-055: Create LICENSE file (MIT)
 - [ ] Status: pending
-- **Done when:** CONTRIBUTING.md documents development setup, recipe contributions, and PR checklist.
-- **Scope:** `CONTRIBUTING.md`.
+- **Done when:** LICENSE contains the MIT license text.
+- **Scope:** `LICENSE`.
 
 ## Bugs
 (none)
 
 ## Done
+### T-054: Create CONTRIBUTING.md with recipe contribution guide
+- [x] Status: done
+- **Evidence:** `CONTRIBUTING.md` includes contribution workflow, recipe PR checklist, code contribution guidelines, and issue reporting steps.
+
 ### T-053: Create README.md with installation and usage instructions
 - [x] Status: done
 - **Evidence:** `README.md` includes description, features, philosophy, installation, MCP client configs for Claude Desktop, Cursor, and VS Code, tool list, usage example, badges, and CONTRIBUTING/LICENSE links.
