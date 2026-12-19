@@ -1,6 +1,15 @@
 # Session Log
 <!-- Format: one entry per session, newest first -->
 
+## [2026-12-19 16:10] session:close
+- agent: buffy/deepseek-v4.1-flash-efficient
+- task: T-058 skill gap detection, universal skill template, scaffold_skill, consent-based submit_skill_pr
+- status: done
+- files changed: templates/skill.md, packages/mcp-server/src/skills/*, packages/mcp-server/src/tools/{scaffoldSkill,submitSkillPr,schemas,recommendRecipes}.ts, packages/mcp-server/src/server.ts, packages/mcp-server/src/utils/errors.ts, packages/mcp-server/tests/unit/skillTools.test.ts, README.md, .context/TASKS.md, .context/tickets/BACKLOG.md, .context/tickets/T-058-skill-contribution.md
+- verification: pnpm --filter @migratemate/mcp-server build (passed); pnpm test (30 files, 149 tests passed); lint (passed); typecheck (passed); validate:recipes (13 valid); validate:index (13 entries valid)
+- branch: feat/T-058-skill-contribution (from main at 9b93b82); not pushed
+- next: review and push feat/T-058-skill-contribution, then open PR if the user agrees
+
 ## [2026-12-19 15:15] session:close
 - agent: buffy/deepseek-v4.1-flash-efficient
 - task: T-004 through T-057 (all open MigrateMate tickets)

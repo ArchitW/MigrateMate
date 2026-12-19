@@ -7,6 +7,10 @@
 (none)
 
 ## Done
+### T-058: Add skill gap detection, universal skill template, scaffold_skill, and consent-based submit_skill_pr
+- [x] Status: done
+- **Evidence:** `templates/skill.md` universal template; `src/skills/{skillTemplate,skillGaps,skillTypes,skillValidation,skillPullRequest}.ts`; `recommend_recipes` returns `missingSkills`; new tools `scaffold_skill` and `submit_skill_pr` wired in `server.ts`/`schemas.ts`; live-research check requires a `## Research` section with a real URL and date; `submit_skill_pr` returns `consent_required` summary until `confirmed: true`; uses local git clone/branch/push over SSH and GitHub REST API with `GITHUB_TOKEN` (manual compare link fallback); 10 new unit tests in `tests/unit/skillTools.test.ts`; full suite 30 files, 149 tests passed; build, lint, typecheck, validate:recipes, validate:index passed.
+
 ### T-057: Add integration tests for all 7 MCP tools
 - [x] Status: done
 - **Evidence:** `tests/integration/tools.test.ts` covers all 7 tools with all 5 fixtures and mocked fetch; index.json extended to 13 official recipes; 7 integration tests passed; full suite 139 tests passed.

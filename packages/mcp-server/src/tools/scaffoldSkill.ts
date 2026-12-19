@@ -1,0 +1,133 @@
+import matter from "gray-matter";
+import { analyzeJavaScriptRepo } from "../analyzers/javascript/analyzeJavaScriptRepo.js";
+import { loadRecipeIndex } from "../recipes/recipeIndex.js";
+import { RecipeCache } from "../recipes/recipeCache.js";
+import type { RecipeSource } from "../recipes/recipeSource.js";
+import type { RecipeIndexEntry } from "../recipes/recipeTypes.js";
+import { buildIndexEntry } from "../skills/skillValidation.js";
+import { buildIndexPath, buildSkillPath, deriveSkillId, renderSkillTemplate } from "../skills/skillTemplate.js";
+import { ERROR_CODES, isMigrateMateError, MigrateMateError } from "../utils/errors.js";
+import { handleRefreshRecipes } from "./refreshRecipes.js";
+import type { ScaffoldSkillInput } from "./schemas.js";
+
+export interface ScaffoldSkillResearch {
+  required: true;
+  instructions: string[];
+  suggestedQueries: string[];
+}
+
+export interface ScaffoldSkillOutput {
+  skillId: string;
+  recipePath: string;
+  indexPath: string;
+  skillMarkdown: string;
+  indexEntry: RecipeIndexEntry;
+  research: ScaffoldSkillResearch;
+  nextSteps: string[];
+}
+
+export interface ScaffoldSkillDeps {
+  analyze?: typeof analyzeJavaScriptRepo;
+  cache?: RecipeCache;
+  source?: RecipeSource;
+}
+
+const RESEARCH_INSTRUCTIONS = [
+  "Do live research before you write the skill. Do not answer from your own memory or training data.",
+  "Use web search and read official documentation, release notes, and migration guides for the current version and the target version.",
+  "Record each source URL and the date you checked it in the '## Research' section. submit_skill_pr rejects a skill that has no real source URL or no check date.",
+  "Remove the placeholder guidance comments and write concrete steps that match the repository."
+];
+
+/**
+ * Creates a draft skill from the universal template for a repository
+ * dependency that has no skill yet. It writes no files. The tool result
+ * instructs the agent to do live research and then call submit_skill_pr.
+ */
+export async function handleScaffoldSkill(
+  input: ScaffoldSkillInput,
+  deps: ScaffoldSkillDeps = {}
+): Promise<ScaffoldSkillOutput> {
+  const cache = deps.cache ?? new RecipeCache();
+  const analyze = deps.analyze ?? analyzeJavaScriptRepo;
+  const analysis = await analyze(input.repoPath);
+
+  const inDependencies = Object.prototype.hasOwnProperty.call(analysis.dependencies, input.dependency);
+  const inDevDependencies = Object.prototype.hasOwnProperty.call(analysis.devDependencies, input.dependency);
+  if (!inDependencies && !inDevDependencies) {
+    throw new MigrateMateError(
+      ERROR_CODES.DEPENDENCY_NOT_FOUND,
+      `Dependency "${input.dependency}" was not found in package.json dependencies or devDependencies.`,
+      { dependency: input.dependency, repoPath: analysis.repoPath }
+    );
+  }
+  const currentVersion = (inDependencies ? analysis.dependencies[input.dependency] : analysis.devDependencies[input.dependency]) ?? "*";
+
+  let index;
+  try {
+    index = await loadRecipeIndex(input.ecosystem, cache);
+  } catch (error) {
+    if (isMigrateMateError(error) && error.code === ERROR_CODES.RECIPE_INDEX_NOT_FOUND) {
+      await handleRefreshRecipes({ ecosystem: input.ecosystem, force: false }, { cache, source: deps.source });
+      index = await loadRecipeIndex(input.ecosystem, cache);
+    } else {
+      throw error;
+    }
+  }
+
+  const skillId = input.skillId ?? deriveSkillId(input.dependency, currentVersion, input.targetVersion);
+  const existing = index.recipes.find((entry) => entry.id === skillId);
+  if (existing) {
+    throw new MigrateMateError(
+      ERROR_CODES.SKILL_EXISTS,
+      `Skill "${skillId}" already exists in the ${input.ecosystem} index at ${existing.path}. Choose another skillId.`,
+      { skillId, existingPath: existing.path }
+    );
+  }
+
+  const title = input.targetVersion
+    ? `Upgrade ${input.dependency} from ${currentVersion} to ${input.targetVersion}`
+    : `Upgrade ${input.dependency} from ${currentVersion}`;
+  const description = `Safely migrate a JavaScript project that uses ${input.dependency} at version ${currentVersion}.`;
+  const targetVersionRange = input.targetVersion ?? "latest";
+  const skillMarkdown = renderSkillTemplate({
+    skillId,
+    title,
+    description,
+    ecosystem: input.ecosystem,
+    category: input.category,
+    risk: input.risk,
+    dependency: input.dependency,
+    versionRange: currentVersion,
+    targetVersionRange
+  });
+  const recipePath = buildSkillPath(input.ecosystem, input.category, skillId);
+  const indexPath = buildIndexPath(input.ecosystem);
+  const parsed = matter(skillMarkdown);
+  const indexEntry = buildIndexEntry(parsed.data as Record<string, unknown>, recipePath);
+
+  const suggestedQueries = [
+    `${input.dependency} ${currentVersion} official documentation`,
+    `${input.dependency} ${currentVersion} to ${targetVersionRange} migration guide`,
+    `${input.dependency} breaking changes release notes`
+  ];
+
+  return {
+    skillId,
+    recipePath,
+    indexPath,
+    skillMarkdown,
+    indexEntry,
+    research: {
+      required: true,
+      instructions: RESEARCH_INSTRUCTIONS,
+      suggestedQueries
+    },
+    nextSteps: [
+      "Do live research with web search and official sources. Do not write from memory.",
+      `Fill every section of skillMarkdown. Record at least one real source URL and a check date in the '## Research' section.`,
+      "Call submit_skill_pr with skillMarkdown. The first call returns a summary only. Show the summary to the user and ask for consent.",
+      "Call submit_skill_pr again with confirmed: true only after the user agrees. That call pushes a branch and creates the pull request."
+    ]
+  };
+}

@@ -10,7 +10,9 @@ import {
   type GetRecipeInput,
   type RecommendRecipesInput,
   type RefreshRecipesInput,
+  type ScaffoldSkillInput,
   type SearchRecipesInput,
+  type SubmitSkillPrInput,
   type ToolName
 } from "./tools/schemas.js";
 import { handleAnalyzeRepository } from "./tools/analyzeRepository.js";
@@ -19,7 +21,9 @@ import { handleGenerateReport } from "./tools/generateReport.js";
 import { handleGetRecipe } from "./tools/getRecipe.js";
 import { handleRecommendRecipes } from "./tools/recommendRecipes.js";
 import { handleRefreshRecipes } from "./tools/refreshRecipes.js";
+import { handleScaffoldSkill } from "./tools/scaffoldSkill.js";
 import { handleSearchRecipes } from "./tools/searchRecipes.js";
+import { handleSubmitSkillPr } from "./tools/submitSkillPr.js";
 import { toToolResult } from "./tools/toolResult.js";
 import { ERROR_CODES, MigrateMateError, toToolError } from "./utils/errors.js";
 
@@ -143,6 +147,64 @@ const TOOLS: ToolDefinition[] = [
         overwrite: { type: "boolean", default: false }
       }
     }
+  },
+  {
+    name: "scaffold_skill",
+    description:
+      "Creates a draft skill from the universal template for a repository dependency that has no skill yet. Returns the template, folder path, index entry, and mandatory live-research instructions for the agent. Writes no files.",
+    inputSchema: {
+      type: "object",
+      required: ["repoPath", "dependency"],
+      additionalProperties: false,
+      properties: {
+        repoPath: { type: "string", description: "Path to the target repository." },
+        ecosystem: { type: "string", enum: ["javascript"], default: "javascript" },
+        dependency: { type: "string", description: "Package name that has no skill yet, for example jquery." },
+        targetVersion: { type: "string", description: "Optional target version or range, for example 3.x." },
+        category: {
+          type: "string",
+          enum: [
+            "runtime",
+            "language",
+            "framework",
+            "library",
+            "database",
+            "testing",
+            "build-tool",
+            "module-system",
+            "security",
+            "ci-cd",
+            "docker",
+            "architecture",
+            "practice",
+            "general"
+          ],
+          default: "library"
+        },
+        risk: { type: "string", enum: ["low", "medium", "high", "critical"], default: "medium" },
+        skillId: { type: "string", description: "Optional lowercase-hyphen skill id override." }
+      }
+    }
+  },
+  {
+    name: "submit_skill_pr",
+    description:
+      "Validates a completed skill and creates a pull request for it. Before any push or PR, it returns a summary with status 'consent_required'. The agent must show the summary to the user and call again with confirmed: true only after the user agrees. Uses git over SSH and GITHUB_TOKEN for the pull request.",
+    inputSchema: {
+      type: "object",
+      required: ["skillMarkdown"],
+      additionalProperties: false,
+      properties: {
+        ecosystem: { type: "string", enum: ["javascript"], default: "javascript" },
+        skillMarkdown: { type: "string", description: "Full skill Markdown with frontmatter and a Research section that lists real source URLs and check dates." },
+        title: { type: "string", description: "Optional pull request title." },
+        body: { type: "string", description: "Optional pull request body." },
+        repo: { type: "string", default: "ArchitW/MigrateMate", description: "Target GitHub repo in owner/name format." },
+        baseBranch: { type: "string", default: "main" },
+        branchName: { type: "string", description: "Optional branch name override." },
+        confirmed: { type: "boolean", default: false, description: "Set true only after the user gives consent." }
+      }
+    }
   }
 ];
 
@@ -195,6 +257,10 @@ export function createServer(): Server {
           return toToolResult(await handleGenerateMigrationPlan(parsed.data as GenerateMigrationPlanInput));
         case "generate_report":
           return toToolResult(await handleGenerateReport(parsed.data as GenerateReportInput));
+        case "scaffold_skill":
+          return toToolResult(await handleScaffoldSkill(parsed.data as ScaffoldSkillInput));
+        case "submit_skill_pr":
+          return toToolResult(await handleSubmitSkillPr(parsed.data as SubmitSkillPrInput));
         default:
           return toolNotImplemented(name);
       }

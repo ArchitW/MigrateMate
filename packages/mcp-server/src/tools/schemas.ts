@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SKILL_CATEGORIES } from "../skills/skillTemplate.js";
 
 const ecosystemSchema = z.enum(["javascript"]);
 
@@ -58,6 +59,36 @@ export const generateReportInputSchema = z.strictObject({
   overwrite: z.boolean().default(false)
 });
 
+export const scaffoldSkillInputSchema = z.strictObject({
+  repoPath: z.string().min(1),
+  ecosystem: ecosystemSchema.default("javascript"),
+  dependency: z.string().min(1),
+  targetVersion: z.string().min(1).optional(),
+  category: z.enum(SKILL_CATEGORIES).default("library"),
+  risk: z.enum(["low", "medium", "high", "critical"]).default("medium"),
+  skillId: z
+    .string()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, digits, and hyphens.")
+    .optional()
+});
+
+export const submitSkillPrInputSchema = z.strictObject({
+  ecosystem: ecosystemSchema.default("javascript"),
+  skillMarkdown: z.string().min(1),
+  title: z.string().min(5).optional(),
+  body: z.string().optional(),
+  repo: z
+    .string()
+    .regex(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/, "Use owner/name format.")
+    .default("ArchitW/MigrateMate"),
+  baseBranch: z.string().min(1).default("main"),
+  branchName: z
+    .string()
+    .regex(/^[A-Za-z0-9._/-]+$/, "Use letters, digits, dots, underscores, hyphens, or slashes.")
+    .optional(),
+  confirmed: z.boolean().default(false)
+});
+
 export const toolInputSchemas = {
   analyze_repository: analyzeRepositoryInputSchema,
   refresh_recipes: refreshRecipesInputSchema,
@@ -65,7 +96,9 @@ export const toolInputSchemas = {
   get_recipe: getRecipeInputSchema,
   recommend_recipes: recommendRecipesInputSchema,
   generate_migration_plan: generateMigrationPlanInputSchema,
-  generate_report: generateReportInputSchema
+  generate_report: generateReportInputSchema,
+  scaffold_skill: scaffoldSkillInputSchema,
+  submit_skill_pr: submitSkillPrInputSchema
 } as const;
 
 export type ToolName = keyof typeof toolInputSchemas;
@@ -77,3 +110,5 @@ export type GetRecipeInput = z.infer<typeof getRecipeInputSchema>;
 export type RecommendRecipesInput = z.infer<typeof recommendRecipesInputSchema>;
 export type GenerateMigrationPlanInput = z.infer<typeof generateMigrationPlanInputSchema>;
 export type GenerateReportInput = z.infer<typeof generateReportInputSchema>;
+export type ScaffoldSkillInput = z.infer<typeof scaffoldSkillInputSchema>;
+export type SubmitSkillPrInput = z.infer<typeof submitSkillPrInputSchema>;

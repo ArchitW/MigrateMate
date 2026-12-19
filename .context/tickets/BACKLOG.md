@@ -88,14 +88,15 @@ Tickets ordered by build dependency (epic order, then dependency order within ep
 | T-055 | Create LICENSE file (MIT) | [T-001] | P1 | done |
 | T-056 | Create GitHub Actions CI workflow | [T-001, T-005] | P1 | done |
 | T-057 | Add integration tests for all 7 MCP tools | [T-005, T-015, T-016, T-017, T-030, T-033, T-036, T-039] | P0 | done |
+| T-058 | Add skill gap detection, universal skill template, scaffold_skill, and consent-based submit_skill_pr | [T-032, T-033] | P1 | done |
 
 ---
 
 ## Summary
 
-- **Total tickets:** 57
+- **Total tickets:** 58
 - **P0 (Must have for v0.1):** 54
-- **P1 (Should have for v0.1):** 3
+- **P1 (Should have for v0.1):** 4
 - **Blocked by open questions:** 0 (all open questions documented but don't block implementation)
 
 ## Open Questions Reference
