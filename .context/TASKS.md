@@ -1,15 +1,23 @@
 # Tasks
 
 ## Active
-### T-027: Implement Docker detector (dockerDetector.ts)
+### T-029: Implement analyzeJavaScriptRepo orchestrator
 - [ ] Status: pending
-- **Done when:** `detectDocker(repoPath)` detects Docker files and extracts Node base images.
-- **Scope:** `packages/mcp-server/src/analyzers/javascript/dockerDetector.ts`, unit tests.
+- **Done when:** `analyzeJavaScriptRepo(repoPath, options?)` runs all detectors and returns the complete `JavaScriptRepoAnalysis`.
+- **Scope:** `packages/mcp-server/src/analyzers/javascript/analyzeJavaScriptRepo.ts`, unit tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-028: Implement risk analyzer (riskAnalyzer.ts)
+- [x] Status: done
+- **Evidence:** `analyzeRisks` and `summarizeRisks` cover all risk dimensions; 4 unit tests passed; package build passed.
+
+### T-027: Implement Docker detector (dockerDetector.ts)
+- [x] Status: done
+- **Evidence:** `detectDocker` detects Docker files and extracts Node base images including multi-stage builds; 4 unit tests passed; package build passed.
+
 ### T-026: Implement CI detector (ciDetector.ts)
 - [x] Status: done
 - **Evidence:** `detectCi` detects GitHub Actions workflows and extracts unique Node versions; 3 unit tests passed; package build passed.
