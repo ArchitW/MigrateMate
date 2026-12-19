@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-009: Implement TypeScript types for recipes (recipeTypes.ts)
+### T-010: Implement utility modules (fs, paths, json, textSearch, errors, logger)
 - [ ] Status: pending
-- **Done when:** recipe TypeScript types exist and match `schemas/recipe.schema.json` and `schemas/recipe-index.schema.json`.
-- **Scope:** `packages/mcp-server/src/recipes/recipeTypes.ts`.
+- **Done when:** all six utility modules exist with the required functions, path safety, typed errors, and stderr logging.
+- **Scope:** `packages/mcp-server/src/utils/*`.
 
 ## Bugs
 (none)
 
 ## Done
+### T-009: Implement TypeScript types for recipes (recipeTypes.ts)
+- [x] Status: done
+- **Evidence:** `packages/mcp-server/src/recipes/recipeTypes.ts` exports all required types; build passed.
+
 ### T-008: Create initial recipe index (recipes/javascript/index.json)
 - [x] Status: done
 - **Evidence:** `recipes/javascript/index.json` created with both example entries; structural check against `schemas/recipe-index.schema.json` passed.
