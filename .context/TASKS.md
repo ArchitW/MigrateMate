@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-035: Implement migration planner (migrationPlanner.ts)
+### T-036: Implement generate_migration_plan MCP tool
 - [ ] Status: pending
-- **Done when:** `generateMigrationPlan(input)` produces an ordered plan with safety baseline, preconditions, validation, and rollback.
-- **Scope:** `packages/mcp-server/src/planning/migrationPlanner.ts`, unit tests.
+- **Done when:** `generateMigrationPlan.ts` handler builds a plan from selected or recommended recipes and returns JSON or Markdown.
+- **Scope:** `packages/mcp-server/src/tools/generateMigrationPlan.ts`, `server.ts` wiring, tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-035: Implement migration planner (migrationPlanner.ts)
+- [x] Status: done
+- **Evidence:** `generateMigrationPlan` creates ordered steps with safety baseline, preconditions, metadata validation/rollback, and final validation; 2 unit tests passed; package build passed.
+
 ### T-034: Implement planning types (PlannerInput, MigrationPlanOutput, MigrationPlanStep)
 - [x] Status: done
 - **Evidence:** `planning/types.ts` defines planner input, step types, and plan output; package build passed.

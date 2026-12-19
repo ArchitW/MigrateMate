@@ -60,7 +60,7 @@ Tickets ordered by build dependency (epic order, then dependency order within ep
 | ID | Title | Dependencies | Priority | Status |
 |----|-------|--------------|----------|--------|
 | T-034 | Implement planning types (PlannerInput, MigrationPlanOutput, MigrationPlanStep) | [T-018, T-031] | P0 | done |
-| T-035 | Implement migration planner (migrationPlanner.ts) | [T-013, T-018, T-031, T-034] | P0 | todo |
+| T-035 | Implement migration planner (migrationPlanner.ts) | [T-013, T-018, T-031, T-034] | P0 | done |
 | T-036 | Implement generate_migration_plan MCP tool | [T-003, T-004, T-029, T-013, T-032, T-035] | P0 | todo |
 | T-037 | Implement report markdown generators (4 files) | [T-018, T-031, T-034] | P0 | todo |
 | T-038 | Implement safe report file writer | [T-010, T-037] | P0 | todo |
