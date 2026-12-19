@@ -1,9 +1,11 @@
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+import type { ZodError } from "zod";
+import { toolInputSchemas, type ToolName } from "./tools/schemas.js";
 
 interface ToolDefinition {
-  name: string;
+  name: ToolName;
   description: string;
   inputSchema: unknown;
 }
@@ -125,8 +127,8 @@ const TOOLS: ToolDefinition[] = [
   }
 ];
 
-function structuredError(message: string) {
-  const payload = { error: message };
+function structuredError(code: string, message: string, details?: Record<string, unknown>) {
+  const payload = { error: { code, message, ...(details ? { details } : {}) } };
   return {
     content: [{ type: "text", text: JSON.stringify(payload) }],
     structuredContent: payload,
@@ -134,8 +136,18 @@ function structuredError(message: string) {
   };
 }
 
+function validationError(toolName: ToolName, error: ZodError) {
+  return structuredError("INVALID_INPUT", `Invalid input for tool "${toolName}"`, {
+    tool: toolName,
+    issues: error.issues.map((issue) => ({
+      path: issue.path.join("."),
+      message: issue.message
+    }))
+  });
+}
+
 function toolNotImplemented(toolName: string) {
-  return structuredError(`Tool "${toolName}" is not implemented in this ticket`);
+  return structuredError("NOT_IMPLEMENTED", `Tool "${toolName}" is not implemented in this ticket`);
 }
 
 export function createServer(): Server {
@@ -147,11 +159,16 @@ export function createServer(): Server {
     try {
       const name = request.params.name;
       if (!TOOLS.some((tool) => tool.name === name)) {
-        return structuredError(`Unknown tool: ${name}`);
+        return structuredError("UNKNOWN_TOOL", `Unknown tool: ${name}`);
+      }
+      const toolName = name as ToolName;
+      const parsed = toolInputSchemas[toolName].safeParse(request.params.arguments ?? {});
+      if (!parsed.success) {
+        return validationError(toolName, parsed.error);
       }
       return toolNotImplemented(name);
     } catch (error) {
-      return structuredError(error instanceof Error ? error.message : "Unknown error");
+      return structuredError("INTERNAL_ERROR", error instanceof Error ? error.message : "Unknown error");
     }
   });
 

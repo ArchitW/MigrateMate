@@ -9,7 +9,7 @@ Tickets ordered by build dependency (epic order, then dependency order within ep
 | T-001 | Create monorepo structure with package.json, pnpm-workspace.yaml, tsconfig.base.json | [] | P0 | done |
 | T-002 | Create @migratemate/mcp-server package with package.json, tsconfig.json, src structure | [T-001] | P0 | done |
 | T-003 | Implement MCP server skeleton with stdio transport and tool registration | [T-002] | P0 | done |
-| T-004 | Implement Zod input validation schemas for all 7 MCP tools | [T-003] | P0 | todo |
+| T-004 | Implement Zod input validation schemas for all 7 MCP tools | [T-003] | P0 | done |
 | T-005 | Set up Vitest test configuration and fixture repository structure | [T-001] | P0 | todo |
 
 ## Epic E2: Recipe System (11 tickets)
