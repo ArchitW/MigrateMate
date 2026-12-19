@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-023: Implement framework detector (frameworkDetector.ts)
+### T-024: Implement test detector (testDetector.ts)
 - [ ] Status: pending
-- **Done when:** `detectFrameworks(packageJson)` returns detected framework names from dependencies and devDependencies.
-- **Scope:** `packages/mcp-server/src/analyzers/javascript/frameworkDetector.ts`, unit tests.
+- **Done when:** `detectTests(repoPath, packageJson)` detects test frameworks, scripts, files, coverage, and confidence.
+- **Scope:** `packages/mcp-server/src/analyzers/javascript/testDetector.ts`, `utils/fs.ts` depth option, unit tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-023: Implement framework detector (frameworkDetector.ts)
+- [x] Status: done
+- **Evidence:** `detectFrameworks` maps dependencies to framework names; 4 unit tests passed; package build passed.
+
 ### T-022: Implement language detector (languageDetector.ts)
 - [x] Status: done
 - **Evidence:** `detectLanguages` checks package.json, js/ts files, tsconfig, and typescript dependency; 5 unit tests passed; package build passed.
