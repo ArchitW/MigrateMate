@@ -23,7 +23,7 @@ Tickets ordered by build dependency (epic order, then dependency order within ep
 | T-010 | Implement utility modules (fs, paths, json, textSearch, errors, logger) | [T-002] | P0 | done |
 | T-011 | Implement RecipeSource interface and GitHubRecipeSource class | [T-009, T-010] | P0 | done |
 | T-012 | Implement RecipeCache class for local cache management | [T-009, T-010, T-011] | P0 | done |
-| T-013 | Implement RecipeIndex loading and validation | [T-007, T-009, T-012] | P0 | todo |
+| T-013 | Implement RecipeIndex loading and validation | [T-007, T-009, T-012] | P0 | done |
 | T-014 | Implement recipe search functionality | [T-013] | P0 | todo |
 | T-015 | Implement refresh_recipes MCP tool | [T-003, T-004, T-011, T-012, T-013] | P0 | todo |
 | T-016 | Implement search_recipes MCP tool | [T-003, T-004, T-014] | P0 | todo |

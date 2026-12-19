@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-013: Implement RecipeIndex loading and validation
+### T-014: Implement recipe search functionality
 - [ ] Status: pending
-- **Done when:** `loadRecipeIndex`, `getRecipeEntry`, and `listRecipes` read the cached index, validate it against `schemas/recipe-index.schema.json`, and return typed results.
-- **Scope:** `packages/mcp-server/src/recipes/recipeIndex.ts`, unit tests.
+- **Done when:** `searchRecipes(params)` filters the cached index by query, category, tags, risk, and status and returns sorted matches.
+- **Scope:** `packages/mcp-server/src/recipes/recipeSearch.ts`, unit tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-013: Implement RecipeIndex loading and validation
+- [x] Status: done
+- **Evidence:** `recipeIndex.ts` validates cached index with Ajv against `schemas/recipe-index.schema.json`, throws `RECIPE_INDEX_NOT_FOUND` / `RECIPE_INDEX_INVALID`, and exports `getRecipeEntry`/`listRecipes`; 4 unit tests passed; package build passed.
+
 ### T-012: Implement RecipeCache class for local cache management
 - [x] Status: done
 - **Evidence:** `RecipeCache` with index/metadata/recipe methods, TTL checks, force bypass, stale fallback, and path safety; 9 unit tests passed; package build passed.
