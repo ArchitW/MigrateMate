@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-024: Implement test detector (testDetector.ts)
+### T-025: Implement build tool detector (buildToolDetector.ts)
 - [ ] Status: pending
-- **Done when:** `detectTests(repoPath, packageJson)` detects test frameworks, scripts, files, coverage, and confidence.
-- **Scope:** `packages/mcp-server/src/analyzers/javascript/testDetector.ts`, `utils/fs.ts` depth option, unit tests.
+- **Done when:** `detectBuildTools(packageJson, repoPath?)` finds build tools from dependencies and config files.
+- **Scope:** `packages/mcp-server/src/analyzers/javascript/buildToolDetector.ts`, unit tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-024: Implement test detector (testDetector.ts)
+- [x] Status: done
+- **Evidence:** `detectTests` detects frameworks, scripts, files (depth-limited), coverage, and confidence; `glob` gained `maxDepth`; 6 unit tests passed; package build passed.
+
 ### T-023: Implement framework detector (frameworkDetector.ts)
 - [x] Status: done
 - **Evidence:** `detectFrameworks` maps dependencies to framework names; 4 unit tests passed; package build passed.

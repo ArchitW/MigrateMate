@@ -10,6 +10,8 @@ export interface GlobOptions {
   cwd: string;
   /** Glob patterns to skip, relative to cwd. Defaults to node_modules and .git. */
   ignore?: string[];
+  /** Maximum directory depth to walk. Unlimited when omitted. */
+  maxDepth?: number;
 }
 
 /**
@@ -56,9 +58,10 @@ export async function exists(targetPath: string): Promise<boolean> {
 export async function glob(pattern: string, options: GlobOptions): Promise<string[]> {
   const cwd = path.resolve(options.cwd);
   const ignore = options.ignore ?? DEFAULT_GLOB_IGNORE;
+  const maxDepth = options.maxDepth;
   const matches: string[] = [];
 
-  async function walk(currentDir: string, relativeDir: string): Promise<void> {
+  async function walk(currentDir: string, relativeDir: string, depth: number): Promise<void> {
     const entries = await readdir(currentDir, { withFileTypes: true });
     for (const entry of entries) {
       const relativePath = relativeDir ? `${relativeDir}/${entry.name}` : entry.name;
@@ -68,14 +71,16 @@ export async function glob(pattern: string, options: GlobOptions): Promise<strin
         continue;
       }
       if (entry.isDirectory()) {
-        await walk(absolutePath, normalizedRelative);
-      } else if (minimatch(normalizedRelative, pattern, { dot: true })) {
+        if (maxDepth === undefined || depth + 1 < maxDepth) {
+          await walk(absolutePath, normalizedRelative, depth + 1);
+        }
+      } else if ((maxDepth === undefined || depth < maxDepth) && minimatch(normalizedRelative, pattern, { dot: true })) {
         matches.push(absolutePath);
       }
     }
   }
 
-  await walk(cwd, "");
+  await walk(cwd, "", 0);
   return matches.sort();
 }
 
