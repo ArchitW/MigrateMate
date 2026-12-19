@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-055: Create LICENSE file (MIT)
+### T-056: Create GitHub Actions CI workflow
 - [ ] Status: pending
-- **Done when:** LICENSE contains the MIT license text.
-- **Scope:** `LICENSE`.
+- **Done when:** CI workflow runs build, typecheck, and tests on push and pull request.
+- **Scope:** `.github/workflows/ci.yml`.
 
 ## Bugs
 (none)
 
 ## Done
+### T-055: Create LICENSE file (MIT)
+- [x] Status: done
+- **Evidence:** `LICENSE` contains the standard MIT license text with copyright 2026 MigrateMate contributors; verified existing content.
+
 ### T-054: Create CONTRIBUTING.md with recipe contribution guide
 - [x] Status: done
 - **Evidence:** `CONTRIBUTING.md` includes contribution workflow, recipe PR checklist, code contribution guidelines, and issue reporting steps.
