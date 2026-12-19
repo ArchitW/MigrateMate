@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-049: Create official recipe: webpack-4-to-5.md
+### T-050: Create official recipe: known-issues-register.md
 - [ ] Status: pending
 - **Done when:** the official recipe exists with complete frontmatter and instructions.
-- **Scope:** `recipes/javascript/build-tools/webpack-4-to-5.md`, tests if applicable.
+- **Scope:** `recipes/javascript/practices/known-issues-register.md`, tests if applicable.
 
 ## Bugs
 (none)
 
 ## Done
+### T-049: Create official recipe: webpack-4-to-5.md
+- [x] Status: done
+- **Evidence:** `recipes/javascript/build-tools/webpack-4-to-5.md` created with schema-valid frontmatter, breaking changes, steps, validation, and rollback; recipe validation tests passed.
+
 ### T-048: Create official recipe: commonjs-to-esm.md
 - [x] Status: done
 - **Evidence:** `recipes/javascript/module-system/commonjs-to-esm.md` created with schema-valid frontmatter, pre-checks, migration steps, validation, and rollback; recipe validation tests passed.
