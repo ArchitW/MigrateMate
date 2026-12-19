@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-021: Implement runtime detector (runtimeDetector.ts)
+### T-022: Implement language detector (languageDetector.ts)
 - [ ] Status: pending
-- **Done when:** `detectRuntime(repoPath, packageJson)` collects Node versions from engines, .nvmrc, .node-version, Dockerfile, and GitHub Actions with source labels.
-- **Scope:** `packages/mcp-server/src/analyzers/javascript/runtimeDetector.ts`, unit tests.
+- **Done when:** `detectLanguages(repoPath, packageJson)` detects JavaScript and TypeScript from files, tsconfig, and dependencies.
+- **Scope:** `packages/mcp-server/src/analyzers/javascript/languageDetector.ts`, unit tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-021: Implement runtime detector (runtimeDetector.ts)
+- [x] Status: done
+- **Evidence:** `detectRuntime` collects versions from engines, .nvmrc, .node-version, Dockerfile, and GitHub Actions with source labels; 4 unit tests passed; package build passed.
+
 ### T-020: Implement package manager detector (packageManagerDetector.ts)
 - [x] Status: done
 - **Evidence:** `detectPackageManager` and `detectPackageManagerInfo` use priority pnpm > yarn > npm > bun and report multiple lockfiles; 3 unit tests passed; package build passed.
