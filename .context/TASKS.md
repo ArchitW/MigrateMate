@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-038: Implement safe report file writer
+### T-039: Implement generate_report MCP tool
 - [ ] Status: pending
-- **Done when:** `writeReportFiles(repoPath, outputPath, files, overwrite)` writes only under `<repoPath>/.migratemate`, blocks traversal, and respects overwrite.
-- **Scope:** `packages/mcp-server/src/reports/reportWriter.ts`, tests.
+- **Done when:** `generateReport.ts` analyzes, recommends, plans, generates 4 Markdown files, and writes them safely.
+- **Scope:** `packages/mcp-server/src/tools/generateReport.ts`, `server.ts` wiring, tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-038: Implement safe report file writer
+- [x] Status: done
+- **Evidence:** `reports/reportWriter.ts` writes only under `<repoPath>/.migratemate`, blocks traversal, checks existing files before writing, and respects overwrite; 4 unit tests passed; package build passed.
+
 ### T-037: Implement report markdown generators (4 files)
 - [x] Status: done
 - **Evidence:** `reports/markdownReport.ts`, `migrationPlanMarkdown.ts`, `knownIssuesMarkdown.ts`, and `recommendedRecipesMarkdown.ts` produce valid Markdown with all required sections; 4 unit tests passed; package build passed.
