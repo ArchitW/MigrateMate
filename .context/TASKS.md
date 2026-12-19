@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-031: Implement recommendation types (RecipeRecommendation, evidence)
+### T-032: Implement recipe matcher core logic (recipeMatcher.ts)
 - [ ] Status: pending
-- **Done when:** recommendation types exist for the matcher and recommend_recipes tool.
-- **Scope:** `packages/mcp-server/src/analyzers/javascript/types.ts` or a shared types module, unit tests if applicable.
+- **Done when:** `matchRecipes(analysis, recipeIndex, includeDrafts)` scores recipes, builds evidence and reasons, and returns sorted recommendations.
+- **Scope:** `packages/mcp-server/src/recipes/recipeMatcher.ts`, unit tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-031: Implement recommendation types (RecipeRecommendation, evidence)
+- [x] Status: done
+- **Evidence:** `recipes/recipeMatcherTypes.ts` defines recommendation priority, confidence, and recommendation types; package build passed.
+
 ### T-030: Implement analyze_repository MCP tool
 - [x] Status: done
 - **Evidence:** `analyzeRepository.ts` handler delegates to `analyzeJavaScriptRepo`; wired in `server.ts`; 2 unit tests passed; package build passed.
