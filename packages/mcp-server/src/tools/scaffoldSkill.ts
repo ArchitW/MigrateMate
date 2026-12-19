@@ -90,16 +90,25 @@ export async function handleScaffoldSkill(
   const analysis = await analyze(input.repoPath);
   const ecosystem: Ecosystem = input.ecosystem ?? analysis.ecosystem;
 
-  const inDependencies = Object.prototype.hasOwnProperty.call(analysis.dependencies, input.dependency);
-  const inDevDependencies = Object.prototype.hasOwnProperty.call(analysis.devDependencies, input.dependency);
-  if (!inDependencies && !inDevDependencies) {
+  const findDependency = (deps: Record<string, string>): string | undefined => {
+    if (Object.prototype.hasOwnProperty.call(deps, input.dependency)) {
+      return input.dependency;
+    }
+    const lower = input.dependency.toLowerCase();
+    return Object.keys(deps).find((name) => name.toLowerCase() === lower);
+  };
+  const dependencyKey = findDependency(analysis.dependencies) ?? findDependency(analysis.devDependencies);
+  if (!dependencyKey) {
     throw new MigrateMateError(
       ERROR_CODES.DEPENDENCY_NOT_FOUND,
-      `Dependency "${input.dependency}" was not found in package.json dependencies or devDependencies.`,
+      `Dependency "${input.dependency}" was not found in the repository manifest dependencies.`,
       { dependency: input.dependency, repoPath: analysis.repoPath }
     );
   }
-  const currentVersion = (inDependencies ? analysis.dependencies[input.dependency] : analysis.devDependencies[input.dependency]) ?? "*";
+  const currentVersion =
+    (Object.prototype.hasOwnProperty.call(analysis.dependencies, dependencyKey)
+      ? analysis.dependencies[dependencyKey]
+      : analysis.devDependencies[dependencyKey]) ?? "*";
 
   let index: RecipeIndex;
   try {
