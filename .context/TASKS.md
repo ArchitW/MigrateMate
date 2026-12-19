@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-007: Create recipe index schema JSON (schemas/recipe-index.schema.json)
+### T-009: Implement TypeScript types for recipes (recipeTypes.ts)
 - [ ] Status: pending
-- **Done when:** `schemas/recipe-index.schema.json` exists and matches the recipe index schema v0.1 contract.
-- **Scope:** `schemas/recipe-index.schema.json`.
+- **Done when:** recipe TypeScript types exist and match `schemas/recipe.schema.json` and `schemas/recipe-index.schema.json`.
+- **Scope:** `packages/mcp-server/src/recipes/recipeTypes.ts`.
 
 ## Bugs
 (none)
 
 ## Done
+### T-007: Create recipe index schema JSON (schemas/recipe-index.schema.json)
+- [x] Status: done
+- **Evidence:** `schemas/recipe-index.schema.json` created from spec §4; node assertion check passed.
+
 ### T-006: Create recipe schema JSON (schemas/recipe.schema.json)
 - [x] Status: done
 - **Evidence:** `schemas/recipe.schema.json` created from spec §2; JSON parse check passed.
