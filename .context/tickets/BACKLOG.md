@@ -70,7 +70,7 @@ Tickets ordered by build dependency (epic order, then dependency order within ep
 
 | ID | Title | Dependencies | Priority | Status |
 |----|-------|--------------|----------|--------|
-| T-040 | Create official recipe: node-12-to-18.md | [T-006, T-008] | P0 | todo |
+| T-040 | Create official recipe: node-12-to-18.md | [T-006, T-008] | P0 | done |
 | T-041 | Create official recipe: node-14-to-20.md | [T-006, T-008] | P0 | todo |
 | T-042 | Create official recipe: add-characterization-tests.md | [T-006, T-008] | P0 | todo |
 | T-043 | Create official recipe: add-test-coverage-reporting.md | [T-006, T-008] | P0 | todo |
