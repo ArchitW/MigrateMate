@@ -4,11 +4,13 @@ import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprot
 import type { ZodError } from "zod";
 import {
   toolInputSchemas,
+  type AnalyzeRepositoryInput,
   type GetRecipeInput,
   type RefreshRecipesInput,
   type SearchRecipesInput,
   type ToolName
 } from "./tools/schemas.js";
+import { handleAnalyzeRepository } from "./tools/analyzeRepository.js";
 import { handleGetRecipe } from "./tools/getRecipe.js";
 import { handleRefreshRecipes } from "./tools/refreshRecipes.js";
 import { handleSearchRecipes } from "./tools/searchRecipes.js";
@@ -173,6 +175,8 @@ export function createServer(): Server {
         return validationError(toolName, parsed.error);
       }
       switch (toolName) {
+        case "analyze_repository":
+          return toToolResult(await handleAnalyzeRepository(parsed.data as AnalyzeRepositoryInput));
         case "refresh_recipes":
           return toToolResult(await handleRefreshRecipes(parsed.data as RefreshRecipesInput));
         case "search_recipes":
