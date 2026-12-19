@@ -33,7 +33,7 @@ Tickets ordered by build dependency (epic order, then dependency order within ep
 
 | ID | Title | Dependencies | Priority | Status |
 |----|-------|--------------|----------|--------|
-| T-018 | Implement TypeScript types for repository analysis (types.ts) | [T-002] | P0 | todo |
+| T-018 | Implement TypeScript types for repository analysis (types.ts) | [T-002] | P0 | done |
 | T-019 | Implement package.json analyzer | [T-010, T-018] | P0 | todo |
 | T-020 | Implement package manager detector | [T-010, T-018] | P0 | todo |
 | T-021 | Implement runtime detector | [T-010, T-018, T-019] | P0 | todo |

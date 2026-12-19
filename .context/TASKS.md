@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-018: Implement TypeScript types for repository analysis (types.ts)
+### T-019: Implement package.json analyzer (packageJsonAnalyzer.ts)
 - [ ] Status: pending
-- **Done when:** `analyzers/javascript/types.ts` defines the analysis types matching the tool contract and data models.
-- **Scope:** `packages/mcp-server/src/analyzers/javascript/types.ts`.
+- **Done when:** `readPackageJson(repoPath)` parses package.json, extracts metadata and dependencies, and throws `PACKAGE_JSON_NOT_FOUND` / `PACKAGE_JSON_INVALID`.
+- **Scope:** `packages/mcp-server/src/analyzers/javascript/packageJsonAnalyzer.ts`, unit tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-018: Implement TypeScript types for repository analysis (types.ts)
+- [x] Status: done
+- **Evidence:** `analyzers/javascript/types.ts` defines all §8.1-8.6 types; package build passed.
+
 ### T-017: Implement get_recipe MCP tool
 - [x] Status: done
 - **Evidence:** `getRecipe.ts` reads cache or downloads via RecipeSource, parses frontmatter with gray-matter, and returns contract output; wired in `server.ts`; 4 unit tests passed; package build passed.
