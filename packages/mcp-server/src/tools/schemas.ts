@@ -69,3 +69,11 @@ export const toolInputSchemas = {
 } as const;
 
 export type ToolName = keyof typeof toolInputSchemas;
+
+export type AnalyzeRepositoryInput = z.infer<typeof analyzeRepositoryInputSchema>;
+export type RefreshRecipesInput = z.infer<typeof refreshRecipesInputSchema>;
+export type SearchRecipesInput = z.infer<typeof searchRecipesInputSchema>;
+export type GetRecipeInput = z.infer<typeof getRecipeInputSchema>;
+export type RecommendRecipesInput = z.infer<typeof recommendRecipesInputSchema>;
+export type GenerateMigrationPlanInput = z.infer<typeof generateMigrationPlanInputSchema>;
+export type GenerateReportInput = z.infer<typeof generateReportInputSchema>;

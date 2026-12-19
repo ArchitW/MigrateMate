@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-015: Implement refresh_recipes MCP tool
+### T-016: Implement search_recipes MCP tool
 - [ ] Status: pending
-- **Done when:** `refreshRecipes.ts` validates input, downloads and caches the index via GitHubRecipeSource and RecipeCache, and returns the refresh contract output.
-- **Scope:** `packages/mcp-server/src/tools/refreshRecipes.ts`, `server.ts` wiring, tests.
+- **Done when:** `searchRecipes.ts` tool handler validates input, searches the cached index, and returns `{ matches }`.
+- **Scope:** `packages/mcp-server/src/tools/searchRecipes.ts`, `server.ts` wiring, tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-015: Implement refresh_recipes MCP tool
+- [x] Status: done
+- **Evidence:** `refreshRecipes.ts` handler returns the contract output, supports force and source override, and falls back to stale cache with warning; wired in `server.ts`; 6 unit tests passed; package build passed.
+
 ### T-014: Implement recipe search functionality
 - [x] Status: done
 - **Evidence:** `recipeSearch.ts` exports `filterRecipes` and `searchRecipes`; filters by query/category/tags/risk/status, excludes drafts by default, sorts by relevance; 7 unit tests passed; package build passed.
