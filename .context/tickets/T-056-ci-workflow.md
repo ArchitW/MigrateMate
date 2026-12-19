@@ -10,7 +10,7 @@ source:
   - 04-architecture.md §27.4 (CI)
   - 03-tdd.md §4.3 (Package Manager - pnpm)
   - 02-prd.md NFR-007 (Open Source Friendliness)
-status: todo
+status: done
 acceptance_criteria:
   - .github/workflows/ci.yml created
   - Jobs: install, lint, typecheck, test, build, schema-validation, recipe-index-validation

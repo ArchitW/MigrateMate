@@ -1,7 +1,7 @@
 {
   "schemaVersion": "0.1",
   "ecosystem": "javascript",
-  "generatedAt": "2026-12-19T03:56:40.000Z",
+  "generatedAt": "2026-12-19T15:00:00.000Z",
   "source": {
     "name": "official",
     "repo": "migratemate/migratemate",
@@ -12,27 +12,89 @@
     {
       "id": "node-12-to-18",
       "title": "Upgrade Node.js 12 to Node.js 18",
-      "description": "Safely upgrade a JavaScript/Node.js project from Node.js 12 to Node.js 18.",
+      "description": "Safely upgrade a JavaScript or Node.js project from Node.js 12 to Node.js 18.",
       "path": "recipes/javascript/runtime/node-12-to-18.md",
       "category": "runtime",
       "risk": "high",
       "status": "stable",
       "requiresTests": true,
       "tags": ["node", "runtime", "lts"],
-      "source": {
-        "name": "node",
-        "versionRange": "12.x"
-      },
-      "target": {
-        "name": "node",
-        "versionRange": "18.x"
-      },
+      "source": { "name": "node", "versionRange": "12.x" },
+      "target": { "name": "node", "versionRange": "18.x" },
       "applicability": {
         "files": ["package.json", "Dockerfile", ".github/workflows/*"],
-        "packageDependencies": [],
-        "packageDevDependencies": [],
-        "scripts": [],
         "indicators": ["node:12", "\"node\": \"12", "\"node\": \">=12"]
+      }
+    },
+    {
+      "id": "node-14-to-20",
+      "title": "Upgrade Node.js 14 to Node.js 20",
+      "description": "Safely upgrade a JavaScript or Node.js project from Node.js 14 to Node.js 20.",
+      "path": "recipes/javascript/runtime/node-14-to-20.md",
+      "category": "runtime",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["node", "runtime", "lts"],
+      "source": { "name": "node", "versionRange": "14.x" },
+      "target": { "name": "node", "versionRange": "20.x" },
+      "applicability": {
+        "files": ["package.json", "Dockerfile", ".github/workflows/*"],
+        "indicators": ["node:14", "\"node\": \"14", "\"node\": \">=14"]
+      }
+    },
+    {
+      "id": "add-characterization-tests",
+      "title": "Add Characterization Tests to Legacy JavaScript Code",
+      "description": "Capture current behavior of legacy code with characterization tests before migration.",
+      "path": "recipes/javascript/testing/add-characterization-tests.md",
+      "category": "testing",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": false,
+      "tags": ["tests", "legacy", "characterization"],
+      "source": { "name": "legacy-javascript", "versionRange": "*" },
+      "target": { "name": "characterization-tests", "versionRange": "*" },
+      "applicability": {
+        "files": ["package.json"],
+        "indicators": ["jest", "mocha", "vitest"],
+        "scripts": ["test"]
+      }
+    },
+    {
+      "id": "add-test-coverage-reporting",
+      "title": "Add Test Coverage Reporting",
+      "description": "Configure coverage reporting and thresholds for a JavaScript or TypeScript project.",
+      "path": "recipes/javascript/testing/add-test-coverage-reporting.md",
+      "category": "testing",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["coverage", "testing", "ci"],
+      "source": { "name": "test-coverage", "versionRange": "*" },
+      "target": { "name": "coverage-reporting", "versionRange": "*" },
+      "applicability": {
+        "files": ["package.json"],
+        "scripts": ["test"],
+        "indicators": ["jest", "vitest", "mocha", "c8", "nyc"]
+      }
+    },
+    {
+      "id": "jest-26-to-29",
+      "title": "Upgrade Jest 26 to Jest 29",
+      "description": "Upgrade a project from Jest 26 to Jest 29 and update its configuration and companion packages.",
+      "path": "recipes/javascript/testing/jest-26-to-29.md",
+      "category": "testing",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["jest", "testing", "upgrade"],
+      "source": { "name": "jest", "versionRange": "^26" },
+      "target": { "name": "jest", "versionRange": "^29" },
+      "applicability": {
+        "files": ["package.json", "jest.config.*"],
+        "packageDevDependencies": ["jest"],
+        "indicators": ["jest.config", "ts-jest", "babel-jest"]
       }
     },
     {
@@ -45,20 +107,135 @@
       "status": "stable",
       "requiresTests": true,
       "tags": ["request", "fetch", "dependency", "deprecated"],
-      "source": {
-        "name": "request",
-        "versionRange": "*"
-      },
-      "target": {
-        "name": "fetch",
-        "versionRange": "native-or-undici"
-      },
+      "source": { "name": "request", "versionRange": "*" },
+      "target": { "name": "fetch", "versionRange": "native-or-undici" },
       "applicability": {
         "files": ["package.json"],
         "packageDependencies": ["request"],
-        "packageDevDependencies": [],
-        "scripts": [],
         "indicators": ["require('request')", "require(\"request\")"]
+      }
+    },
+    {
+      "id": "replace-node-sass-with-sass",
+      "title": "Replace node-sass with Dart Sass",
+      "description": "Replace the deprecated node-sass package with the Dart Sass sass package.",
+      "path": "recipes/javascript/libraries/replace-node-sass-with-sass.md",
+      "category": "library",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["node-sass", "sass", "deprecated", "styles"],
+      "source": { "name": "node-sass", "versionRange": "*" },
+      "target": { "name": "sass", "versionRange": "*" },
+      "applicability": {
+        "files": ["package.json"],
+        "packageDependencies": ["node-sass"],
+        "packageDevDependencies": ["node-sass"],
+        "indicators": ["node-sass"]
+      }
+    },
+    {
+      "id": "upgrade-axios-0-to-1",
+      "title": "Upgrade axios 0.x to 1.x",
+      "description": "Upgrade a JavaScript or TypeScript project from axios 0.x to axios 1.x.",
+      "path": "recipes/javascript/libraries/upgrade-axios-0-to-1.md",
+      "category": "library",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["axios", "http", "upgrade"],
+      "source": { "name": "axios", "versionRange": "0.x" },
+      "target": { "name": "axios", "versionRange": "1.x" },
+      "applicability": {
+        "files": ["package.json"],
+        "packageDependencies": ["axios"],
+        "indicators": ["axios"]
+      }
+    },
+    {
+      "id": "commonjs-to-esm",
+      "title": "Migrate CommonJS to ES Modules",
+      "description": "Convert a CommonJS Node.js project to ES Modules incrementally with tests and rollback safety.",
+      "path": "recipes/javascript/module-system/commonjs-to-esm.md",
+      "category": "module-system",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["commonjs", "esm", "modules"],
+      "source": { "name": "commonjs", "versionRange": "*" },
+      "target": { "name": "esm", "versionRange": "*" },
+      "applicability": {
+        "files": ["package.json"],
+        "indicators": ["require(", "module.exports", "exports."]
+      }
+    },
+    {
+      "id": "webpack-4-to-5",
+      "title": "Upgrade webpack 4 to webpack 5",
+      "description": "Upgrade a JavaScript project from webpack 4 to webpack 5 and update loaders, plugins, and configuration.",
+      "path": "recipes/javascript/build-tools/webpack-4-to-5.md",
+      "category": "build-tool",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["webpack", "build", "upgrade"],
+      "source": { "name": "webpack", "versionRange": "4.x" },
+      "target": { "name": "webpack", "versionRange": "5.x" },
+      "applicability": {
+        "files": ["package.json", "webpack.config.*"],
+        "packageDevDependencies": ["webpack"],
+        "indicators": ["webpack.config"]
+      }
+    },
+    {
+      "id": "known-issues-register",
+      "title": "Create a Known Issues Register",
+      "description": "Track existing legacy bugs separately from migration regressions during a migration.",
+      "path": "recipes/javascript/practices/known-issues-register.md",
+      "category": "practice",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": false,
+      "tags": ["practice", "known-issues", "documentation"],
+      "source": { "name": "legacy-process", "versionRange": "*" },
+      "target": { "name": "migration-process", "versionRange": "*" },
+      "applicability": {
+        "files": ["package.json"],
+        "indicators": ["CHANGELOG", "KNOWN_ISSUES"]
+      }
+    },
+    {
+      "id": "migration-readiness-checklist",
+      "title": "Migration Readiness Checklist",
+      "description": "Review tests, dependencies, runtime, CI/CD, team, and documentation before a migration starts.",
+      "path": "recipes/javascript/practices/migration-readiness-checklist.md",
+      "category": "practice",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": false,
+      "tags": ["practice", "checklist", "readiness"],
+      "source": { "name": "legacy-process", "versionRange": "*" },
+      "target": { "name": "migration-process", "versionRange": "*" },
+      "applicability": {
+        "files": ["package.json"],
+        "indicators": ["README"]
+      }
+    },
+    {
+      "id": "safe-migration-branching-strategy",
+      "title": "Safe Migration Branching Strategy",
+      "description": "Use a migration branch, small commits, and per-step pull requests to keep migrations reversible.",
+      "path": "recipes/javascript/practices/safe-migration-branching-strategy.md",
+      "category": "practice",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": false,
+      "tags": ["practice", "branching", "git"],
+      "source": { "name": "legacy-process", "versionRange": "*" },
+      "target": { "name": "migration-process", "versionRange": "*" },
+      "applicability": {
+        "files": ["package.json"],
+        "indicators": [".gitignore"]
       }
     }
   ]

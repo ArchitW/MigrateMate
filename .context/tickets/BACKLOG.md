@@ -86,8 +86,8 @@ Tickets ordered by build dependency (epic order, then dependency order within ep
 | T-053 | Create README.md with installation and usage instructions | [T-001] | P1 | done |
 | T-054 | Create CONTRIBUTING.md with recipe contribution guide | [T-001] | P1 | done |
 | T-055 | Create LICENSE file (MIT) | [T-001] | P1 | done |
-| T-056 | Create GitHub Actions CI workflow | [T-001, T-005] | P1 | todo |
-| T-057 | Add integration tests for all 7 MCP tools | [T-005, T-015, T-016, T-017, T-030, T-033, T-036, T-039] | P0 | todo |
+| T-056 | Create GitHub Actions CI workflow | [T-001, T-005] | P1 | done |
+| T-057 | Add integration tests for all 7 MCP tools | [T-005, T-015, T-016, T-017, T-030, T-033, T-036, T-039] | P0 | done |
 
 ---
 

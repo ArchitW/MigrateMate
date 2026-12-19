@@ -1,15 +1,20 @@
 # Tasks
 
 ## Active
-### T-056: Create GitHub Actions CI workflow
-- [ ] Status: pending
-- **Done when:** CI workflow runs build, typecheck, and tests on push and pull request.
-- **Scope:** `.github/workflows/ci.yml`.
+(none - all backlog tickets complete)
 
 ## Bugs
 (none)
 
 ## Done
+### T-057: Add integration tests for all 7 MCP tools
+- [x] Status: done
+- **Evidence:** `tests/integration/tools.test.ts` covers all 7 tools with all 5 fixtures and mocked fetch; index.json extended to 13 official recipes; 7 integration tests passed; full suite 139 tests passed.
+
+### T-056: Create GitHub Actions CI workflow
+- [x] Status: done
+- **Evidence:** `.github/workflows/ci.yml` has install, lint, typecheck, test, build, schema-validation, and recipe-index-validation jobs; `scripts/validateRecipes.ts` validates recipe frontmatter and index references; local validation, lint, typecheck, build, and tests passed.
+
 ### T-055: Create LICENSE file (MIT)
 - [x] Status: done
 - **Evidence:** `LICENSE` contains the standard MIT license text with copyright 2026 MigrateMate contributors; verified existing content.
