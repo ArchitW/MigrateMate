@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-010: Implement utility modules (fs, paths, json, textSearch, errors, logger)
+### T-011: Implement RecipeSource interface and GitHubRecipeSource class
 - [ ] Status: pending
-- **Done when:** all six utility modules exist with the required functions, path safety, typed errors, and stderr logging.
-- **Scope:** `packages/mcp-server/src/utils/*`.
+- **Done when:** `recipeSource.ts` and `githubRecipeSource.ts` download the index and recipe Markdown from GitHub raw URLs and return actionable errors.
+- **Scope:** `packages/mcp-server/src/recipes/recipeSource.ts`, `packages/mcp-server/src/recipes/githubRecipeSource.ts`.
 
 ## Bugs
 (none)
 
 ## Done
+### T-010: Implement utility modules (fs, paths, json, textSearch, errors, logger)
+- [x] Status: done
+- **Evidence:** six modules under `packages/mcp-server/src/utils/`; `server.ts` uses `toToolError`; 18 unit tests in `packages/mcp-server/tests/unit/utils.test.ts` passed; package build passed.
+
 ### T-009: Implement TypeScript types for recipes (recipeTypes.ts)
 - [x] Status: done
 - **Evidence:** `packages/mcp-server/src/recipes/recipeTypes.ts` exports all required types; build passed.
