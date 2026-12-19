@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-046: Create official recipe: replace-node-sass-with-sass.md
+### T-047: Create official recipe: upgrade-axios-0-to-1.md
 - [ ] Status: pending
 - **Done when:** the official recipe exists with complete frontmatter and instructions.
-- **Scope:** `recipes/javascript/libraries/replace-node-sass-with-sass.md`, tests if applicable.
+- **Scope:** `recipes/javascript/libraries/upgrade-axios-0-to-1.md`, tests if applicable.
 
 ## Bugs
 (none)
 
 ## Done
+### T-046: Create official recipe: replace-node-sass-with-sass.md
+- [x] Status: done
+- **Evidence:** `recipes/javascript/libraries/replace-node-sass-with-sass.md` created with schema-valid frontmatter, pre-checks, steps, validation, and rollback; recipe validation tests passed.
+
 ### T-045: Create official recipe: replace-request-with-fetch.md
 - [x] Status: done
 - **Evidence:** `recipes/javascript/libraries/replace-request-with-fetch.md` created with schema-valid frontmatter, replacement steps, validation, and rollback; recipe validation tests passed.
