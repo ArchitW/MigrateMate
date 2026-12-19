@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-026: Implement CI detector (ciDetector.ts)
+### T-027: Implement Docker detector (dockerDetector.ts)
 - [ ] Status: pending
-- **Done when:** `detectCi(repoPath)` detects GitHub Actions workflows and extracts Node versions.
-- **Scope:** `packages/mcp-server/src/analyzers/javascript/ciDetector.ts`, unit tests.
+- **Done when:** `detectDocker(repoPath)` detects Docker files and extracts Node base images.
+- **Scope:** `packages/mcp-server/src/analyzers/javascript/dockerDetector.ts`, unit tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-026: Implement CI detector (ciDetector.ts)
+- [x] Status: done
+- **Evidence:** `detectCi` detects GitHub Actions workflows and extracts unique Node versions; 3 unit tests passed; package build passed.
+
 ### T-025: Implement build tool detector (buildToolDetector.ts)
 - [x] Status: done
 - **Evidence:** `detectBuildTools` detects tools from dependencies and config files; 3 unit tests passed; package build passed.
