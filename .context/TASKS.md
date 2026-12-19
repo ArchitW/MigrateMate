@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-016: Implement search_recipes MCP tool
+### T-017: Implement get_recipe MCP tool
 - [ ] Status: pending
-- **Done when:** `searchRecipes.ts` tool handler validates input, searches the cached index, and returns `{ matches }`.
-- **Scope:** `packages/mcp-server/src/tools/searchRecipes.ts`, `server.ts` wiring, tests.
+- **Done when:** `getRecipe.ts` fetches or reads cached recipe Markdown, parses frontmatter, returns the contract output, and returns `RECIPE_NOT_FOUND` for unknown IDs.
+- **Scope:** `packages/mcp-server/src/tools/getRecipe.ts`, `server.ts` wiring, tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-016: Implement search_recipes MCP tool
+- [x] Status: done
+- **Evidence:** `searchRecipes.ts` tool handler loads/validates the index, delegates to `recipeSearch.ts`, and returns `{ matches }`; wired in `server.ts`; 3 unit tests passed; package build passed.
+
 ### T-015: Implement refresh_recipes MCP tool
 - [x] Status: done
 - **Evidence:** `refreshRecipes.ts` handler returns the contract output, supports force and source override, and falls back to stale cache with warning; wired in `server.ts`; 6 unit tests passed; package build passed.
