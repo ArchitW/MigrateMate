@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-011: Implement RecipeSource interface and GitHubRecipeSource class
+### T-012: Implement RecipeCache class for local cache management
 - [ ] Status: pending
-- **Done when:** `recipeSource.ts` and `githubRecipeSource.ts` download the index and recipe Markdown from GitHub raw URLs and return actionable errors.
-- **Scope:** `packages/mcp-server/src/recipes/recipeSource.ts`, `packages/mcp-server/src/recipes/githubRecipeSource.ts`.
+- **Done when:** `RecipeCache` manages index, recipe, and metadata files under `~/.migratemate/cache/recipes/{ecosystem}/` with TTL checks and path safety.
+- **Scope:** `packages/mcp-server/src/recipes/recipeCache.ts`, unit tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-011: Implement RecipeSource interface and GitHubRecipeSource class
+- [x] Status: done
+- **Evidence:** `recipeSource.ts` and `githubRecipeSource.ts` added; 10 unit tests in `tests/unit/githubRecipeSource.test.ts` passed; package build passed.
+
 ### T-010: Implement utility modules (fs, paths, json, textSearch, errors, logger)
 - [x] Status: done
 - **Evidence:** six modules under `packages/mcp-server/src/utils/`; `server.ts` uses `toToolError`; 18 unit tests in `packages/mcp-server/tests/unit/utils.test.ts` passed; package build passed.
