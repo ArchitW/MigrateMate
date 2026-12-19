@@ -12,7 +12,7 @@ import { readPackageJson } from "./packageJsonAnalyzer.js";
 import { analyzeRisks, summarizeRisks } from "./riskAnalyzer.js";
 import { detectRuntime } from "./runtimeDetector.js";
 import { detectTests } from "./testDetector.js";
-import type { JavaScriptRepoAnalysis, TestAnalysis } from "./types.js";
+import type { RepositoryAnalysis, TestAnalysis } from "../types.js";
 
 export interface AnalyzeJavaScriptRepoOptions {
   includeFileTree?: boolean;
@@ -40,7 +40,7 @@ async function readTsconfigStrict(repoPath: string): Promise<{ strict?: boolean 
 export async function analyzeJavaScriptRepo(
   repoPath: string,
   options: AnalyzeJavaScriptRepoOptions = {}
-): Promise<JavaScriptRepoAnalysis> {
+): Promise<RepositoryAnalysis> {
   const resolvedRepoPath = await resolveRepoPath(repoPath);
   const packageJson = await readPackageJson(resolvedRepoPath);
   const packageManagerInfo = await detectPackageManagerInfo(resolvedRepoPath);
@@ -67,7 +67,7 @@ export async function analyzeJavaScriptRepo(
   });
   const summary = summarizeRisks(risks, testing);
 
-  const packageJsonSummary: NonNullable<JavaScriptRepoAnalysis["packageJson"]> = {
+  const packageJsonSummary: NonNullable<RepositoryAnalysis["packageJson"]> = {
     scripts: packageJson.scripts,
     ...(packageJson.name !== undefined ? { name: packageJson.name } : {}),
     ...(packageJson.version !== undefined ? { version: packageJson.version } : {}),
@@ -77,9 +77,12 @@ export async function analyzeJavaScriptRepo(
   return {
     repoPath: resolvedRepoPath,
     ecosystem: "javascript",
+    ecosystems: ["javascript"],
     languages,
     packageManager: packageManagerInfo.packageManager,
     runtime,
+    manifests: ["package.json"],
+    ...(packageJson.name ? { projectName: packageJson.name } : {}),
     packageJson: packageJsonSummary,
     dependencies: packageJson.dependencies,
     devDependencies: packageJson.devDependencies,

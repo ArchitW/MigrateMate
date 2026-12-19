@@ -95,13 +95,6 @@ export function validateSkillMarkdown(markdown: string): ValidatedSkill {
       { issues }
     );
   }
-  if (frontmatter.ecosystem !== "javascript") {
-    throw new MigrateMateError(
-      ERROR_CODES.SKILL_INVALID,
-      `This MCP server accepts skills for ecosystem "javascript" only. Received "${String(frontmatter.ecosystem)}".`,
-      { ecosystem: frontmatter.ecosystem }
-    );
-  }
   if (/\{\{[a-zA-Z0-9_]+\}\}/.test(markdown)) {
     throw new MigrateMateError(
       ERROR_CODES.SKILL_INVALID,

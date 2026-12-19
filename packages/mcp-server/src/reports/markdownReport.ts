@@ -1,4 +1,4 @@
-import type { JavaScriptRepoAnalysis } from "../analyzers/javascript/types.js";
+import type { RepositoryAnalysis } from "../analyzers/types.js";
 import type { MigrationPlanOutput } from "../planning/types.js";
 import type { RecipeRecommendation } from "../recipes/recipeMatcherTypes.js";
 
@@ -18,7 +18,7 @@ function dependencyList(dependencies: Record<string, string>): string[] {
 }
 
 export function generateReportMarkdown(
-  analysis: JavaScriptRepoAnalysis,
+  analysis: RepositoryAnalysis,
   recommendations: RecipeRecommendation[],
   plan: MigrationPlanOutput
 ): string {
@@ -26,11 +26,15 @@ export function generateReportMarkdown(
 
   lines.push("## Summary", "");
   lines.push(`- Repository: \`${analysis.repoPath}\``);
-  if (analysis.packageJson?.name) {
-    const version = analysis.packageJson.version ? ` ${analysis.packageJson.version}` : "";
-    lines.push(`- Package: ${analysis.packageJson.name}${version}`);
+  const projectName = analysis.projectName ?? analysis.packageJson?.name;
+  if (projectName) {
+    const version = analysis.packageJson?.version ? ` ${analysis.packageJson.version}` : "";
+    lines.push(`- Project: ${projectName}${version}`);
   }
   lines.push(`- Ecosystem: ${analysis.ecosystem}`);
+  if (analysis.ecosystems.length > 1) {
+    lines.push(`- Ecosystems: ${analysis.ecosystems.join(", ")}`);
+  }
   lines.push(`- Overall risk: ${analysis.summary.overallRisk}`);
   lines.push(`- Migration readiness: ${analysis.summary.migrationReadiness}`);
   lines.push(`- Test confidence: ${analysis.summary.testConfidence}`);
@@ -45,8 +49,29 @@ export function generateReportMarkdown(
   lines.push("## Package Manager", "", `- ${analysis.packageManager}`, "");
 
   lines.push("## Runtime", "");
-  lines.push(`- Node.js: ${analysis.runtime.node ?? "Not specified"}`);
+  let runtimeLines = 0;
+  if (analysis.runtime.node) {
+    lines.push(`- Node.js: ${analysis.runtime.node}`);
+    runtimeLines += 1;
+  }
+  for (const [name, version] of Object.entries(analysis.runtime.versions ?? {})) {
+    if (name !== "node") {
+      lines.push(`- ${name}: ${version}`);
+      runtimeLines += 1;
+    }
+  }
+  if (runtimeLines === 0) {
+    lines.push("- Runtime version: Not specified");
+  }
   lines.push(`- Sources: ${analysis.runtime.sources.length > 0 ? analysis.runtime.sources.join(", ") : "None"}`, "");
+
+  if (analysis.warnings && analysis.warnings.length > 0) {
+    lines.push("## Warnings", "");
+    for (const warning of analysis.warnings) {
+      lines.push(`- ${warning}`);
+    }
+    lines.push("");
+  }
 
   lines.push("## Dependencies", "", "### Dependencies", "");
   lines.push(...dependencyList(analysis.dependencies));
@@ -64,11 +89,11 @@ export function generateReportMarkdown(
   lines.push("## CI/CD", "");
   lines.push(`- Detected: ${analysis.ci.detected ? "yes" : "no"}`);
   lines.push(`- Providers: ${analysis.ci.providers.length > 0 ? analysis.ci.providers.join(", ") : "None"}`);
-  lines.push(`- Node versions: ${analysis.ci.nodeVersions.length > 0 ? analysis.ci.nodeVersions.join(", ") : "None"}`, "");
+  lines.push(`- CI runtime versions: ${analysis.ci.nodeVersions.length > 0 ? analysis.ci.nodeVersions.join(", ") : "None"}`, "");
 
   lines.push("## Docker", "");
   lines.push(`- Detected: ${analysis.docker.detected ? "yes" : "no"}`);
-  lines.push(`- Node images: ${analysis.docker.nodeImages.length > 0 ? analysis.docker.nodeImages.join(", ") : "None"}`, "");
+  lines.push(`- Base images: ${analysis.docker.nodeImages.length > 0 ? analysis.docker.nodeImages.join(", ") : "None"}`, "");
 
   lines.push("## Risks", "");
   if (analysis.risks.length === 0) {

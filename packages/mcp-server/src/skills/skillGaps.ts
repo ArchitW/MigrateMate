@@ -1,4 +1,4 @@
-import type { JavaScriptRepoAnalysis } from "../analyzers/javascript/types.js";
+import type { RepositoryAnalysis } from "../analyzers/types.js";
 import type { RecipeIndex } from "../recipes/recipeTypes.js";
 import type { MissingSkill } from "./skillTypes.js";
 
@@ -30,8 +30,17 @@ export function collectCoveredPackages(index: RecipeIndex): Set<string> {
  * Finds dependencies and devDependencies of a repository that no active skill
  * covers. Returns entries sorted by dependency name.
  */
-export function detectMissingSkills(analysis: JavaScriptRepoAnalysis, index: RecipeIndex): MissingSkill[] {
-  const covered = collectCoveredPackages(index);
+export function detectMissingSkills(
+  analysis: RepositoryAnalysis,
+  indexOrIndexes: RecipeIndex | RecipeIndex[]
+): MissingSkill[] {
+  const indexes = Array.isArray(indexOrIndexes) ? indexOrIndexes : [indexOrIndexes];
+  const covered = new Set<string>();
+  for (const index of indexes) {
+    for (const name of collectCoveredPackages(index)) {
+      covered.add(name);
+    }
+  }
   const missing: MissingSkill[] = [];
 
   for (const dependencyType of ["dependencies", "devDependencies"] as const) {

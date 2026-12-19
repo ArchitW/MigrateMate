@@ -7,6 +7,10 @@
 (none)
 
 ## Done
+### T-059: Make the MCP language-agnostic across ecosystems
+- [x] Status: done
+- **Evidence:** `src/ecosystems.ts` lists all recipe-schema ecosystems; `src/analyzers/types.ts` has generic `RepositoryAnalysis`; new `src/analyzers/generic/{manifestDetectors,genericDetectors,analyzeGenericRepo}.ts` and `src/analyzers/analyzeRepository.ts` detect PHP, Python, Go, Java, .NET, Ruby, Rust, JavaScript, and manifest-less repos; multi-ecosystem merge; `recommend_recipes` merges detected ecosystem indexes and returns warnings when an index is missing; `scaffold_skill` and `submit_skill_pr` support any ecosystem and create a new ecosystem index when missing; template uses `{{manifest}}` and `{{validationCommand}}`; default recipe source repo is `ArchitW/MigrateMate`; 10 new tests in `tests/unit/languageAgnostic.test.ts`; 31 files, 159 tests passed; build, lint, typecheck passed; live stdio dry run on a PHP composer project passed for analyze, recommend, scaffold, plan, and report.
+
 ### T-058: Add skill gap detection, universal skill template, scaffold_skill, and consent-based submit_skill_pr
 - [x] Status: done
 - **Evidence:** `templates/skill.md` universal template; `src/skills/{skillTemplate,skillGaps,skillTypes,skillValidation,skillPullRequest}.ts`; `recommend_recipes` returns `missingSkills`; new tools `scaffold_skill` and `submit_skill_pr` wired in `server.ts`/`schemas.ts`; live-research check requires a `## Research` section with a real URL and date; `submit_skill_pr` returns `consent_required` summary until `confirmed: true`; uses local git clone/branch/push over SSH and GitHub REST API with `GITHUB_TOKEN` (manual compare link fallback); 10 new unit tests in `tests/unit/skillTools.test.ts`; full suite 30 files, 149 tests passed; build, lint, typecheck, validate:recipes, validate:index passed.

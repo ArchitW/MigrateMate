@@ -1,19 +1,19 @@
-import { analyzeJavaScriptRepo } from "../analyzers/javascript/analyzeJavaScriptRepo.js";
-import type { JavaScriptRepoAnalysis } from "../analyzers/javascript/types.js";
+import { analyzeRepository } from "../analyzers/analyzeRepository.js";
+import type { RepositoryAnalysis } from "../analyzers/types.js";
 import type { AnalyzeRepositoryInput } from "./schemas.js";
 
 export interface AnalyzeRepositoryDeps {
-  analyze?: typeof analyzeJavaScriptRepo;
+  analyze?: typeof analyzeRepository;
 }
 
 /**
- * Analyzes a local JavaScript/TypeScript repository. This tool is read-only.
+ * Analyzes a local repository of any language. This tool is read-only.
  */
 export async function handleAnalyzeRepository(
   input: AnalyzeRepositoryInput,
   deps: AnalyzeRepositoryDeps = {}
-): Promise<JavaScriptRepoAnalysis> {
-  const analyze = deps.analyze ?? analyzeJavaScriptRepo;
+): Promise<RepositoryAnalysis> {
+  const analyze = deps.analyze ?? analyzeRepository;
   return analyze(input.repoPath, {
     includeFileTree: input.includeFileTree,
     maxDepth: input.maxDepth

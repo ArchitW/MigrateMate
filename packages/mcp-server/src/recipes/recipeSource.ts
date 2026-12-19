@@ -5,7 +5,7 @@ import type { Ecosystem, RecipeIndex } from "./recipeTypes.js";
  */
 export const DEFAULT_RECIPE_SOURCE = {
   name: "official",
-  repo: "migratemate/migratemate",
+  repo: "ArchitW/MigrateMate",
   branch: "main",
   basePath: "recipes"
 } as const;

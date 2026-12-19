@@ -36,6 +36,9 @@ describe("handleAnalyzeRepository", () => {
 
     const emptyRepo = await mkdtemp(path.join(tempRoot, "empty-"));
     const empty = analyzeRepositoryInputSchema.parse({ repoPath: emptyRepo });
-    await expect(handleAnalyzeRepository(empty)).rejects.toMatchObject({ code: ERROR_CODES.PACKAGE_JSON_NOT_FOUND });
+    const analysis = await handleAnalyzeRepository(empty);
+    expect(analysis.ecosystem).toBe("general");
+    expect(analysis.warnings?.[0]).toContain("No recognized project manifest");
+    expect(analysis.risks.map((risk) => risk.id)).toContain("no-project-manifest");
   });
 });

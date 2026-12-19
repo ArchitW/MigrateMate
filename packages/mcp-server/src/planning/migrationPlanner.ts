@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { JavaScriptRepoAnalysis, PackageManager } from "../analyzers/javascript/types.js";
+import type { PackageManager, RepositoryAnalysis } from "../analyzers/types.js";
 import type { RecipeDocument, RecipeIndexEntry } from "../recipes/recipeTypes.js";
 import type {
   MigrationPlanOutput,
@@ -31,7 +31,7 @@ const STEP_ORDER: MigrationPlanStepType[] = [
 const STEP_TITLES: Record<MigrationPlanStepType, string> = {
   practice: "Prepare migration practices",
   testing: "Strengthen test coverage",
-  runtime: "Upgrade Node.js runtime",
+  runtime: "Upgrade runtime",
   "package-manager": "Clean up package manager",
   "build-tools": "Upgrade build tools",
   libraries: "Replace or upgrade libraries",
@@ -53,10 +53,10 @@ const STEP_ACTIONS: Record<MigrationPlanStepType, string[]> = {
     "Run the test suite before and after changes."
   ],
   runtime: [
-    "Update local Node version.",
-    "Update package.json engines.node.",
-    "Update Docker image.",
-    "Update CI Node runtime.",
+    "Update the local runtime version.",
+    "Update the runtime version in the manifest and lockfile.",
+    "Update the Docker base image.",
+    "Update the CI runtime version.",
     "Reinstall dependencies.",
     "Run tests and build."
   ],
@@ -84,7 +84,7 @@ const STEP_ACTIONS: Record<MigrationPlanStepType, string[]> = {
 const STEP_ROLLBACK: Record<MigrationPlanStepType, string> = {
   practice: "Remove generated migration documentation and test files if needed.",
   testing: "Revert added test files if they block migration work.",
-  runtime: "Revert package.json, lockfile, Dockerfile, and CI runtime changes.",
+  runtime: "Revert manifest, lockfile, Dockerfile, and CI runtime changes.",
   "package-manager": "Restore the previous lockfile and package manager configuration.",
   "build-tools": "Revert build tool dependency and configuration changes.",
   libraries: "Revert dependency and source changes for this step.",
@@ -128,16 +128,31 @@ interface PlanRecipe {
   type: MigrationPlanStepType;
 }
 
-function packageManagerCommand(packageManager: PackageManager): string {
-  return packageManager === "unknown" ? "npm" : packageManager;
-}
+const PACKAGE_MANAGER_COMMANDS: Record<PackageManager, { test: string; build: string }> = {
+  npm: { test: "npm test", build: "npm run build" },
+  yarn: { test: "yarn test", build: "yarn build" },
+  pnpm: { test: "pnpm test", build: "pnpm build" },
+  bun: { test: "bun test", build: "bun run build" },
+  pip: { test: "pytest", build: "python -m build" },
+  poetry: { test: "poetry run pytest", build: "poetry build" },
+  pipenv: { test: "pipenv run pytest", build: "python -m build" },
+  uv: { test: "uv run pytest", build: "uv build" },
+  composer: { test: "composer test", build: "composer validate" },
+  maven: { test: "mvn test", build: "mvn package" },
+  gradle: { test: "./gradlew test", build: "./gradlew build" },
+  nuget: { test: "dotnet test", build: "dotnet build" },
+  bundler: { test: "bundle exec rspec", build: "bundle exec rake build" },
+  go: { test: "go test ./...", build: "go build ./..." },
+  cargo: { test: "cargo test", build: "cargo build" },
+  unknown: { test: "npm test", build: "npm run build" }
+};
 
 function classifyRecommendation(id: string, title: string): MigrationPlanStepType {
   const text = `${id} ${title}`.toLowerCase();
   if (/(jest|vitest|mocha|coverage|characterization|test)/.test(text)) {
     return text.includes("characterization") ? "practice" : "testing";
   }
-  if (/(node|runtime)/.test(text)) {
+  if (/(node|runtime|python|php|java|ruby|golang|rust|dotnet|language)/.test(text)) {
     return "runtime";
   }
   if (/(webpack|vite|rollup|babel|esbuild|tsup|swc|typescript|build)/.test(text)) {
@@ -199,9 +214,9 @@ function validationCommandsFor(
   if (fromMetadata.length > 0) {
     return fromMetadata;
   }
-  const pm = packageManagerCommand(packageManager);
-  const testCommand = `${pm} test`;
-  const buildCommand = `${pm} run build`;
+  const commands = PACKAGE_MANAGER_COMMANDS[packageManager];
+  const testCommand = commands.test;
+  const buildCommand = commands.build;
   if (type === "runtime" || type === "build-tools" || type === "module-system" || type === "validation") {
     return [testCommand, buildCommand];
   }
@@ -300,7 +315,7 @@ export async function generateMigrationPlan(input: PlannerInput): Promise<Migrat
     });
   }
 
-  const repoName = analysis.packageJson?.name ?? path.basename(analysis.repoPath);
+  const repoName = analysis.projectName ?? analysis.packageJson?.name ?? path.basename(analysis.repoPath);
   const baseStrategy = weakTests
     ? "Establish test baseline first, then migrate runtime and deprecated dependencies incrementally."
     : "Migrate runtime and dependencies incrementally with validation after each step.";

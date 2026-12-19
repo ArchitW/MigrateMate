@@ -1,9 +1,11 @@
-import { analyzeJavaScriptRepo } from "../analyzers/javascript/analyzeJavaScriptRepo.js";
-import type { JavaScriptRepoAnalysis } from "../analyzers/javascript/types.js";
-import { loadRecipeIndex } from "../recipes/recipeIndex.js";
-import { matchRecipes } from "../recipes/recipeMatcher.js";
+import { analyzeRepository } from "../analyzers/analyzeRepository.js";
+import type { RepositoryAnalysis } from "../analyzers/types.js";
+import type { Ecosystem } from "../ecosystems.js";
+import { loadRecipeIndex, createEmptyIndex } from "../recipes/recipeIndex.js";
+import { matchRecipes, sortRecommendations } from "../recipes/recipeMatcher.js";
 import type { RecipeRecommendation } from "../recipes/recipeMatcherTypes.js";
 import { RecipeCache } from "../recipes/recipeCache.js";
+import type { RecipeIndex } from "../recipes/recipeTypes.js";
 import type { RecipeSource } from "../recipes/recipeSource.js";
 import { detectMissingSkills } from "../skills/skillGaps.js";
 import type { MissingSkill } from "../skills/skillTypes.js";
@@ -13,46 +15,81 @@ import type { RecommendRecipesInput } from "./schemas.js";
 
 export interface RecommendRecipesOutput {
   repoPath: string;
+  ecosystems: Ecosystem[];
   recommendations: RecipeRecommendation[];
   missingSkills: MissingSkill[];
+  warnings?: string[];
 }
 
 export interface RecommendRecipesDeps {
-  analyze?: typeof analyzeJavaScriptRepo;
+  analyze?: typeof analyzeRepository;
   cache?: RecipeCache;
   source?: RecipeSource;
 }
 
 /**
- * Analyzes a repository and returns prioritized recipe recommendations. The
- * tool is read-only unless refreshRecipes is true or the recipe index is not
- * cached yet; in those cases it writes only to the recipe cache.
+ * Analyzes a repository of any language and returns prioritized recipe
+ * recommendations from every detected ecosystem index. When an ecosystem has
+ * no published index, the result includes a warning instead of failing.
  */
 export async function handleRecommendRecipes(
   input: RecommendRecipesInput,
   deps: RecommendRecipesDeps = {}
 ): Promise<RecommendRecipesOutput> {
   const cache = deps.cache ?? new RecipeCache();
-  const analyze = deps.analyze ?? analyzeJavaScriptRepo;
-  const analysis: JavaScriptRepoAnalysis = await analyze(input.repoPath);
+  const analyze = deps.analyze ?? analyzeRepository;
+  const analysis: RepositoryAnalysis = await analyze(input.repoPath);
 
+  const ecosystems: Ecosystem[] = input.ecosystem
+    ? [input.ecosystem]
+    : analysis.ecosystems.length > 0
+      ? analysis.ecosystems
+      : ["general"];
+
+  const warnings: string[] = [];
   if (input.refreshRecipes) {
-    await handleRefreshRecipes({ ecosystem: input.ecosystem, force: true }, { cache, source: deps.source });
-  }
-
-  let index;
-  try {
-    index = await loadRecipeIndex(input.ecosystem, cache);
-  } catch (error) {
-    if (!input.refreshRecipes && isMigrateMateError(error) && error.code === ERROR_CODES.RECIPE_INDEX_NOT_FOUND) {
-      await handleRefreshRecipes({ ecosystem: input.ecosystem, force: false }, { cache, source: deps.source });
-      index = await loadRecipeIndex(input.ecosystem, cache);
-    } else {
-      throw error;
+    for (const ecosystem of ecosystems) {
+      await handleRefreshRecipes({ ecosystem, force: true }, { cache, source: deps.source });
     }
   }
 
-  const recommendations = await matchRecipes(analysis, index, input.includeDrafts);
-  const missingSkills = detectMissingSkills(analysis, index);
-  return { repoPath: analysis.repoPath, recommendations, missingSkills };
+  const indexes: RecipeIndex[] = [];
+  for (const ecosystem of ecosystems) {
+    let index: RecipeIndex | null = null;
+    try {
+      index = await loadRecipeIndex(ecosystem, cache);
+    } catch (error) {
+      if (isMigrateMateError(error) && error.code === ERROR_CODES.RECIPE_INDEX_NOT_FOUND) {
+        if (!input.refreshRecipes) {
+          try {
+            await handleRefreshRecipes({ ecosystem, force: false }, { cache, source: deps.source });
+            index = await loadRecipeIndex(ecosystem, cache);
+          } catch (refreshError) {
+            warnings.push(
+              `No recipe index is available for ${ecosystem}: ${
+                refreshError instanceof Error ? refreshError.message : String(refreshError)
+              }`
+            );
+          }
+        }
+      } else {
+        throw error;
+      }
+    }
+    indexes.push(index ?? createEmptyIndex(ecosystem));
+  }
+
+  const recommendations: RecipeRecommendation[] = [];
+  for (const index of indexes) {
+    recommendations.push(...(await matchRecipes(analysis, index, input.includeDrafts)));
+  }
+  sortRecommendations(recommendations);
+
+  return {
+    repoPath: analysis.repoPath,
+    ecosystems,
+    recommendations,
+    missingSkills: detectMissingSkills(analysis, indexes),
+    ...(warnings.length > 0 ? { warnings } : {})
+  };
 }

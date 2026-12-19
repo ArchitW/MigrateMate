@@ -1,13 +1,13 @@
 import type { PackageJsonData } from "./packageJsonAnalyzer.js";
-import type { RuntimeAnalysis } from "./runtimeDetector.js";
 import type {
   CiAnalysis,
   DockerAnalysis,
   RepositoryRisk,
   RepositorySummary,
   RiskSeverity,
+  RuntimeAnalysis,
   TestAnalysis
-} from "./types.js";
+} from "../types.js";
 
 export const DEFAULT_DEPRECATED_PACKAGES = ["request", "node-sass", "tslint", "babel-eslint"];
 

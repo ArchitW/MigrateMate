@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { validateRecipeIndex } from "../recipes/recipeIndex.js";
+import { createEmptyIndex, validateRecipeIndex } from "../recipes/recipeIndex.js";
 import type { RecipeIndex, RecipeIndexEntry } from "../recipes/recipeTypes.js";
 import { ERROR_CODES, MigrateMateError } from "../utils/errors.js";
 import { ensureDir } from "../utils/fs.js";
@@ -127,15 +127,19 @@ export async function createSkillPullRequest(
     try {
       index = JSON.parse(await readFile(indexFile, "utf8")) as RecipeIndex;
     } catch (error) {
-      throw new MigrateMateError(
-        ERROR_CODES.SKILL_INVALID,
-        `Could not read the recipe index at ${options.indexPath} in ${options.repo}.`,
-        {
-          repo: options.repo,
-          indexPath: options.indexPath,
-          reason: error instanceof Error ? error.message : String(error)
-        }
-      );
+      if ((error as NodeJS.ErrnoException)?.code === "ENOENT") {
+        index = createEmptyIndex(options.ecosystem, { repo: options.repo, branch: options.baseBranch });
+      } else {
+        throw new MigrateMateError(
+          ERROR_CODES.SKILL_INVALID,
+          `Could not read the recipe index at ${options.indexPath} in ${options.repo}.`,
+          {
+            repo: options.repo,
+            indexPath: options.indexPath,
+            reason: error instanceof Error ? error.message : String(error)
+          }
+        );
+      }
     }
     if (index.recipes.some((entry) => entry.id === options.indexEntry.id)) {
       throw new MigrateMateError(
@@ -151,6 +155,7 @@ export async function createSkillPullRequest(
     await writeFile(recipeFile, markdown, "utf8");
     index.recipes.push(options.indexEntry);
     validateRecipeIndex(index);
+    await ensureDir(path.dirname(indexFile));
     await writeFile(indexFile, `${JSON.stringify(index, null, 2)}\n`, "utf8");
 
     await git(["add", "--", ...files], { cwd: tempDir });

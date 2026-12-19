@@ -24,8 +24,11 @@ import { handleRefreshRecipes } from "./tools/refreshRecipes.js";
 import { handleScaffoldSkill } from "./tools/scaffoldSkill.js";
 import { handleSearchRecipes } from "./tools/searchRecipes.js";
 import { handleSubmitSkillPr } from "./tools/submitSkillPr.js";
+import { ECOSYSTEMS } from "./ecosystems.js";
 import { toToolResult } from "./tools/toolResult.js";
 import { ERROR_CODES, MigrateMateError, toToolError } from "./utils/errors.js";
+
+const ECOSYSTEM_ENUM = [...ECOSYSTEMS];
 
 interface ToolDefinition {
   name: ToolName;
@@ -36,7 +39,7 @@ interface ToolDefinition {
 const TOOLS: ToolDefinition[] = [
   {
     name: "analyze_repository",
-    description: "Analyzes a local JavaScript/TypeScript repo.",
+    description: "Analyzes a local repository of any language. Detects ecosystems, manifests, dependencies, runtime, tests, CI, and Docker.",
     inputSchema: {
       type: "object",
       required: ["repoPath"],
@@ -50,13 +53,13 @@ const TOOLS: ToolDefinition[] = [
   },
   {
     name: "refresh_recipes",
-    description: "Downloads the latest recipe index from GitHub.",
+    description: "Downloads the latest recipe index for an ecosystem from GitHub.",
     inputSchema: {
       type: "object",
       required: ["ecosystem"],
       additionalProperties: false,
       properties: {
-        ecosystem: { type: "string", enum: ["javascript"] },
+        ecosystem: { type: "string", enum: ECOSYSTEM_ENUM },
         force: { type: "boolean", default: false },
         source: {
           type: "object",
@@ -79,7 +82,7 @@ const TOOLS: ToolDefinition[] = [
       required: ["ecosystem"],
       additionalProperties: false,
       properties: {
-        ecosystem: { type: "string", enum: ["javascript"] },
+        ecosystem: { type: "string", enum: ECOSYSTEM_ENUM },
         query: { type: "string" },
         category: { type: "string" },
         tags: { type: "array", items: { type: "string" } },
@@ -96,7 +99,7 @@ const TOOLS: ToolDefinition[] = [
       required: ["ecosystem", "id"],
       additionalProperties: false,
       properties: {
-        ecosystem: { type: "string", enum: ["javascript"] },
+        ecosystem: { type: "string", enum: ECOSYSTEM_ENUM },
         id: { type: "string" },
         refresh: { type: "boolean", default: false }
       }
@@ -111,7 +114,7 @@ const TOOLS: ToolDefinition[] = [
       additionalProperties: false,
       properties: {
         repoPath: { type: "string" },
-        ecosystem: { type: "string", enum: ["javascript"], default: "javascript" },
+        ecosystem: { type: "string", enum: ECOSYSTEM_ENUM, description: "Optional override. Defaults to detected ecosystems." },
         refreshRecipes: { type: "boolean", default: false },
         includeDrafts: { type: "boolean", default: false }
       }
@@ -126,7 +129,7 @@ const TOOLS: ToolDefinition[] = [
       additionalProperties: false,
       properties: {
         repoPath: { type: "string" },
-        ecosystem: { type: "string", enum: ["javascript"], default: "javascript" },
+        ecosystem: { type: "string", enum: ECOSYSTEM_ENUM, description: "Optional override. Defaults to detected ecosystems." },
         recipeIds: { type: "array", description: "Optional selected recipe IDs. If omitted, recommended recipes are used.", items: { type: "string" } },
         target: { type: "string", description: "Optional migration target, e.g. node20, react18, next14." },
         outputFormat: { type: "string", enum: ["json", "markdown"], default: "json" }
@@ -158,7 +161,7 @@ const TOOLS: ToolDefinition[] = [
       additionalProperties: false,
       properties: {
         repoPath: { type: "string", description: "Path to the target repository." },
-        ecosystem: { type: "string", enum: ["javascript"], default: "javascript" },
+        ecosystem: { type: "string", enum: ECOSYSTEM_ENUM, description: "Optional override. Defaults to the detected ecosystem." },
         dependency: { type: "string", description: "Package name that has no skill yet, for example jquery." },
         targetVersion: { type: "string", description: "Optional target version or range, for example 3.x." },
         category: {
@@ -195,7 +198,7 @@ const TOOLS: ToolDefinition[] = [
       required: ["skillMarkdown"],
       additionalProperties: false,
       properties: {
-        ecosystem: { type: "string", enum: ["javascript"], default: "javascript" },
+        ecosystem: { type: "string", enum: ECOSYSTEM_ENUM, description: "Optional check. Defaults to the ecosystem in the skill frontmatter." },
         skillMarkdown: { type: "string", description: "Full skill Markdown with frontmatter and a Research section that lists real source URLs and check dates." },
         title: { type: "string", description: "Optional pull request title." },
         body: { type: "string", description: "Optional pull request body." },

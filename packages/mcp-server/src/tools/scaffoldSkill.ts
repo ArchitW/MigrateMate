@@ -1,9 +1,10 @@
 import matter from "gray-matter";
-import { analyzeJavaScriptRepo } from "../analyzers/javascript/analyzeJavaScriptRepo.js";
-import { loadRecipeIndex } from "../recipes/recipeIndex.js";
+import { analyzeRepository } from "../analyzers/analyzeRepository.js";
+import type { Ecosystem } from "../ecosystems.js";
+import { createEmptyIndex, loadRecipeIndex } from "../recipes/recipeIndex.js";
 import { RecipeCache } from "../recipes/recipeCache.js";
 import type { RecipeSource } from "../recipes/recipeSource.js";
-import type { RecipeIndexEntry } from "../recipes/recipeTypes.js";
+import type { RecipeIndex, RecipeIndexEntry } from "../recipes/recipeTypes.js";
 import { buildIndexEntry } from "../skills/skillValidation.js";
 import { buildIndexPath, buildSkillPath, deriveSkillId, renderSkillTemplate } from "../skills/skillTemplate.js";
 import { ERROR_CODES, isMigrateMateError, MigrateMateError } from "../utils/errors.js";
@@ -27,9 +28,45 @@ export interface ScaffoldSkillOutput {
 }
 
 export interface ScaffoldSkillDeps {
-  analyze?: typeof analyzeJavaScriptRepo;
+  analyze?: typeof analyzeRepository;
   cache?: RecipeCache;
   source?: RecipeSource;
+}
+
+const ECOSYSTEM_MANIFESTS: Record<Ecosystem, string[]> = {
+  javascript: ["package.json"],
+  typescript: ["package.json", "tsconfig.json"],
+  python: ["pyproject.toml", "requirements.txt", "Pipfile"],
+  java: ["pom.xml", "build.gradle", "build.gradle.kts"],
+  php: ["composer.json"],
+  dotnet: [".csproj"],
+  ruby: ["Gemfile"],
+  go: ["go.mod"],
+  rust: ["Cargo.toml"],
+  database: ["package.json"],
+  general: ["package.json"]
+};
+
+const ECOSYSTEM_TEST_COMMANDS: Record<Ecosystem, string> = {
+  javascript: "npm test",
+  typescript: "npm test",
+  python: "pytest",
+  java: "mvn test",
+  php: "composer test",
+  dotnet: "dotnet test",
+  ruby: "bundle exec rspec",
+  go: "go test ./...",
+  rust: "cargo test",
+  database: "sqlfluff lint",
+  general: "npm test"
+};
+
+function defaultManifestFor(ecosystem: Ecosystem, manifests: string[] | undefined): string {
+  const candidates = ECOSYSTEM_MANIFESTS[ecosystem];
+  const found = (manifests ?? []).find((manifest) =>
+    candidates.some((candidate) => manifest === candidate || manifest.endsWith(candidate))
+  );
+  return found ?? candidates[0] ?? "package.json";
 }
 
 const RESEARCH_INSTRUCTIONS = [
@@ -49,8 +86,9 @@ export async function handleScaffoldSkill(
   deps: ScaffoldSkillDeps = {}
 ): Promise<ScaffoldSkillOutput> {
   const cache = deps.cache ?? new RecipeCache();
-  const analyze = deps.analyze ?? analyzeJavaScriptRepo;
+  const analyze = deps.analyze ?? analyzeRepository;
   const analysis = await analyze(input.repoPath);
+  const ecosystem: Ecosystem = input.ecosystem ?? analysis.ecosystem;
 
   const inDependencies = Object.prototype.hasOwnProperty.call(analysis.dependencies, input.dependency);
   const inDevDependencies = Object.prototype.hasOwnProperty.call(analysis.devDependencies, input.dependency);
@@ -63,13 +101,17 @@ export async function handleScaffoldSkill(
   }
   const currentVersion = (inDependencies ? analysis.dependencies[input.dependency] : analysis.devDependencies[input.dependency]) ?? "*";
 
-  let index;
+  let index: RecipeIndex;
   try {
-    index = await loadRecipeIndex(input.ecosystem, cache);
+    index = await loadRecipeIndex(ecosystem, cache);
   } catch (error) {
     if (isMigrateMateError(error) && error.code === ERROR_CODES.RECIPE_INDEX_NOT_FOUND) {
-      await handleRefreshRecipes({ ecosystem: input.ecosystem, force: false }, { cache, source: deps.source });
-      index = await loadRecipeIndex(input.ecosystem, cache);
+      try {
+        await handleRefreshRecipes({ ecosystem, force: false }, { cache, source: deps.source });
+        index = await loadRecipeIndex(ecosystem, cache);
+      } catch {
+        index = createEmptyIndex(ecosystem);
+      }
     } else {
       throw error;
     }
@@ -80,7 +122,7 @@ export async function handleScaffoldSkill(
   if (existing) {
     throw new MigrateMateError(
       ERROR_CODES.SKILL_EXISTS,
-      `Skill "${skillId}" already exists in the ${input.ecosystem} index at ${existing.path}. Choose another skillId.`,
+      `Skill "${skillId}" already exists in the ${ecosystem} index at ${existing.path}. Choose another skillId.`,
       { skillId, existingPath: existing.path }
     );
   }
@@ -88,21 +130,23 @@ export async function handleScaffoldSkill(
   const title = input.targetVersion
     ? `Upgrade ${input.dependency} from ${currentVersion} to ${input.targetVersion}`
     : `Upgrade ${input.dependency} from ${currentVersion}`;
-  const description = `Safely migrate a JavaScript project that uses ${input.dependency} at version ${currentVersion}.`;
+  const description = `Safely migrate a ${ecosystem} project that uses ${input.dependency} at version ${currentVersion}.`;
   const targetVersionRange = input.targetVersion ?? "latest";
   const skillMarkdown = renderSkillTemplate({
     skillId,
     title,
     description,
-    ecosystem: input.ecosystem,
+    ecosystem,
     category: input.category,
     risk: input.risk,
     dependency: input.dependency,
     versionRange: currentVersion,
-    targetVersionRange
+    targetVersionRange,
+    manifest: defaultManifestFor(ecosystem, analysis.manifests),
+    validationCommand: ECOSYSTEM_TEST_COMMANDS[ecosystem]
   });
-  const recipePath = buildSkillPath(input.ecosystem, input.category, skillId);
-  const indexPath = buildIndexPath(input.ecosystem);
+  const recipePath = buildSkillPath(ecosystem, input.category, skillId);
+  const indexPath = buildIndexPath(ecosystem);
   const parsed = matter(skillMarkdown);
   const indexEntry = buildIndexEntry(parsed.data as Record<string, unknown>, recipePath);
 

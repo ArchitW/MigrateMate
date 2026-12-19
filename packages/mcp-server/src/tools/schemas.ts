@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { ECOSYSTEMS } from "../ecosystems.js";
 import { SKILL_CATEGORIES } from "../skills/skillTemplate.js";
 
-const ecosystemSchema = z.enum(["javascript"]);
+const ecosystemSchema = z.enum(ECOSYSTEMS);
 
 const sourceOverrideSchema = z
   .strictObject({
@@ -39,14 +40,14 @@ export const getRecipeInputSchema = z.strictObject({
 
 export const recommendRecipesInputSchema = z.strictObject({
   repoPath: z.string().min(1),
-  ecosystem: ecosystemSchema.default("javascript"),
+  ecosystem: ecosystemSchema.optional(),
   refreshRecipes: z.boolean().default(false),
   includeDrafts: z.boolean().default(false)
 });
 
 export const generateMigrationPlanInputSchema = z.strictObject({
   repoPath: z.string().min(1),
-  ecosystem: ecosystemSchema.default("javascript"),
+  ecosystem: ecosystemSchema.optional(),
   recipeIds: z.array(z.string()).optional(),
   target: z.string().optional(),
   outputFormat: z.enum(["json", "markdown"]).default("json")
@@ -61,7 +62,7 @@ export const generateReportInputSchema = z.strictObject({
 
 export const scaffoldSkillInputSchema = z.strictObject({
   repoPath: z.string().min(1),
-  ecosystem: ecosystemSchema.default("javascript"),
+  ecosystem: ecosystemSchema.optional(),
   dependency: z.string().min(1),
   targetVersion: z.string().min(1).optional(),
   category: z.enum(SKILL_CATEGORIES).default("library"),
@@ -73,7 +74,7 @@ export const scaffoldSkillInputSchema = z.strictObject({
 });
 
 export const submitSkillPrInputSchema = z.strictObject({
-  ecosystem: ecosystemSchema.default("javascript"),
+  ecosystem: ecosystemSchema.optional(),
   skillMarkdown: z.string().min(1),
   title: z.string().min(5).optional(),
   body: z.string().optional(),

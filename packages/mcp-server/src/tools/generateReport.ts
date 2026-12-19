@@ -1,4 +1,4 @@
-import { analyzeJavaScriptRepo } from "../analyzers/javascript/analyzeJavaScriptRepo.js";
+import { analyzeRepository } from "../analyzers/analyzeRepository.js";
 import { generateMigrationPlan } from "../planning/migrationPlanner.js";
 import { generateKnownIssuesMarkdown } from "../reports/knownIssuesMarkdown.js";
 import { generateReportMarkdown } from "../reports/markdownReport.js";
@@ -18,7 +18,7 @@ export interface GenerateReportOutput {
 }
 
 export interface GenerateReportDeps {
-  analyze?: typeof analyzeJavaScriptRepo;
+  analyze?: typeof analyzeRepository;
   cache?: RecipeCache;
   source?: RecipeSource;
 }
@@ -32,8 +32,7 @@ export async function handleGenerateReport(
   deps: GenerateReportDeps = {}
 ): Promise<GenerateReportOutput> {
   const cache = deps.cache ?? new RecipeCache();
-  const analyze = deps.analyze ?? analyzeJavaScriptRepo;
-  const ecosystem = "javascript" as const;
+  const analyze = deps.analyze ?? analyzeRepository;
   const outputPathInput = input.outputPath ?? ".migratemate";
   const includeRecipes = input.includeRecipes ?? true;
   const overwrite = input.overwrite ?? false;
@@ -42,7 +41,7 @@ export async function handleGenerateReport(
   const outputPath = resolveOutputPath(analysis.repoPath, outputPathInput);
 
   const recommendationResult = await handleRecommendRecipes(
-    { repoPath: input.repoPath, ecosystem, refreshRecipes: false, includeDrafts: false },
+    { repoPath: input.repoPath, refreshRecipes: false, includeDrafts: false },
     { cache, source: deps.source, analyze: async () => analysis }
   );
   const recommendations = recommendationResult.recommendations;

@@ -64,7 +64,7 @@ describe("handleRefreshRecipes", () => {
       ecosystem: "javascript",
       updated: true,
       recipeCount: 1,
-      source: { repo: "migratemate/migratemate", branch: "main", basePath: "recipes" }
+      source: { repo: "ArchitW/MigrateMate", branch: "main", basePath: "recipes" }
     });
     expect(result.cachePath).toBe(new RecipeCache().getIndexPath("javascript"));
     expect(new Date(result.cachedAt).toString()).not.toBe("Invalid Date");

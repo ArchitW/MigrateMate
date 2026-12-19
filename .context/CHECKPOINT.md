@@ -1,6 +1,15 @@
 # Session Log
 <!-- Format: one entry per session, newest first -->
 
+## [2026-12-19 17:06] session:close
+- agent: buffy/deepseek-v4.1-flash-efficient
+- task: T-059 language-agnostic MCP across ecosystems
+- status: done
+- files changed: packages/mcp-server/src/ecosystems.ts, packages/mcp-server/src/analyzers/{analyzeRepository,types}.ts, packages/mcp-server/src/analyzers/generic/*, packages/mcp-server/src/{recipes,skills,tools,planning,reports}/*, packages/mcp-server/src/server.ts, templates/skill.md, recipes/javascript/index.json, README.md, packages/mcp-server/tests/unit/{languageAgnostic,recommendRecipes,refreshRecipes,reportMarkdown,migrationPlanner,analyzeRepositoryTool}.test.ts, .context/TASKS.md, .context/tickets/BACKLOG.md, .context/tickets/T-059-language-agnostic.md
+- verification: pnpm --filter @migratemate/mcp-server build (passed); pnpm test (31 files, 159 tests passed); lint (passed); typecheck (passed); validate:recipes (13 valid); validate:index (13 entries valid); stdio dry run on PHP composer project passed for analyze_repository, recommend_recipes, scaffold_skill, generate_migration_plan, generate_report
+- branch: feat/T-059-language-agnostic (from main at 3a39e46); merged to main and pushed
+- note: recipes/php/index.json does not exist yet; recommend_recipes for PHP returns a warning and missingSkills until a PHP skill is submitted
+
 ## [2026-12-19 16:10] session:close
 - agent: buffy/deepseek-v4.1-flash-efficient
 - task: T-058 skill gap detection, universal skill template, scaffold_skill, consent-based submit_skill_pr

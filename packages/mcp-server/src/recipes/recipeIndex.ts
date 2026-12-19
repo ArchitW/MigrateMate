@@ -75,3 +75,25 @@ export function getRecipeEntry(index: RecipeIndex, id: string): RecipeIndexEntry
 export function listRecipes(index: RecipeIndex): RecipeIndexEntry[] {
   return [...index.recipes];
 }
+
+/**
+ * Builds an index with no recipes for an ecosystem that has no published
+ * index yet. Used when a repository has no covering ecosystem library.
+ */
+export function createEmptyIndex(
+  ecosystem: Ecosystem,
+  source?: { name?: string; repo?: string; branch?: string; basePath?: string }
+): RecipeIndex {
+  return {
+    schemaVersion: "0.1",
+    ecosystem,
+    generatedAt: new Date().toISOString(),
+    source: {
+      name: source?.name ?? "official",
+      repo: source?.repo ?? "ArchitW/MigrateMate",
+      branch: source?.branch ?? "main",
+      basePath: source?.basePath ?? "recipes"
+    },
+    recipes: []
+  };
+}

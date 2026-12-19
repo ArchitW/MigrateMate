@@ -1,6 +1,7 @@
-export type Ecosystem = "javascript";
+import type { Ecosystem } from "../ecosystems.js";
+import type { RecipeRisk } from "../recipes/recipeTypes.js";
 
-export type RecipeRisk = "low" | "medium" | "high" | "critical";
+export type { Ecosystem, RecipeRisk };
 
 export type DependencyType = "dependencies" | "devDependencies";
 
