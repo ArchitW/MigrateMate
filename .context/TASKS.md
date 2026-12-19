@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-033: Implement recommend_recipes MCP tool
+### T-034: Implement planning types (PlannerInput, MigrationPlanOutput, MigrationPlanStep)
 - [ ] Status: pending
-- **Done when:** `recommendRecipes.ts` analyzes the repository and returns sorted recipe recommendations with evidence.
-- **Scope:** `packages/mcp-server/src/tools/recommendRecipes.ts`, `server.ts` wiring, tests.
+- **Done when:** planning types exist for the migration planner and report generators.
+- **Scope:** `packages/mcp-server/src/planning/types.ts`.
 
 ## Bugs
 (none)
 
 ## Done
+### T-033: Implement recommend_recipes MCP tool
+- [x] Status: done
+- **Evidence:** `recommendRecipes.ts` analyzes the repo, refreshes the index when requested or missing, and returns matched recommendations; wired in `server.ts`; 4 unit tests passed; package build passed.
+
 ### T-032: Implement recipe matcher core logic (recipeMatcher.ts)
 - [x] Status: done
 - **Evidence:** `matchRecipes` scores dependency/runtime/indicator/file/script/tag matches, computes confidence and priority, filters drafts/deprecated recipes, and sorts results; 2 unit tests passed; package build passed.

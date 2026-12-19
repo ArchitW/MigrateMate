@@ -53,7 +53,7 @@ Tickets ordered by build dependency (epic order, then dependency order within ep
 |----|-------|--------------|----------|--------|
 | T-031 | Implement recommendation types (RecipeRecommendation, evidence) | [T-009, T-018] | P0 | done |
 | T-032 | Implement recipe matcher core logic (recipeMatcher.ts) | [T-013, T-018, T-031] | P0 | done |
-| T-033 | Implement recommend_recipes MCP tool | [T-003, T-004, T-029, T-013, T-032] | P0 | todo |
+| T-033 | Implement recommend_recipes MCP tool | [T-003, T-004, T-029, T-013, T-032] | P0 | done |
 
 ## Epic E5: Plan & Report Generation (6 tickets)
 

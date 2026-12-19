@@ -6,12 +6,14 @@ import {
   toolInputSchemas,
   type AnalyzeRepositoryInput,
   type GetRecipeInput,
+  type RecommendRecipesInput,
   type RefreshRecipesInput,
   type SearchRecipesInput,
   type ToolName
 } from "./tools/schemas.js";
 import { handleAnalyzeRepository } from "./tools/analyzeRepository.js";
 import { handleGetRecipe } from "./tools/getRecipe.js";
+import { handleRecommendRecipes } from "./tools/recommendRecipes.js";
 import { handleRefreshRecipes } from "./tools/refreshRecipes.js";
 import { handleSearchRecipes } from "./tools/searchRecipes.js";
 import { toToolResult } from "./tools/toolResult.js";
@@ -183,6 +185,8 @@ export function createServer(): Server {
           return toToolResult(await handleSearchRecipes(parsed.data as SearchRecipesInput));
         case "get_recipe":
           return toToolResult(await handleGetRecipe(parsed.data as GetRecipeInput));
+        case "recommend_recipes":
+          return toToolResult(await handleRecommendRecipes(parsed.data as RecommendRecipesInput));
         default:
           return toolNotImplemented(name);
       }
