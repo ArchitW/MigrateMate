@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-047: Create official recipe: upgrade-axios-0-to-1.md
+### T-048: Create official recipe: commonjs-to-esm.md
 - [ ] Status: pending
 - **Done when:** the official recipe exists with complete frontmatter and instructions.
-- **Scope:** `recipes/javascript/libraries/upgrade-axios-0-to-1.md`, tests if applicable.
+- **Scope:** `recipes/javascript/module-system/commonjs-to-esm.md`, tests if applicable.
 
 ## Bugs
 (none)
 
 ## Done
+### T-047: Create official recipe: upgrade-axios-0-to-1.md
+- [x] Status: done
+- **Evidence:** `recipes/javascript/libraries/upgrade-axios-0-to-1.md` created with schema-valid frontmatter, breaking changes, steps, validation, and rollback; recipe validation tests passed.
+
 ### T-046: Create official recipe: replace-node-sass-with-sass.md
 - [x] Status: done
 - **Evidence:** `recipes/javascript/libraries/replace-node-sass-with-sass.md` created with schema-valid frontmatter, pre-checks, steps, validation, and rollback; recipe validation tests passed.
