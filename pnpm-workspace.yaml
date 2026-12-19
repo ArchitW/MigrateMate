@@ -1,0 +1,7 @@
+packages:
+  - packages/mcp-server
+  - recipes
+  - schemas
+minimumReleaseAge: 0
+allowBuilds:
+  esbuild: true

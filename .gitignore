@@ -1,0 +1,13 @@
+node_modules
+dist
+.cache
+coverage
+/.ai
+/.context
+AGENTS.md
+CONTRIBUTING.md
+doc.md
+/docs
+PROMPT-INDEX.md
+PROMPT-ROUTING.md
+/.context
