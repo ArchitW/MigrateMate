@@ -1,4 +1,6 @@
-export type Ecosystem = "javascript";
+import type { Ecosystem } from "../ecosystems.js";
+
+export type { Ecosystem };
 
 export type RecipeRisk = "low" | "medium" | "high" | "critical";
 export type RecipeStatus = "draft" | "stable" | "deprecated";

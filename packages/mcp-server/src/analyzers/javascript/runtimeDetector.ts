@@ -2,11 +2,9 @@ import path from "node:path";
 import { exists, readFile } from "../../utils/fs.js";
 import { findFilesWithPattern, searchInFiles } from "../../utils/textSearch.js";
 import type { PackageJsonData } from "./packageJsonAnalyzer.js";
+import type { RuntimeAnalysis } from "../types.js";
 
-export interface RuntimeAnalysis {
-  node?: string;
-  sources: string[];
-}
+export type { RuntimeAnalysis };
 
 const VERSION_PATTERN = /^(?:lts(?:[-/].*)?|v?\d+(?:\.(?:\d+|x|\*))*(?:[-+][\w.-]+)?|[<>=~^]+\s*v?\d+(?:\.(?:\d+|x|\*))*)$/i;
 

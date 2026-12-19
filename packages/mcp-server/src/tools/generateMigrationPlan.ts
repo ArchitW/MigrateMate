@@ -1,4 +1,5 @@
-import { analyzeJavaScriptRepo } from "../analyzers/javascript/analyzeJavaScriptRepo.js";
+import { analyzeRepository } from "../analyzers/analyzeRepository.js";
+import type { Ecosystem } from "../ecosystems.js";
 import { generateMigrationPlan } from "../planning/migrationPlanner.js";
 import type { MigrationPlanOutput } from "../planning/types.js";
 import { RecipeCache } from "../recipes/recipeCache.js";
@@ -19,7 +20,7 @@ export interface GenerateMigrationPlanMarkdownOutput {
 export type GenerateMigrationPlanOutput = MigrationPlanOutput | GenerateMigrationPlanMarkdownOutput;
 
 export interface GenerateMigrationPlanDeps {
-  analyze?: typeof analyzeJavaScriptRepo;
+  analyze?: typeof analyzeRepository;
   cache?: RecipeCache;
   source?: RecipeSource;
 }
@@ -51,7 +52,7 @@ function renderPlanMarkdown(plan: MigrationPlanOutput): string {
 }
 
 async function loadIndexWithRefresh(
-  ecosystem: "javascript",
+  ecosystem: Ecosystem,
   cache: RecipeCache,
   source: RecipeSource | undefined
 ) {
@@ -67,36 +68,53 @@ async function loadIndexWithRefresh(
 }
 
 /**
- * Generates a migration plan for a repository. Uses selected recipe IDs when
- * provided, otherwise uses recommended recipes. Read-only.
+ * Generates a migration plan for a repository of any language. Uses selected
+ * recipe IDs when provided, otherwise uses recommended recipes. Read-only.
  */
 export async function handleGenerateMigrationPlan(
   input: GenerateMigrationPlanInput,
   deps: GenerateMigrationPlanDeps = {}
 ): Promise<GenerateMigrationPlanOutput> {
   const cache = deps.cache ?? new RecipeCache();
-  const analyze = deps.analyze ?? analyzeJavaScriptRepo;
-  const ecosystem = input.ecosystem ?? "javascript";
+  const analyze = deps.analyze ?? analyzeRepository;
   const analysis = await analyze(input.repoPath);
+  const ecosystems: Ecosystem[] = input.ecosystem
+    ? [input.ecosystem]
+    : analysis.ecosystems.length > 0
+      ? analysis.ecosystems
+      : ["general"];
 
   let selectedRecipes: RecipeIndexEntry[] | undefined;
   const recipeDocuments: RecipeDocument[] = [];
   let recommendations = [] as Awaited<ReturnType<typeof handleRecommendRecipes>>["recommendations"];
 
   if (input.recipeIds && input.recipeIds.length > 0) {
-    const index = await loadIndexWithRefresh(ecosystem, cache, deps.source);
+    const loaded: Array<{ ecosystem: Ecosystem; index: Awaited<ReturnType<typeof loadRecipeIndex>> }> = [];
+    for (const ecosystem of ecosystems) {
+      loaded.push({ ecosystem, index: await loadIndexWithRefresh(ecosystem, cache, deps.source) });
+    }
     selectedRecipes = [];
     for (const recipeId of input.recipeIds) {
-      const entry = getRecipeEntry(index, recipeId);
-      if (!entry) {
+      let found: { ecosystem: Ecosystem; entry: RecipeIndexEntry } | undefined;
+      for (const item of loaded) {
+        const entry = getRecipeEntry(item.index, recipeId);
+        if (entry) {
+          found = { ecosystem: item.ecosystem, entry };
+          break;
+        }
+      }
+      if (!found) {
         throw new MigrateMateError(
           ERROR_CODES.RECIPE_NOT_FOUND,
-          `Recipe "${recipeId}" was not found in the ${ecosystem} index. Run search_recipes to find valid recipe IDs.`,
-          { recipeId, ecosystem }
+          `Recipe "${recipeId}" was not found in the ${ecosystems.join(", ")} index. Run search_recipes to find valid recipe IDs.`,
+          { recipeId, ecosystems }
         );
       }
-      selectedRecipes.push(entry);
-      const recipe = await handleGetRecipe({ id: recipeId, ecosystem, refresh: false }, { cache, source: deps.source });
+      selectedRecipes.push(found.entry);
+      const recipe = await handleGetRecipe(
+        { id: recipeId, ecosystem: found.ecosystem, refresh: false },
+        { cache, source: deps.source }
+      );
       recipeDocuments.push({
         id: recipe.id,
         title: recipe.title,
@@ -108,7 +126,12 @@ export async function handleGenerateMigrationPlan(
     }
   } else {
     const recommendationResult = await handleRecommendRecipes(
-      { repoPath: input.repoPath, ecosystem, refreshRecipes: false, includeDrafts: false },
+      {
+        repoPath: input.repoPath,
+        ...(input.ecosystem ? { ecosystem: input.ecosystem } : {}),
+        refreshRecipes: false,
+        includeDrafts: false
+      },
       { cache, source: deps.source, analyze: async () => analysis }
     );
     recommendations = recommendationResult.recommendations;

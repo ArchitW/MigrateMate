@@ -74,13 +74,18 @@ describe("handleRecommendRecipes", () => {
     expect(result.recommendations.map((item) => item.recipeId)).toContain("node-12-to-18");
   });
 
-  it("propagates refresh failure when no index is cached", async () => {
+  it("returns a warning with no recommendations when no index is cached and refresh fails", async () => {
     const source: RecipeSource = {
       getIndex: vi.fn().mockRejectedValue(new MigrateMateError(ERROR_CODES.NETWORK_REQUEST_FAILED, "offline")),
       getRecipe: vi.fn()
     };
-    await expect(
-      handleRecommendRecipes(input(path.join(fixturesDir, "node12-express-no-tests")), { source })
-    ).rejects.toMatchObject({ code: ERROR_CODES.NETWORK_REQUEST_FAILED });
+    const result = await handleRecommendRecipes(
+      input(path.join(fixturesDir, "node12-express-no-tests")),
+      { source }
+    );
+    expect(result.recommendations).toEqual([]);
+    expect(result.ecosystems).toEqual(["javascript"]);
+    expect(result.warnings?.[0]).toContain("No recipe index is available for javascript");
+    expect(result.missingSkills.map((item) => item.dependency)).toEqual(["express", "request"]);
   });
 });

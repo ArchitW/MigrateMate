@@ -1,6 +1,8 @@
+import type { Ecosystem } from "../ecosystems.js";
 import { buildIndexEntry, validateSkillMarkdown } from "../skills/skillValidation.js";
 import { buildIndexPath, buildSkillPath, type SkillCategory } from "../skills/skillTemplate.js";
 import { createSkillPullRequest, type CreateSkillPullRequestResult, type GitRunner } from "../skills/skillPullRequest.js";
+import { ERROR_CODES, MigrateMateError } from "../utils/errors.js";
 import type { SubmitSkillPrInput } from "./schemas.js";
 
 export interface SubmitSkillPrDeps {
@@ -53,10 +55,19 @@ export async function handleSubmitSkillPr(
 ): Promise<SubmitSkillPrOutput> {
   const validated = validateSkillMarkdown(input.skillMarkdown);
   const frontmatter = validated.frontmatter;
+  const frontmatterEcosystem = frontmatter.ecosystem as Ecosystem;
+  const ecosystem = input.ecosystem ?? frontmatterEcosystem;
+  if (frontmatterEcosystem !== ecosystem) {
+    throw new MigrateMateError(
+      ERROR_CODES.SKILL_INVALID,
+      `The skill frontmatter ecosystem "${frontmatterEcosystem}" does not match the input ecosystem "${ecosystem}".`,
+      { frontmatterEcosystem, ecosystem }
+    );
+  }
   const skillId = frontmatter.id as string;
   const category = frontmatter.category as SkillCategory;
-  const recipePath = buildSkillPath(input.ecosystem, category, skillId);
-  const indexPath = buildIndexPath(input.ecosystem);
+  const recipePath = buildSkillPath(ecosystem, category, skillId);
+  const indexPath = buildIndexPath(ecosystem);
   const indexEntry = buildIndexEntry(frontmatter, recipePath);
   const branchName = input.branchName ?? `skill/${skillId}`;
   const title = input.title ?? `Add skill: ${String(frontmatter.title)}`;
@@ -88,7 +99,7 @@ export async function handleSubmitSkillPr(
     repo: input.repo,
     baseBranch: input.baseBranch,
     branchName,
-    ecosystem: input.ecosystem,
+    ecosystem,
     recipePath,
     indexPath,
     skillMarkdown: input.skillMarkdown,

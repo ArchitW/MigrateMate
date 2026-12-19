@@ -51,6 +51,8 @@ export interface SkillTemplateInput {
   dependency: string;
   versionRange: string;
   targetVersionRange: string;
+  manifest: string;
+  validationCommand: string;
 }
 
 /**
@@ -140,7 +142,9 @@ export function renderSkillTemplate(input: SkillTemplateInput): string {
     dependencySlug: slugifyDependency(input.dependency),
     versionRange: input.versionRange,
     targetName: input.dependency,
-    targetVersionRange: input.targetVersionRange
+    targetVersionRange: input.targetVersionRange,
+    manifest: input.manifest,
+    validationCommand: input.validationCommand
   };
   const rendered = template.replace(/\{\{([a-zA-Z0-9_]+)\}\}/g, (match, key: string) => tokens[key] ?? match);
   if (/\{\{[a-zA-Z0-9_]+\}\}/.test(rendered)) {

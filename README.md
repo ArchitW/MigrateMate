@@ -6,12 +6,12 @@
 
 MigrateMate is an open-source MCP server that helps developers safely migrate legacy codebases.
 
-It analyzes your repository, detects the JavaScript stack, downloads community-maintained migration recipes, and generates a safe incremental migration plan.
+It analyzes your repository in any language, detects the stack, downloads community-maintained migration recipes, and generates a safe incremental migration plan.
 
 ## Features
 
-- Analyze JavaScript and TypeScript repositories
-- Detect package managers, frameworks, test tools, CI, and Docker setup
+- Analyze repositories in any language: JavaScript, TypeScript, Python, Java, PHP, .NET, Ruby, Go, Rust, and more
+- Detect manifests, dependencies, package managers, frameworks, test tools, CI, and Docker setup
 - Download migration recipes from GitHub
 - Recommend recipes based on your codebase
 - Generate migration readiness reports
@@ -103,17 +103,17 @@ For a local build, replace the command with `node` and the args with the absolut
 
 ## Tools
 
-MigrateMate exposes nine MCP tools:
+MigrateMate exposes nine MCP tools. Supported ecosystem values are `javascript`, `typescript`, `python`, `java`, `php`, `dotnet`, `ruby`, `go`, `rust`, `database`, and `general`.
 
-- `analyze_repository`: Analyze a local JavaScript/TypeScript repository.
-- `refresh_recipes`: Download and validate the latest recipe index.
+- `analyze_repository`: Analyze a local repository of any language. It reads manifest files (`package.json`, `composer.json`, `requirements.txt`, `pyproject.toml`, `Pipfile`, `pom.xml`, `build.gradle`, `*.csproj`, `Gemfile`, `go.mod`, `Cargo.toml`) and file extensions. A repository with no manifest gets a partial analysis with a warning.
+- `refresh_recipes`: Download and validate the latest recipe index for an ecosystem.
 - `search_recipes`: Search recipe metadata by text, tag, or category.
 - `get_recipe`: Read the full Markdown for a recipe ID.
-- `recommend_recipes`: Match recipes to repository analysis with evidence, and list dependencies with no covering skill in `missingSkills`.
-- `generate_migration_plan`: Build an ordered migration plan from recipes.
+- `recommend_recipes`: Match recipes from every detected ecosystem to repository analysis with evidence, and list dependencies with no covering skill in `missingSkills`. An ecosystem with no published index returns a warning, not an error. Optional `ecosystem` override.
+- `generate_migration_plan`: Build an ordered migration plan from recipes. Optional `ecosystem` override.
 - `generate_report`: Write Markdown reports under `<repoPath>/.migratemate`.
-- `scaffold_skill`: Create a draft skill from `templates/skill.md` for a dependency that has no skill yet. It writes no files. The result tells the agent to do live research before writing the skill.
-- `submit_skill_pr`: Validate a completed skill, push a new branch, and open a pull request on `ArchitW/MigrateMate` (override with `repo`). The first call returns a summary with status `consent_required`. The agent must show it to the user and call again with `confirmed: true` only after the user agrees. The skill must have a `## Research` section with at least one real source URL and a check date. It uses git over SSH, and reads `GITHUB_TOKEN` or `GH_TOKEN` to create the pull request.
+- `scaffold_skill`: Create a draft skill from `templates/skill.md` for a dependency that has no skill yet, for any ecosystem. It writes no files. The result tells the agent to do live research before writing the skill.
+- `submit_skill_pr`: Validate a completed skill for any ecosystem, push a new branch, and open a pull request on `ArchitW/MigrateMate` (override with `repo`). It creates `recipes/<ecosystem>/index.json` when the ecosystem has no index yet. The first call returns a summary with status `consent_required`. The agent must show it to the user and call again with `confirmed: true` only after the user agrees. The skill must have a `## Research` section with at least one real source URL and a check date. It uses git over SSH, and reads `GITHUB_TOKEN` or `GH_TOKEN` to create the pull request.
 
 ## Usage
 
@@ -125,7 +125,7 @@ Analyze this repo and help me migrate it safely.
 
 Typical flow:
 
-1. Call `analyze_repository` for the repository path.
+1. Call `analyze_repository` for the repository path. It detects the ecosystem and stack.
 2. Call `recommend_recipes` to get ranked recipes with evidence and a `missingSkills` list.
 3. If a dependency has no skill, call `scaffold_skill`. Do live research with official sources, then fill the template.
 4. Call `submit_skill_pr` with the completed Markdown. Show the consent summary to the user. Call again with `confirmed: true` only after the user agrees.

@@ -1,0 +1,305 @@
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { analyzeRepository } from "../../src/analyzers/analyzeRepository.js";
+import { RecipeCache } from "../../src/recipes/recipeCache.js";
+import type { RecipeSource } from "../../src/recipes/recipeSource.js";
+import type { RecipeIndex } from "../../src/recipes/recipeTypes.js";
+import type { GitRunner } from "../../src/skills/skillPullRequest.js";
+import { handleRecommendRecipes } from "../../src/tools/recommendRecipes.js";
+import { handleScaffoldSkill } from "../../src/tools/scaffoldSkill.js";
+import { handleSubmitSkillPr } from "../../src/tools/submitSkillPr.js";
+import {
+  recommendRecipesInputSchema,
+  scaffoldSkillInputSchema,
+  searchRecipesInputSchema,
+  submitSkillPrInputSchema
+} from "../../src/tools/schemas.js";
+import { ERROR_CODES, MigrateMateError } from "../../src/utils/errors.js";
+
+const rootDir = fileURLToPath(new URL("../../../..", import.meta.url));
+let tempRoot: string;
+let jsIndexJson: string;
+let jsIndex: RecipeIndex;
+const originalCacheEnv = process.env.MIGRATEMATE_CACHE_DIR;
+const originalGithubToken = process.env.GITHUB_TOKEN;
+const originalGhToken = process.env.GH_TOKEN;
+
+const failingSource: RecipeSource = {
+  getIndex: vi.fn().mockRejectedValue(new MigrateMateError(ERROR_CODES.GITHUB_RAW_FETCH_FAILED, "no index")),
+  getRecipe: vi.fn().mockRejectedValue(new MigrateMateError(ERROR_CODES.RECIPE_DOWNLOAD_FAILED, "no recipe"))
+};
+
+async function createRepo(prefix: string, files: Record<string, string>): Promise<string> {
+  const repoPath = await mkdtemp(path.join(tempRoot, `${prefix}-`));
+  for (const [relativePath, content] of Object.entries(files)) {
+    const target = path.join(repoPath, ...relativePath.split("/"));
+    await mkdir(path.dirname(target), { recursive: true });
+    await writeFile(target, content);
+  }
+  return repoPath;
+}
+
+function phpRepo(): Promise<string> {
+  return createRepo("php-repo", {
+    "composer.json": JSON.stringify(
+      {
+        name: "acme/php-app",
+        require: { php: "^7.4", "laravel/framework": "^6.0" },
+        "require-dev": { "phpunit/phpunit": "^8.5" }
+      },
+      null,
+      2
+    ),
+    "src/index.php": "<?php echo 'legacy';\n",
+    "tests/ExampleTest.php": "<?php class ExampleTest {}\n"
+  });
+}
+
+function makeFakeGit() {
+  const calls: string[][] = [];
+  let addedSkill: string | undefined;
+  let addedIndex: RecipeIndex | undefined;
+  const git = vi.fn(async (args: string[], options?: { cwd?: string }) => {
+    calls.push(args);
+    if (args[0] === "config") {
+      return { stdout: "", stderr: "" };
+    }
+    if (args.includes("rev-parse")) {
+      return { stdout: "commit-php\n", stderr: "" };
+    }
+    if (args[0] === "-c" && args.includes("commit")) {
+      const cwd = options?.cwd as string;
+      addedSkill = await readFile(
+        path.join(cwd, "recipes", "php", "libraries", "upgrade-laravel-framework-6-to-10.md"),
+        "utf8"
+      );
+      addedIndex = JSON.parse(await readFile(path.join(cwd, "recipes", "php", "index.json"), "utf8")) as RecipeIndex;
+    }
+    return { stdout: "", stderr: "" };
+  });
+  return { git: git as unknown as GitRunner, calls, getAddedSkill: () => addedSkill, getAddedIndex: () => addedIndex };
+}
+
+beforeAll(async () => {
+  tempRoot = await mkdtemp(path.join(os.tmpdir(), "migratemate-lang-"));
+  process.env.MIGRATEMATE_CACHE_DIR = path.join(tempRoot, "cache");
+  jsIndexJson = await readFile(path.join(rootDir, "recipes", "javascript", "index.json"), "utf8");
+  jsIndex = JSON.parse(jsIndexJson) as RecipeIndex;
+});
+
+beforeEach(async () => {
+  await rm(process.env.MIGRATEMATE_CACHE_DIR ?? "", { recursive: true, force: true });
+  delete process.env.GITHUB_TOKEN;
+  delete process.env.GH_TOKEN;
+});
+
+afterAll(async () => {
+  if (originalCacheEnv === undefined) {
+    delete process.env.MIGRATEMATE_CACHE_DIR;
+  } else {
+    process.env.MIGRATEMATE_CACHE_DIR = originalCacheEnv;
+  }
+  if (originalGithubToken !== undefined) {
+    process.env.GITHUB_TOKEN = originalGithubToken;
+  }
+  if (originalGhToken !== undefined) {
+    process.env.GH_TOKEN = originalGhToken;
+  }
+  await rm(tempRoot, { recursive: true, force: true });
+});
+
+describe("language-agnostic repository analysis", () => {
+  it("analyzes a PHP composer project", async () => {
+    const analysis = await analyzeRepository(await phpRepo());
+    expect(analysis.ecosystem).toBe("php");
+    expect(analysis.ecosystems).toEqual(["php"]);
+    expect(analysis.languages).toContain("php");
+    expect(analysis.packageManager).toBe("composer");
+    expect(analysis.projectName).toBe("acme/php-app");
+    expect(analysis.dependencies["laravel/framework"]).toBe("^6.0");
+    expect(analysis.devDependencies["phpunit/phpunit"]).toBe("^8.5");
+    expect(analysis.frameworks).toContain("laravel");
+    expect(analysis.runtime.versions?.php).toBe("^7.4");
+    expect(analysis.testing.frameworks).toContain("phpunit");
+    expect(analysis.testing.testFiles).toBeGreaterThan(0);
+    expect(analysis.testing.detected).toBe(true);
+  });
+
+  it("analyzes a Python project", async () => {
+    const repoPath = await createRepo("python-repo", {
+      "requirements.txt": "django==3.2\npytest==7.4\n",
+      "app.py": "print('hi')\n",
+      "tests/test_app.py": "def test_ok():\n    assert True\n"
+    });
+    const analysis = await analyzeRepository(repoPath);
+    expect(analysis.ecosystem).toBe("python");
+    expect(analysis.ecosystems).toEqual(["python"]);
+    expect(analysis.packageManager).toBe("pip");
+    expect(analysis.dependencies.django).toBe("==3.2");
+    expect(analysis.frameworks).toContain("django");
+    expect(analysis.testing.frameworks).toContain("pytest");
+    expect(analysis.testing.testFiles).toBeGreaterThan(0);
+  });
+
+  it("analyzes a Go project", async () => {
+    const repoPath = await createRepo("go-repo", {
+      "go.mod": "module example.com/app\n\ngo 1.19\n\nrequire (\n\tgithub.com/gin-gonic/gin v1.7.0\n)\n",
+      "main.go": "package main\nfunc main() {}\n"
+    });
+    const analysis = await analyzeRepository(repoPath);
+    expect(analysis.ecosystem).toBe("go");
+    expect(analysis.languages).toContain("go");
+    expect(analysis.packageManager).toBe("go");
+    expect(analysis.runtime.versions?.go).toBe("1.19");
+    expect(analysis.dependencies["github.com/gin-gonic/gin"]).toBe("v1.7.0");
+    expect(analysis.frameworks).toContain("gin");
+    expect(analysis.buildTools).toContain("go");
+  });
+
+  it("returns a partial analysis with a warning when no manifest exists", async () => {
+    const repoPath = await createRepo("no-manifest", { "app.py": "print('hi')\n" });
+    const analysis = await analyzeRepository(repoPath);
+    expect(analysis.ecosystem).toBe("python");
+    expect(analysis.ecosystems).toEqual(["python"]);
+    expect(analysis.languages).toContain("python");
+    expect(analysis.dependencies).toEqual({});
+    expect(analysis.warnings?.[0]).toContain("No recognized project manifest");
+    expect(analysis.risks.map((risk) => risk.id)).toContain("no-project-manifest");
+  });
+});
+
+describe("language-agnostic tools", () => {
+  it("returns a warning and missing skills for PHP when no index exists", async () => {
+    const result = await handleRecommendRecipes(
+      recommendRecipesInputSchema.parse({ repoPath: await phpRepo() }),
+      { source: failingSource }
+    );
+    expect(result.ecosystems).toEqual(["php"]);
+    expect(result.recommendations).toEqual([]);
+    expect(result.warnings?.[0]).toContain("No recipe index is available for php");
+    expect(result.missingSkills.map((item) => item.dependency)).toEqual([
+      "laravel/framework",
+      "phpunit/phpunit"
+    ]);
+  });
+
+  it("merges recommendations from every detected ecosystem", async () => {
+    const repoPath = await createRepo("mixed-repo", {
+      "package.json": JSON.stringify({
+        name: "mixed-app",
+        engines: { node: "12.x" },
+        dependencies: { request: "2.88.2" },
+        scripts: { start: "node index.js" }
+      }),
+      "composer.json": JSON.stringify({ name: "acme/mixed", require: { "laravel/framework": "^6.0" } })
+    });
+    const cache = new RecipeCache();
+    await cache.writeIndex("javascript", jsIndex);
+    const result = await handleRecommendRecipes(
+      recommendRecipesInputSchema.parse({ repoPath }),
+      { cache, source: failingSource }
+    );
+    expect(result.ecosystems).toEqual(["javascript", "php"]);
+    const ids = result.recommendations.map((item) => item.recipeId);
+    expect(ids).toContain("node-12-to-18");
+    expect(ids).toContain("replace-request-with-fetch");
+    expect(result.warnings?.[0]).toContain("php");
+    expect(result.missingSkills.map((item) => item.dependency)).toContain("laravel/framework");
+    expect(result.missingSkills.map((item) => item.dependency)).not.toContain("request");
+  });
+
+  it("accepts a non-JavaScript ecosystem in recipe library tools", () => {
+    expect(searchRecipesInputSchema.parse({ ecosystem: "php", query: "laravel" }).ecosystem).toBe("php");
+  });
+
+  it("scaffolds a PHP skill from the template without package.json", async () => {
+    const result = await handleScaffoldSkill(
+      scaffoldSkillInputSchema.parse({
+        repoPath: await phpRepo(),
+        dependency: "laravel/framework",
+        targetVersion: "10.x"
+      }),
+      { cache: new RecipeCache(), source: failingSource }
+    );
+    expect(result.skillId).toBe("upgrade-laravel-framework-6-to-10");
+    expect(result.recipePath).toBe("recipes/php/libraries/upgrade-laravel-framework-6-to-10.md");
+    expect(result.indexPath).toBe("recipes/php/index.json");
+    expect(result.skillMarkdown).toContain("ecosystem: php");
+    expect(result.skillMarkdown).toContain("id: upgrade-laravel-framework-6-to-10");
+    expect(result.skillMarkdown).toContain("Safely migrate a php project");
+    expect(result.skillMarkdown).toContain("- composer.json");
+    expect(result.skillMarkdown).toContain("- composer test");
+    expect(result.skillMarkdown).toContain("## Research");
+    expect(result.indexEntry.path).toBe(result.recipePath);
+  });
+
+  it("validates and submits a PHP skill with consent and creates a new index", async () => {
+    const scaffold = await handleScaffoldSkill(
+      scaffoldSkillInputSchema.parse({
+        repoPath: await phpRepo(),
+        dependency: "laravel/framework",
+        targetVersion: "10.x"
+      }),
+      { cache: new RecipeCache(), source: failingSource }
+    );
+    const markdown = scaffold.skillMarkdown
+      .replace("https://example.com/replace-with-real-source", "https://laravel.com/docs/10.x/upgrade")
+      .replace("YYYY-MM-DD", "2026-12-19");
+
+    const unconfirmed = await handleSubmitSkillPr(
+      submitSkillPrInputSchema.parse({ skillMarkdown: markdown })
+    );
+    expect(unconfirmed.status).toBe("consent_required");
+    if (unconfirmed.status === "consent_required") {
+      expect(unconfirmed.summary.files).toEqual([
+        "recipes/php/libraries/upgrade-laravel-framework-6-to-10.md",
+        "recipes/php/index.json"
+      ]);
+    }
+
+    const fake = makeFakeGit();
+    const fetchMock = vi.fn(async () =>
+      ({
+        ok: true,
+        status: 201,
+        text: async () =>
+          JSON.stringify({ html_url: "https://github.com/ArchitW/MigrateMate/pull/60", number: 60 })
+      }) as Response
+    );
+    const result = await handleSubmitSkillPr(
+      submitSkillPrInputSchema.parse({ skillMarkdown: markdown, confirmed: true }),
+      { git: fake.git, fetch: fetchMock as unknown as typeof fetch, token: "test-token" }
+    );
+    expect(result.status).toBe("created");
+    if (result.status !== "consent_required") {
+      expect(result.pullRequest?.number).toBe(60);
+      expect(result.branch).toBe("skill/upgrade-laravel-framework-6-to-10");
+    }
+    expect(fake.getAddedSkill()).toContain("ecosystem: php");
+    expect(fake.getAddedIndex()?.ecosystem).toBe("php");
+    expect(fake.getAddedIndex()?.recipes.map((entry) => entry.id)).toEqual([
+      "upgrade-laravel-framework-6-to-10"
+    ]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects a skill whose frontmatter ecosystem differs from the input", async () => {
+    const scaffold = await handleScaffoldSkill(
+      scaffoldSkillInputSchema.parse({
+        repoPath: await phpRepo(),
+        dependency: "laravel/framework",
+        targetVersion: "10.x"
+      }),
+      { cache: new RecipeCache(), source: failingSource }
+    );
+    const markdown = scaffold.skillMarkdown
+      .replace("https://example.com/replace-with-real-source", "https://laravel.com/docs/10.x/upgrade")
+      .replace("YYYY-MM-DD", "2026-12-19");
+    await expect(
+      handleSubmitSkillPr(submitSkillPrInputSchema.parse({ skillMarkdown: markdown, ecosystem: "python" }))
+    ).rejects.toMatchObject({ code: ERROR_CODES.SKILL_INVALID });
+  });
+});

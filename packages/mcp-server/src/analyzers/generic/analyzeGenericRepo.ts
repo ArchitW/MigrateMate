@@ -1,0 +1,172 @@
+import type { Ecosystem } from "../../ecosystems.js";
+import { resolveRepoPath } from "../../utils/paths.js";
+import { analyzeRisks, summarizeRisks } from "../javascript/riskAnalyzer.js";
+import type { RepositoryAnalysis, RepositoryRisk, TestAnalysis } from "../types.js";
+import {
+  detectGenericBuildTools,
+  detectGenericCi,
+  detectGenericDocker,
+  detectGenericTests,
+  detectLanguages,
+  detectRuntimeVersionFiles
+} from "./genericDetectors.js";
+import { detectManifests, type ManifestSignal } from "./manifestDetectors.js";
+
+const LANGUAGE_FOR_ECOSYSTEM: Record<Ecosystem, string[]> = {
+  javascript: ["javascript"],
+  typescript: ["typescript"],
+  python: ["python"],
+  java: ["java"],
+  php: ["php"],
+  dotnet: ["csharp"],
+  ruby: ["ruby"],
+  go: ["go"],
+  rust: ["rust"],
+  database: ["sql"],
+  general: []
+};
+
+const ECOSYSTEM_FOR_LANGUAGE: Record<string, Ecosystem> = {
+  javascript: "javascript",
+  typescript: "javascript",
+  python: "python",
+  java: "java",
+  php: "php",
+  csharp: "dotnet",
+  ruby: "ruby",
+  go: "go",
+  rust: "rust",
+  sql: "database"
+};
+
+function unique<T>(items: T[]): T[] {
+  return [...new Set(items)];
+}
+
+/**
+ * Builds a language-agnostic analysis from detected manifest signals and
+ * generic file detectors.
+ */
+export async function buildGenericAnalysis(
+  repoPath: string,
+  signals: ManifestSignal[]
+): Promise<RepositoryAnalysis> {
+  const warnings: string[] = [];
+  if (signals.length === 0) {
+    warnings.push(
+      "No recognized project manifest file was found. Analysis uses file extensions only and has no dependencies."
+    );
+  }
+
+  const detectedLanguages = await detectLanguages(repoPath);
+  const ecosystems: Ecosystem[] = unique(signals.map((signal) => signal.ecosystem));
+  if (ecosystems.length === 0) {
+    for (const language of detectedLanguages) {
+      const ecosystem = ECOSYSTEM_FOR_LANGUAGE[language];
+      if (ecosystem && !ecosystems.includes(ecosystem)) {
+        ecosystems.push(ecosystem);
+      }
+    }
+  }
+  const primary = ecosystems[0] ?? "general";
+  const languages = unique([
+    ...ecosystems.flatMap((ecosystem) => LANGUAGE_FOR_ECOSYSTEM[ecosystem]),
+    ...detectedLanguages
+  ]);
+
+  const dependencies: Record<string, string> = {};
+  const devDependencies: Record<string, string> = {};
+  const versions: Record<string, string> = {};
+  const runtimeSources: string[] = [];
+  const lockfiles: string[] = [];
+  for (const signal of signals) {
+    Object.assign(dependencies, signal.dependencies);
+    Object.assign(devDependencies, signal.devDependencies);
+    for (const [runtime, version] of Object.entries(signal.runtimeVersions)) {
+      if (!(runtime in versions)) {
+        versions[runtime] = version;
+        runtimeSources.push(signal.manifest);
+      }
+    }
+    lockfiles.push(...signal.lockfiles);
+  }
+
+  const versionFiles = await detectRuntimeVersionFiles(repoPath);
+  for (const [runtime, value] of Object.entries(versionFiles)) {
+    if (!(runtime in versions)) {
+      versions[runtime] = value.version;
+      runtimeSources.push(value.source);
+    }
+  }
+
+  const allDependencies = { ...dependencies, ...devDependencies };
+  const testing = await detectGenericTests(repoPath, allDependencies);
+  const buildTools = detectGenericBuildTools(signals, allDependencies);
+  const ci = await detectGenericCi(repoPath);
+  const docker = await detectGenericDocker(repoPath);
+
+  const runtime = {
+    ...(versions.node ? { node: versions.node } : {}),
+    ...(Object.keys(versions).length > 0 ? { versions } : {}),
+    sources: unique(runtimeSources)
+  };
+
+  const risks: RepositoryRisk[] = analyzeRisks({
+    runtime,
+    testing,
+    ci,
+    docker,
+    dependencies,
+    devDependencies,
+    lockfiles: unique(lockfiles),
+    buildTools
+  });
+  if (signals.length === 0) {
+    risks.push({
+      id: "no-project-manifest",
+      title: "No recognized project manifest detected",
+      severity: "medium",
+      evidence: [warnings[0] as string]
+    });
+  }
+  const summary = summarizeRisks(risks, testing);
+  const packageManager = signals.find((signal) => signal.packageManager)?.packageManager ?? "unknown";
+  const projectName = signals.find((signal) => signal.projectName)?.projectName;
+  const manifests = unique(signals.map((signal) => signal.manifest));
+
+  return {
+    repoPath,
+    ecosystem: primary,
+    ecosystems,
+    languages,
+    packageManager,
+    runtime,
+    ...(projectName ? { projectName } : {}),
+    ...(manifests.length > 0 ? { manifests } : {}),
+    dependencies,
+    devDependencies,
+    peerDependencies: {},
+    optionalDependencies: {},
+    frameworks: unique(signals.flatMap((signal) => signal.frameworks)),
+    testing,
+    buildTools,
+    ci,
+    docker,
+    risks,
+    summary,
+    ...(warnings.length > 0 ? { warnings } : {})
+  };
+}
+
+/**
+ * Analyzes any repository without requiring package.json. Uses manifest files
+ * and file extension detection, and returns a partial result with a warning
+ * when no recognized manifest exists.
+ */
+export async function analyzeGenericRepo(repoPath: string): Promise<RepositoryAnalysis> {
+  const resolved = await resolveRepoPath(repoPath);
+  const signals = await detectManifests(resolved);
+  return buildGenericAnalysis(resolved, signals);
+}
+
+export type { TestAnalysis };

@@ -1,4 +1,4 @@
-import type { JavaScriptRepoAnalysis } from "../analyzers/javascript/types.js";
+import type { RepositoryAnalysis } from "../analyzers/types.js";
 import type { RecipeRecommendation } from "../recipes/recipeMatcherTypes.js";
 import type { RecipeDocument, RecipeIndexEntry } from "../recipes/recipeTypes.js";
 
@@ -17,7 +17,7 @@ export type MigrationPlanStepType =
 export type PlanRisk = "low" | "medium" | "high" | "critical";
 
 export interface PlannerInput {
-  analysis: JavaScriptRepoAnalysis;
+  analysis: RepositoryAnalysis;
   recommendations: RecipeRecommendation[];
   selectedRecipes?: RecipeIndexEntry[];
   /** Full recipe documents used to read validation and rollback metadata. */

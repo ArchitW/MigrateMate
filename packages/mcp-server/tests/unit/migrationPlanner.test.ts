@@ -46,9 +46,9 @@ describe("generateMigrationPlan", () => {
     ]);
 
     const runtimeStep = plan.steps.find((step) => step.type === "runtime");
-    expect(runtimeStep).toMatchObject({ title: "Upgrade Node.js runtime", risk: "high", recipeIds: ["node-12-to-18"] });
+    expect(runtimeStep).toMatchObject({ title: "Upgrade runtime", risk: "high", recipeIds: ["node-12-to-18"] });
     expect(runtimeStep?.validation).toEqual(["npm test", "npm run build"]);
-    expect(runtimeStep?.rollback).toContain("Revert package.json");
+    expect(runtimeStep?.rollback).toContain("Revert manifest");
 
     const libraryStep = plan.steps.find((step) => step.type === "libraries");
     expect(libraryStep?.recipeIds).toContain("replace-request-with-fetch");

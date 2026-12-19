@@ -1,5 +1,5 @@
 import { minimatch } from "minimatch";
-import type { JavaScriptRepoAnalysis } from "../analyzers/javascript/types.js";
+import type { RepositoryAnalysis } from "../analyzers/types.js";
 import type {
   RecommendationConfidence,
   RecommendationPriority,
@@ -27,8 +27,8 @@ function parseMajorVersion(value: string | undefined): number | undefined {
   return match?.[1] ? Number.parseInt(match[1], 10) : undefined;
 }
 
-function inferPresentFiles(analysis: JavaScriptRepoAnalysis): string[] {
-  const files = new Set<string>(["package.json"]);
+function inferPresentFiles(analysis: RepositoryAnalysis): string[] {
+  const files = new Set<string>(analysis.manifests ?? ["package.json"]);
   if (analysis.docker.detected) {
     files.add("Dockerfile");
     files.add("docker-compose.yml");
@@ -52,13 +52,31 @@ function inferPresentFiles(analysis: JavaScriptRepoAnalysis): string[] {
     case "bun":
       files.add("bun.lock");
       break;
+    case "composer":
+      files.add("composer.lock");
+      break;
+    case "poetry":
+      files.add("poetry.lock");
+      break;
+    case "pipenv":
+      files.add("Pipfile.lock");
+      break;
+    case "bundler":
+      files.add("Gemfile.lock");
+      break;
+    case "go":
+      files.add("go.sum");
+      break;
+    case "cargo":
+      files.add("Cargo.lock");
+      break;
     default:
       break;
   }
   return [...files];
 }
 
-function buildIndicatorTexts(analysis: JavaScriptRepoAnalysis): Array<{ label: string; text: string }> {
+function buildIndicatorTexts(analysis: RepositoryAnalysis): Array<{ label: string; text: string }> {
   const texts: Array<{ label: string; text: string }> = [];
   if (analysis.docker.nodeImages.length > 0) {
     texts.push({ label: "Dockerfile", text: analysis.docker.nodeImages.join("\n") });
@@ -79,9 +97,10 @@ function buildIndicatorTexts(analysis: JavaScriptRepoAnalysis): Array<{ label: s
   return texts;
 }
 
-function buildDetectedTagSet(analysis: JavaScriptRepoAnalysis): Set<string> {
+function buildDetectedTagSet(analysis: RepositoryAnalysis): Set<string> {
   const tags = new Set<string>();
   for (const value of [
+    ...analysis.ecosystems,
     ...analysis.languages,
     ...analysis.frameworks,
     ...analysis.buildTools,
@@ -120,7 +139,7 @@ function priorityFrom(confidence: RecommendationConfidence, risk: RecipeRisk): R
 
 function scoreRecipe(
   recipe: RecipeIndexEntry,
-  analysis: JavaScriptRepoAnalysis
+  analysis: RepositoryAnalysis
 ): { score: number; evidence: string[] } {
   const applicability = recipe.applicability;
   if (!applicability) {
@@ -151,14 +170,24 @@ function scoreRecipe(
   }
 
   const sourceName = recipe.source?.name?.toLowerCase();
-  if (sourceName === "node" && analysis.runtime.node) {
+  const runtimeVersion =
+    sourceName === "node"
+      ? analysis.runtime.node
+      : sourceName
+        ? analysis.runtime.versions?.[sourceName]
+        : undefined;
+  if (sourceName && runtimeVersion) {
     const expectedMajor = parseMajorVersion(recipe.source?.versionRange);
-    const actualMajor = parseMajorVersion(analysis.runtime.node);
+    const actualMajor = parseMajorVersion(runtimeVersion);
     if (expectedMajor === undefined || expectedMajor === actualMajor) {
       score += SCORE_RUNTIME_SOURCE;
       hasStrongMatch = true;
-      const sourceLabel = analysis.runtime.sources[0] ?? "package.json";
-      evidence.push(`Node.js ${actualMajor ?? analysis.runtime.node} detected in ${sourceLabel}`);
+      const sourceLabel = analysis.runtime.sources[0] ?? "repository manifest";
+      evidence.push(
+        sourceName === "node"
+          ? `Node.js ${actualMajor ?? runtimeVersion} detected in ${sourceLabel}`
+          : `${recipe.source?.name} ${actualMajor ?? runtimeVersion} detected in ${sourceLabel}`
+      );
     }
   } else if (sourceName && sourceName in allDependencies) {
     const expectedMajor = parseMajorVersion(recipe.source?.versionRange);
@@ -224,7 +253,7 @@ function scoreRecipe(
  * Recommendations are sorted by priority, confidence, risk, then title.
  */
 export async function matchRecipes(
-  analysis: JavaScriptRepoAnalysis,
+  analysis: RepositoryAnalysis,
   recipeIndex: RecipeIndex,
   includeDrafts = false
 ): Promise<RecipeRecommendation[]> {
@@ -255,13 +284,18 @@ export async function matchRecipes(
     });
   }
 
-  recommendations.sort(
+  return sortRecommendations(recommendations);
+}
+
+/**
+ * Sorts recommendations by priority, confidence, risk, then title.
+ */
+export function sortRecommendations(recommendations: RecipeRecommendation[]): RecipeRecommendation[] {
+  return recommendations.sort(
     (a, b) =>
       PRIORITY_WEIGHT[b.priority] - PRIORITY_WEIGHT[a.priority] ||
       CONFIDENCE_WEIGHT[b.confidence] - CONFIDENCE_WEIGHT[a.confidence] ||
       RISK_WEIGHT[b.risk] - RISK_WEIGHT[a.risk] ||
       a.title.localeCompare(b.title)
   );
-
-  return recommendations;
 }

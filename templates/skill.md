@@ -18,13 +18,13 @@ target:
   versionRange: "{{targetVersionRange}}"
 applicability:
   files:
-    - package.json
+    - {{manifest}}
   packageDependencies:
     - {{dependency}}
   indicators: []
 validation:
   commands:
-    - npm test
+    - {{validationCommand}}
 rollback:
   strategy: Revert dependency and source changes for the {{dependency}} migration.
 relatedRecipes: []

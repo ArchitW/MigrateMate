@@ -40,7 +40,7 @@ describe("report markdown generators", () => {
     }
     expect(markdown).toContain("legacy-api");
     expect(markdown).toContain("request");
-    expect(markdown).toContain("Upgrade Node.js runtime");
+    expect(markdown).toContain("Upgrade runtime");
   });
 
   it("generates the migration plan markdown", async () => {
