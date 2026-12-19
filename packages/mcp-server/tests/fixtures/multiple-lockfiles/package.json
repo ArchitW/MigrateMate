@@ -1,0 +1,11 @@
+{
+  "name": "lock-conflict",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": "16.x"
+  },
+  "dependencies": {
+    "lodash": "4.17.21"
+  }
+}

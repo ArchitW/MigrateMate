@@ -1,12 +1,16 @@
 {
   "name": "migratemate",
   "private": true,
+  "type": "module",
   "workspaces": [
     "packages/*"
   ],
   "scripts": {
     "build": "pnpm -r run build",
-    "test": "pnpm -r run test",
+    "test": "vitest run --passWithNoTests",
+    "test:unit": "vitest run --passWithNoTests tests/unit",
+    "test:integration": "vitest run --passWithNoTests tests/integration",
+    "test:coverage": "vitest run --coverage --passWithNoTests",
     "lint": "pnpm -r run lint"
   },
   "devDependencies": {
