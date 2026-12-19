@@ -5,6 +5,7 @@ import type { ZodError } from "zod";
 import {
   toolInputSchemas,
   type AnalyzeRepositoryInput,
+  type GenerateMigrationPlanInput,
   type GetRecipeInput,
   type RecommendRecipesInput,
   type RefreshRecipesInput,
@@ -12,6 +13,7 @@ import {
   type ToolName
 } from "./tools/schemas.js";
 import { handleAnalyzeRepository } from "./tools/analyzeRepository.js";
+import { handleGenerateMigrationPlan } from "./tools/generateMigrationPlan.js";
 import { handleGetRecipe } from "./tools/getRecipe.js";
 import { handleRecommendRecipes } from "./tools/recommendRecipes.js";
 import { handleRefreshRecipes } from "./tools/refreshRecipes.js";
@@ -187,6 +189,8 @@ export function createServer(): Server {
           return toToolResult(await handleGetRecipe(parsed.data as GetRecipeInput));
         case "recommend_recipes":
           return toToolResult(await handleRecommendRecipes(parsed.data as RecommendRecipesInput));
+        case "generate_migration_plan":
+          return toToolResult(await handleGenerateMigrationPlan(parsed.data as GenerateMigrationPlanInput));
         default:
           return toolNotImplemented(name);
       }

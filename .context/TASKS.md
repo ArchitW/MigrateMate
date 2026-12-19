@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-036: Implement generate_migration_plan MCP tool
+### T-037: Implement report markdown generators (4 files)
 - [ ] Status: pending
-- **Done when:** `generateMigrationPlan.ts` handler builds a plan from selected or recommended recipes and returns JSON or Markdown.
-- **Scope:** `packages/mcp-server/src/tools/generateMigrationPlan.ts`, `server.ts` wiring, tests.
+- **Done when:** report, migration plan, known issues, and recommended recipes Markdown generators exist.
+- **Scope:** `packages/mcp-server/src/reports/markdownReport.ts`, `migrationPlanMarkdown.ts`, `knownIssuesMarkdown.ts`, `recommendedRecipesMarkdown.ts`, tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-036: Implement generate_migration_plan MCP tool
+- [x] Status: done
+- **Evidence:** `generateMigrationPlan.ts` loads selected recipe documents or uses recommendations, returns JSON or Markdown, and is wired in `server.ts`; 3 unit tests passed; package build passed.
+
 ### T-035: Implement migration planner (migrationPlanner.ts)
 - [x] Status: done
 - **Evidence:** `generateMigrationPlan` creates ordered steps with safety baseline, preconditions, metadata validation/rollback, and final validation; 2 unit tests passed; package build passed.
