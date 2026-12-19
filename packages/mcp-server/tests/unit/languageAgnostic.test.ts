@@ -236,6 +236,25 @@ describe("language-agnostic tools", () => {
     expect(result.indexEntry.path).toBe(result.recipePath);
   });
 
+  it("scaffolds a Python skill when the dependency name has different case", async () => {
+    const repoPath = await createRepo("py-repo", {
+      "requirements.txt": "Django==3.2.0\npytest==7.4.0\n"
+    });
+    const result = await handleScaffoldSkill(
+      scaffoldSkillInputSchema.parse({
+        repoPath,
+        dependency: "Django",
+        category: "framework",
+        targetVersion: "5.0"
+      }),
+      { cache: new RecipeCache(), source: failingSource }
+    );
+    expect(result.skillId).toBe("upgrade-django-3-to-5");
+    expect(result.recipePath).toBe("recipes/python/framework/upgrade-django-3-to-5.md");
+    expect(result.skillMarkdown).toContain("ecosystem: python");
+    expect(result.skillMarkdown).toContain("- requirements.txt");
+  });
+
   it("validates and submits a PHP skill with consent and creates a new index", async () => {
     const scaffold = await handleScaffoldSkill(
       scaffoldSkillInputSchema.parse({

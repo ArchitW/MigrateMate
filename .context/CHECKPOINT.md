@@ -1,6 +1,16 @@
 # Session Log
 <!-- Format: one entry per session, newest first -->
 
+## [2026-12-19 17:33] session:close
+- agent: buffy/deepseek-v4.1-flash-efficient
+- task: dry run loop for MCP server tools and self-corrections
+- status: done
+- files changed: packages/mcp-server/src/tools/scaffoldSkill.ts, packages/mcp-server/tests/unit/languageAgnostic.test.ts, .context/CHECKPOINT.md
+- verification: stdio dry run loop (59 tool calls across JS, PHP, Python, Java, Ruby, .NET, multi-ecosystem, empty, no-manifest, invalid path and error cases): 59 passed, 0 failed; build passed; focused vitest run (languageAgnostic + skillTools) 21 tests passed
+- fixes: scaffold_skill now matches dependency names without case (for example "Django" on requirements.txt), and the missing-dependency message no longer says package.json for all ecosystems
+- limit: submit_skill_pr confirmed:true with a real push and pull request was not tested; only the clone failure path was tested
+- branch: fix/T-059-dry-run-fixes; merged to main and pushed
+
 ## [2026-12-19 17:06] session:close
 - agent: buffy/deepseek-v4.1-flash-efficient
 - task: T-059 language-agnostic MCP across ecosystems
