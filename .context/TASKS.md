@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-022: Implement language detector (languageDetector.ts)
+### T-023: Implement framework detector (frameworkDetector.ts)
 - [ ] Status: pending
-- **Done when:** `detectLanguages(repoPath, packageJson)` detects JavaScript and TypeScript from files, tsconfig, and dependencies.
-- **Scope:** `packages/mcp-server/src/analyzers/javascript/languageDetector.ts`, unit tests.
+- **Done when:** `detectFrameworks(packageJson)` returns detected framework names from dependencies and devDependencies.
+- **Scope:** `packages/mcp-server/src/analyzers/javascript/frameworkDetector.ts`, unit tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-022: Implement language detector (languageDetector.ts)
+- [x] Status: done
+- **Evidence:** `detectLanguages` checks package.json, js/ts files, tsconfig, and typescript dependency; 5 unit tests passed; package build passed.
+
 ### T-021: Implement runtime detector (runtimeDetector.ts)
 - [x] Status: done
 - **Evidence:** `detectRuntime` collects versions from engines, .nvmrc, .node-version, Dockerfile, and GitHub Actions with source labels; 4 unit tests passed; package build passed.
