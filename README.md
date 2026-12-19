@@ -16,6 +16,8 @@ It analyzes your repository, detects the JavaScript stack, downloads community-m
 - Recommend recipes based on your codebase
 - Generate migration readiness reports
 - Create safe step-by-step migration plans
+- Find dependencies with no skill yet and draft new skills from a universal template
+- Open a pull request for a new skill after the user gives consent
 - Encourage characterization tests before risky changes
 
 ## Philosophy
@@ -101,15 +103,17 @@ For a local build, replace the command with `node` and the args with the absolut
 
 ## Tools
 
-MigrateMate exposes seven MCP tools:
+MigrateMate exposes nine MCP tools:
 
 - `analyze_repository`: Analyze a local JavaScript/TypeScript repository.
 - `refresh_recipes`: Download and validate the latest recipe index.
 - `search_recipes`: Search recipe metadata by text, tag, or category.
 - `get_recipe`: Read the full Markdown for a recipe ID.
-- `recommend_recipes`: Match recipes to repository analysis with evidence.
+- `recommend_recipes`: Match recipes to repository analysis with evidence, and list dependencies with no covering skill in `missingSkills`.
 - `generate_migration_plan`: Build an ordered migration plan from recipes.
 - `generate_report`: Write Markdown reports under `<repoPath>/.migratemate`.
+- `scaffold_skill`: Create a draft skill from `templates/skill.md` for a dependency that has no skill yet. It writes no files. The result tells the agent to do live research before writing the skill.
+- `submit_skill_pr`: Validate a completed skill, push a new branch, and open a pull request on `ArchitW/MigrateMate` (override with `repo`). The first call returns a summary with status `consent_required`. The agent must show it to the user and call again with `confirmed: true` only after the user agrees. The skill must have a `## Research` section with at least one real source URL and a check date. It uses git over SSH, and reads `GITHUB_TOKEN` or `GH_TOKEN` to create the pull request.
 
 ## Usage
 
@@ -122,12 +126,14 @@ Analyze this repo and help me migrate it safely.
 Typical flow:
 
 1. Call `analyze_repository` for the repository path.
-2. Call `recommend_recipes` to get ranked recipes with evidence.
-3. Call `generate_migration_plan` to create ordered steps.
-4. Call `generate_report` to write the report, plan, known issues register, and recommendations.
-5. Follow one plan step at a time and run the validation commands.
+2. Call `recommend_recipes` to get ranked recipes with evidence and a `missingSkills` list.
+3. If a dependency has no skill, call `scaffold_skill`. Do live research with official sources, then fill the template.
+4. Call `submit_skill_pr` with the completed Markdown. Show the consent summary to the user. Call again with `confirmed: true` only after the user agrees.
+5. Call `generate_migration_plan` to create ordered steps.
+6. Call `generate_report` to write the report, plan, known issues register, and recommendations.
+7. Follow one plan step at a time and run the validation commands.
 
-MigrateMate is read-only by default. Only `generate_report` writes files, and it writes only under `<repoPath>/.migratemate`.
+MigrateMate is read-only by default. `generate_report` writes files only under `<repoPath>/.migratemate`. `submit_skill_pr` pushes a branch and opens a pull request only after explicit user consent.
 
 ## Contributing
 

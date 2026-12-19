@@ -5,6 +5,8 @@ import { matchRecipes } from "../recipes/recipeMatcher.js";
 import type { RecipeRecommendation } from "../recipes/recipeMatcherTypes.js";
 import { RecipeCache } from "../recipes/recipeCache.js";
 import type { RecipeSource } from "../recipes/recipeSource.js";
+import { detectMissingSkills } from "../skills/skillGaps.js";
+import type { MissingSkill } from "../skills/skillTypes.js";
 import { ERROR_CODES, isMigrateMateError } from "../utils/errors.js";
 import { handleRefreshRecipes } from "./refreshRecipes.js";
 import type { RecommendRecipesInput } from "./schemas.js";
@@ -12,6 +14,7 @@ import type { RecommendRecipesInput } from "./schemas.js";
 export interface RecommendRecipesOutput {
   repoPath: string;
   recommendations: RecipeRecommendation[];
+  missingSkills: MissingSkill[];
 }
 
 export interface RecommendRecipesDeps {
@@ -50,5 +53,6 @@ export async function handleRecommendRecipes(
   }
 
   const recommendations = await matchRecipes(analysis, index, input.includeDrafts);
-  return { repoPath: analysis.repoPath, recommendations };
+  const missingSkills = detectMissingSkills(analysis, index);
+  return { repoPath: analysis.repoPath, recommendations, missingSkills };
 }
