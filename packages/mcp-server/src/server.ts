@@ -2,8 +2,9 @@ import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import type { ZodError } from "zod";
-import { toolInputSchemas, type RefreshRecipesInput, type ToolName } from "./tools/schemas.js";
+import { toolInputSchemas, type RefreshRecipesInput, type SearchRecipesInput, type ToolName } from "./tools/schemas.js";
 import { handleRefreshRecipes } from "./tools/refreshRecipes.js";
+import { handleSearchRecipes } from "./tools/searchRecipes.js";
 import { toToolResult } from "./tools/toolResult.js";
 import { ERROR_CODES, MigrateMateError, toToolError } from "./utils/errors.js";
 
@@ -167,6 +168,8 @@ export function createServer(): Server {
       switch (toolName) {
         case "refresh_recipes":
           return toToolResult(await handleRefreshRecipes(parsed.data as RefreshRecipesInput));
+        case "search_recipes":
+          return toToolResult(await handleSearchRecipes(parsed.data as SearchRecipesInput));
         default:
           return toolNotImplemented(name);
       }
