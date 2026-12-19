@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-043: Create official recipe: add-test-coverage-reporting.md
+### T-044: Create official recipe: jest-26-to-29.md
 - [ ] Status: pending
 - **Done when:** the official recipe exists with complete frontmatter and instructions.
-- **Scope:** `recipes/javascript/testing/add-test-coverage-reporting.md`, tests if applicable.
+- **Scope:** `recipes/javascript/testing/jest-26-to-29.md`, tests if applicable.
 
 ## Bugs
 (none)
 
 ## Done
+### T-043: Create official recipe: add-test-coverage-reporting.md
+- [x] Status: done
+- **Evidence:** `recipes/javascript/testing/add-test-coverage-reporting.md` created with schema-valid frontmatter and all required sections; recipe validation tests passed.
+
 ### T-042: Create official recipe: add-characterization-tests.md
 - [x] Status: done
 - **Evidence:** `recipes/javascript/testing/add-characterization-tests.md` created with schema-valid frontmatter and the example content sections; recipe validation tests passed.

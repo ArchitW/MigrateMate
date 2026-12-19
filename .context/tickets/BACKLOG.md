@@ -73,7 +73,7 @@ Tickets ordered by build dependency (epic order, then dependency order within ep
 | T-040 | Create official recipe: node-12-to-18.md | [T-006, T-008] | P0 | done |
 | T-041 | Create official recipe: node-14-to-20.md | [T-006, T-008] | P0 | done |
 | T-042 | Create official recipe: add-characterization-tests.md | [T-006, T-008] | P0 | done |
-| T-043 | Create official recipe: add-test-coverage-reporting.md | [T-006, T-008] | P0 | todo |
+| T-043 | Create official recipe: add-test-coverage-reporting.md | [T-006, T-008] | P0 | done |
 | T-044 | Create official recipe: jest-26-to-29.md | [T-006, T-008] | P0 | todo |
 | T-045 | Create official recipe: replace-request-with-fetch.md | [T-006, T-008] | P0 | todo |
 | T-046 | Create official recipe: replace-node-sass-with-sass.md | [T-006, T-008] | P0 | todo |
