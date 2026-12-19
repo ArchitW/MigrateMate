@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-042: Create official recipe: add-characterization-tests.md
+### T-043: Create official recipe: add-test-coverage-reporting.md
 - [ ] Status: pending
 - **Done when:** the official recipe exists with complete frontmatter and instructions.
-- **Scope:** `recipes/javascript/testing/add-characterization-tests.md`, tests if applicable.
+- **Scope:** `recipes/javascript/testing/add-test-coverage-reporting.md`, tests if applicable.
 
 ## Bugs
 (none)
 
 ## Done
+### T-042: Create official recipe: add-characterization-tests.md
+- [x] Status: done
+- **Evidence:** `recipes/javascript/testing/add-characterization-tests.md` created with schema-valid frontmatter and the example content sections; recipe validation tests passed.
+
 ### T-041: Create official recipe: node-14-to-20.md
 - [x] Status: done
 - **Evidence:** `recipes/javascript/runtime/node-14-to-20.md` created with schema-valid frontmatter and all required sections; recipe validation tests passed.
