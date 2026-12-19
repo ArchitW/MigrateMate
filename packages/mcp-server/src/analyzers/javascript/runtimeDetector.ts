@@ -32,7 +32,7 @@ function extractDockerNodeTags(lines: string[]): string[] {
   return tags;
 }
 
-function extractWorkflowNodeVersions(content: string): string[] {
+export function extractWorkflowNodeVersions(content: string): string[] {
   const versions: string[] = [];
 
   for (const match of content.matchAll(/node-version\s*:\s*\[([^\]]*)\]/g)) {
