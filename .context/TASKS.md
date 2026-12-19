@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-032: Implement recipe matcher core logic (recipeMatcher.ts)
+### T-033: Implement recommend_recipes MCP tool
 - [ ] Status: pending
-- **Done when:** `matchRecipes(analysis, recipeIndex, includeDrafts)` scores recipes, builds evidence and reasons, and returns sorted recommendations.
-- **Scope:** `packages/mcp-server/src/recipes/recipeMatcher.ts`, unit tests.
+- **Done when:** `recommendRecipes.ts` analyzes the repository and returns sorted recipe recommendations with evidence.
+- **Scope:** `packages/mcp-server/src/tools/recommendRecipes.ts`, `server.ts` wiring, tests.
 
 ## Bugs
 (none)
 
 ## Done
+### T-032: Implement recipe matcher core logic (recipeMatcher.ts)
+- [x] Status: done
+- **Evidence:** `matchRecipes` scores dependency/runtime/indicator/file/script/tag matches, computes confidence and priority, filters drafts/deprecated recipes, and sorts results; 2 unit tests passed; package build passed.
+
 ### T-031: Implement recommendation types (RecipeRecommendation, evidence)
 - [x] Status: done
 - **Evidence:** `recipes/recipeMatcherTypes.ts` defines recommendation priority, confidence, and recommendation types; package build passed.
