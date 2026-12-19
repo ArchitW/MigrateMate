@@ -78,7 +78,7 @@ Tickets ordered by build dependency (epic order, then dependency order within ep
 | T-045 | Create official recipe: replace-request-with-fetch.md | [T-006, T-008] | P0 | done |
 | T-046 | Create official recipe: replace-node-sass-with-sass.md | [T-006, T-008] | P0 | done |
 | T-047 | Create official recipe: upgrade-axios-0-to-1.md | [T-006, T-008] | P0 | done |
-| T-048 | Create official recipe: commonjs-to-esm.md | [T-006, T-008] | P0 | todo |
+| T-048 | Create official recipe: commonjs-to-esm.md | [T-006, T-008] | P0 | done |
 | T-049 | Create official recipe: webpack-4-to-5.md | [T-006, T-008] | P0 | todo |
 | T-050 | Create official recipe: known-issues-register.md | [T-006, T-008] | P0 | todo |
 | T-051 | Create official recipe: migration-readiness-checklist.md | [T-006, T-008] | P0 | todo |

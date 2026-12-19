@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-048: Create official recipe: commonjs-to-esm.md
+### T-049: Create official recipe: webpack-4-to-5.md
 - [ ] Status: pending
 - **Done when:** the official recipe exists with complete frontmatter and instructions.
-- **Scope:** `recipes/javascript/module-system/commonjs-to-esm.md`, tests if applicable.
+- **Scope:** `recipes/javascript/build-tools/webpack-4-to-5.md`, tests if applicable.
 
 ## Bugs
 (none)
 
 ## Done
+### T-048: Create official recipe: commonjs-to-esm.md
+- [x] Status: done
+- **Evidence:** `recipes/javascript/module-system/commonjs-to-esm.md` created with schema-valid frontmatter, pre-checks, migration steps, validation, and rollback; recipe validation tests passed.
+
 ### T-047: Create official recipe: upgrade-axios-0-to-1.md
 - [x] Status: done
 - **Evidence:** `recipes/javascript/libraries/upgrade-axios-0-to-1.md` created with schema-valid frontmatter, breaking changes, steps, validation, and rollback; recipe validation tests passed.
