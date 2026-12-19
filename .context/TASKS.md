@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-044: Create official recipe: jest-26-to-29.md
+### T-045: Create official recipe: replace-request-with-fetch.md
 - [ ] Status: pending
 - **Done when:** the official recipe exists with complete frontmatter and instructions.
-- **Scope:** `recipes/javascript/testing/jest-26-to-29.md`, tests if applicable.
+- **Scope:** `recipes/javascript/libraries/replace-request-with-fetch.md`, tests if applicable.
 
 ## Bugs
 (none)
 
 ## Done
+### T-044: Create official recipe: jest-26-to-29.md
+- [x] Status: done
+- **Evidence:** `recipes/javascript/testing/jest-26-to-29.md` created with schema-valid frontmatter, breaking changes, validation, and rollback; recipe validation tests passed.
+
 ### T-043: Create official recipe: add-test-coverage-reporting.md
 - [x] Status: done
 - **Evidence:** `recipes/javascript/testing/add-test-coverage-reporting.md` created with schema-valid frontmatter and all required sections; recipe validation tests passed.
