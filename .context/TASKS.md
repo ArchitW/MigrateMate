@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-050: Create official recipe: known-issues-register.md
+### T-051: Create official recipe: migration-readiness-checklist.md
 - [ ] Status: pending
 - **Done when:** the official recipe exists with complete frontmatter and instructions.
-- **Scope:** `recipes/javascript/practices/known-issues-register.md`, tests if applicable.
+- **Scope:** `recipes/javascript/practices/migration-readiness-checklist.md`, tests if applicable.
 
 ## Bugs
 (none)
 
 ## Done
+### T-050: Create official recipe: known-issues-register.md
+- [x] Status: done
+- **Evidence:** `recipes/javascript/practices/known-issues-register.md` created with schema-valid frontmatter, template tables, and usage steps; recipe validation tests passed.
+
 ### T-049: Create official recipe: webpack-4-to-5.md
 - [x] Status: done
 - **Evidence:** `recipes/javascript/build-tools/webpack-4-to-5.md` created with schema-valid frontmatter, breaking changes, steps, validation, and rollback; recipe validation tests passed.
