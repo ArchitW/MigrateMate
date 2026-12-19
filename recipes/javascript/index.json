@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "0.1",
+  "ecosystem": "javascript",
+  "generatedAt": "2026-12-19T03:56:40.000Z",
+  "source": {
+    "name": "official",
+    "repo": "migratemate/migratemate",
+    "branch": "main",
+    "basePath": "recipes"
+  },
+  "recipes": [
+    {
+      "id": "node-12-to-18",
+      "title": "Upgrade Node.js 12 to Node.js 18",
+      "description": "Safely upgrade a JavaScript/Node.js project from Node.js 12 to Node.js 18.",
+      "path": "recipes/javascript/runtime/node-12-to-18.md",
+      "category": "runtime",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["node", "runtime", "lts"],
+      "source": {
+        "name": "node",
+        "versionRange": "12.x"
+      },
+      "target": {
+        "name": "node",
+        "versionRange": "18.x"
+      },
+      "applicability": {
+        "files": ["package.json", "Dockerfile", ".github/workflows/*"],
+        "packageDependencies": [],
+        "packageDevDependencies": [],
+        "scripts": [],
+        "indicators": ["node:12", "\"node\": \"12", "\"node\": \">=12"]
+      }
+    },
+    {
+      "id": "replace-request-with-fetch",
+      "title": "Replace deprecated request package with fetch or undici",
+      "description": "Migrate away from the deprecated request package.",
+      "path": "recipes/javascript/libraries/replace-request-with-fetch.md",
+      "category": "library",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["request", "fetch", "dependency", "deprecated"],
+      "source": {
+        "name": "request",
+        "versionRange": "*"
+      },
+      "target": {
+        "name": "fetch",
+        "versionRange": "native-or-undici"
+      },
+      "applicability": {
+        "files": ["package.json"],
+        "packageDependencies": ["request"],
+        "packageDevDependencies": [],
+        "scripts": [],
+        "indicators": ["require('request')", "require(\"request\")"]
+      }
+    }
+  ]
+}
