@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-030: Implement analyze_repository MCP tool
+### T-031: Implement recommendation types (RecipeRecommendation, evidence)
 - [ ] Status: pending
-- **Done when:** `analyzeRepository.ts` tool handler validates input, delegates to `analyzeJavaScriptRepo`, and returns the analysis.
-- **Scope:** `packages/mcp-server/src/tools/analyzeRepository.ts`, `server.ts` wiring, tests.
+- **Done when:** recommendation types exist for the matcher and recommend_recipes tool.
+- **Scope:** `packages/mcp-server/src/analyzers/javascript/types.ts` or a shared types module, unit tests if applicable.
 
 ## Bugs
 (none)
 
 ## Done
+### T-030: Implement analyze_repository MCP tool
+- [x] Status: done
+- **Evidence:** `analyzeRepository.ts` handler delegates to `analyzeJavaScriptRepo`; wired in `server.ts`; 2 unit tests passed; package build passed.
+
 ### T-029: Implement analyzeJavaScriptRepo orchestrator
 - [x] Status: done
 - **Evidence:** `analyzeJavaScriptRepo` coordinates all detectors, excludes scan directories, and returns full analysis; 4 unit tests passed; package build passed.
