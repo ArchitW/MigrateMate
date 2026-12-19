@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://migratemate.dev/schemas/recipe.schema.json",
+  "title": "MigrateMate Recipe",
+  "description": "Schema for MigrateMate migration recipe frontmatter.",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "description",
+    "ecosystem",
+    "category",
+    "risk",
+    "status",
+    "requiresTests",
+    "tags"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique recipe identifier.",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "examples": ["node-12-to-18"]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 5,
+      "examples": ["Upgrade Node.js 12 to Node.js 18"]
+    },
+    "description": {
+      "type": "string",
+      "minLength": 10
+    },
+    "ecosystem": {
+      "type": "string",
+      "enum": [
+        "javascript",
+        "typescript",
+        "python",
+        "java",
+        "php",
+        "dotnet",
+        "ruby",
+        "go",
+        "rust",
+        "database",
+        "general"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "runtime",
+        "language",
+        "framework",
+        "library",
+        "database",
+        "testing",
+        "build-tool",
+        "module-system",
+        "security",
+        "ci-cd",
+        "docker",
+        "architecture",
+        "practice",
+        "general"
+      ]
+    },
+    "risk": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "stable", "deprecated"]
+    },
+    "requiresTests": {
+      "type": "boolean",
+      "description": "Whether tests or characterization tests should exist before applying this recipe."
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      }
+    },
+    "source": {
+      "type": "object",
+      "description": "Source technology/version being migrated from.",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "examples": ["node", "react", "express"]
+        },
+        "versionRange": {
+          "type": "string",
+          "examples": ["12.x", "^16.0.0", "<18"]
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "description": "Target technology/version being migrated to.",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "examples": ["node", "react", "express"]
+        },
+        "versionRange": {
+          "type": "string",
+          "examples": ["18.x", "^18.0.0", ">=20"]
+        }
+      }
+    },
+    "applicability": {
+      "type": "object",
+      "description": "Hints for determining whether this recipe applies to a repository.",
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          },
+          "examples": [["package.json", "Dockerfile"]]
+        },
+        "packageDependencies": {
+          "type": "array",
+          "description": "Package names that indicate this recipe may apply.",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          },
+          "examples": [["request", "node-sass"]]
+        },
+        "packageDevDependencies": {
+          "type": "array",
+          "description": "Dev dependency names that indicate this recipe may apply.",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          },
+          "examples": [["jest", "webpack"]]
+        },
+        "scripts": {
+          "type": "array",
+          "description": "package.json scripts that indicate applicability.",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          },
+          "examples": [["test", "build"]]
+        },
+        "indicators": {
+          "type": "array",
+          "description": "Plain text indicators to search for in common config files.",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          },
+          "examples": [["node:12", "require("]]
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "description": "Suggested validation commands.",
+      "additionalProperties": false,
+      "properties": {
+        "commands": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          },
+          "examples": [["npm test", "npm run build"]]
+        }
+      }
+    },
+    "rollback": {
+      "type": "object",
+      "description": "Rollback guidance.",
+      "additionalProperties": false,
+      "properties": {
+        "strategy": {
+          "type": "string"
+        }
+      }
+    },
+    "relatedRecipes": {
+      "type": "array",
+      "description": "Related recipe IDs.",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      }
+    },
+    "maintainers": {
+      "type": "array",
+      "description": "Recipe maintainers.",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
