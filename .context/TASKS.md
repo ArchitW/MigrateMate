@@ -1,15 +1,19 @@
 # Tasks
 
 ## Active
-### T-045: Create official recipe: replace-request-with-fetch.md
+### T-046: Create official recipe: replace-node-sass-with-sass.md
 - [ ] Status: pending
 - **Done when:** the official recipe exists with complete frontmatter and instructions.
-- **Scope:** `recipes/javascript/libraries/replace-request-with-fetch.md`, tests if applicable.
+- **Scope:** `recipes/javascript/libraries/replace-node-sass-with-sass.md`, tests if applicable.
 
 ## Bugs
 (none)
 
 ## Done
+### T-045: Create official recipe: replace-request-with-fetch.md
+- [x] Status: done
+- **Evidence:** `recipes/javascript/libraries/replace-request-with-fetch.md` created with schema-valid frontmatter, replacement steps, validation, and rollback; recipe validation tests passed.
+
 ### T-044: Create official recipe: jest-26-to-29.md
 - [x] Status: done
 - **Evidence:** `recipes/javascript/testing/jest-26-to-29.md` created with schema-valid frontmatter, breaking changes, validation, and rollback; recipe validation tests passed.
