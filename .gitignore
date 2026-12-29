@@ -5,6 +5,7 @@ coverage
 /.ai
 /.context
 /artpro-col
+/conversation.md
 AGENTS.md
 CONTRIBUTING.md
 doc.md
