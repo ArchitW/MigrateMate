@@ -161,7 +161,8 @@ export async function handleScaffoldSkill(
   const parsed = matter(skillMarkdown);
   const indexEntry = buildIndexEntry(parsed.data as Record<string, unknown>, recipePath);
 
-  const versionQueryPrefix = currentVersion === "*" ? input.dependency : `${input.dependency} ${currentVersion}`;
+  const cleanVersion = currentVersion.replace(/^[=~^<>]+/, "").trim();
+  const versionQueryPrefix = currentVersion === "*" || cleanVersion.length === 0 ? input.dependency : `${input.dependency} ${cleanVersion}`;
   const suggestedQueries = [
     `${versionQueryPrefix} official documentation`,
     `${versionQueryPrefix} to ${targetVersionRange} migration guide`,

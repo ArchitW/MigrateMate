@@ -4,6 +4,7 @@ import { generateMigrationPlan } from "../planning/migrationPlanner.js";
 import type { MigrationPlanOutput } from "../planning/types.js";
 import { RecipeCache } from "../recipes/recipeCache.js";
 import { getRecipeEntry, loadRecipeIndex } from "../recipes/recipeIndex.js";
+import { loadBundledRecipeIndex } from "../recipes/bundledRecipes.js";
 import type { RecipeDocument, RecipeIndexEntry } from "../recipes/recipeTypes.js";
 import type { RecipeSource } from "../recipes/recipeSource.js";
 import { ERROR_CODES, MigrateMateError, isMigrateMateError } from "../utils/errors.js";
@@ -60,8 +61,16 @@ async function loadIndexWithRefresh(
     return await loadRecipeIndex(ecosystem, cache);
   } catch (error) {
     if (isMigrateMateError(error) && error.code === ERROR_CODES.RECIPE_INDEX_NOT_FOUND) {
-      await handleRefreshRecipes({ ecosystem, force: false }, { cache, source });
-      return loadRecipeIndex(ecosystem, cache);
+      try {
+        await handleRefreshRecipes({ ecosystem, force: false }, { cache, source });
+        return await loadRecipeIndex(ecosystem, cache);
+      } catch (refreshError) {
+        const bundled = !source ? loadBundledRecipeIndex(ecosystem) : null;
+        if (bundled) {
+          return bundled;
+        }
+        throw refreshError;
+      }
     }
     throw error;
   }

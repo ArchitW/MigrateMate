@@ -140,6 +140,8 @@ const PACKAGE_MANAGER_COMMANDS: Record<PackageManager, { test: string; build: st
   composer: { test: "composer test", build: "composer validate" },
   maven: { test: "mvn test", build: "mvn package" },
   gradle: { test: "./gradlew test", build: "./gradlew build" },
+  sbt: { test: "sbt test", build: "sbt compile" },
+  leiningen: { test: "lein test", build: "lein uberjar" },
   nuget: { test: "dotnet test", build: "dotnet build" },
   bundler: { test: "bundle exec rspec", build: "bundle exec rake build" },
   go: { test: "go test ./...", build: "go build ./..." },

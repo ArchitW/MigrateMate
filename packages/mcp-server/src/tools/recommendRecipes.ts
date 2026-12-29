@@ -2,6 +2,7 @@ import { analyzeRepository } from "../analyzers/analyzeRepository.js";
 import type { RepositoryAnalysis } from "../analyzers/types.js";
 import type { Ecosystem } from "../ecosystems.js";
 import { loadRecipeIndex, createEmptyIndex } from "../recipes/recipeIndex.js";
+import { loadBundledRecipeIndex } from "../recipes/bundledRecipes.js";
 import { matchRecipes, sortRecommendations } from "../recipes/recipeMatcher.js";
 import type { RecipeRecommendation } from "../recipes/recipeMatcherTypes.js";
 import { RecipeCache } from "../recipes/recipeCache.js";
@@ -65,11 +66,16 @@ export async function handleRecommendRecipes(
             await handleRefreshRecipes({ ecosystem, force: false }, { cache, source: deps.source });
             index = await loadRecipeIndex(ecosystem, cache);
           } catch (refreshError) {
-            warnings.push(
-              `No recipe index is available for ${ecosystem}: ${
-                refreshError instanceof Error ? refreshError.message : String(refreshError)
-              }`
-            );
+            const bundled = !deps.source ? loadBundledRecipeIndex(ecosystem) : null;
+            if (bundled) {
+              index = bundled;
+            } else {
+              warnings.push(
+                `No recipe index is available for ${ecosystem}: ${
+                  refreshError instanceof Error ? refreshError.message : String(refreshError)
+                }`
+              );
+            }
           }
         }
       } else {

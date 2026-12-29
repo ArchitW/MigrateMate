@@ -53,6 +53,24 @@ function versionMatchesRange(actualVersion: string, expectedRange: string | unde
   return expectedMajor === undefined || expectedMajor === actualMajor;
 }
 
+function isAlreadyAtOrPastTarget(actualVersion: string, targetRange: string | undefined): boolean {
+  if (!targetRange || targetRange === "*") {
+    return false;
+  }
+  const targetSemver = semver.validRange(targetRange);
+  if (targetSemver) {
+    if (versionMatchesRange(actualVersion, targetSemver)) {
+      return true;
+    }
+    const coerced = semver.coerce(actualVersion);
+    const minTarget = semver.minVersion(targetSemver);
+    if (coerced && minTarget) {
+      return semver.gte(coerced, minTarget);
+    }
+  }
+  return false;
+}
+
 function inferPresentFiles(analysis: RepositoryAnalysis): string[] {
   const files = new Set<string>(analysis.manifests ?? ["package.json"]);
   if (analysis.docker.nodeImages.length > 0) {
@@ -225,6 +243,7 @@ function scoreRecipe(
   }
 
   const sourceName = recipe.source?.name?.toLowerCase();
+  const targetName = recipe.target?.name?.toLowerCase();
   const runtimeVersion =
     sourceName === "node"
       ? analysis.runtime.node
@@ -232,6 +251,12 @@ function scoreRecipe(
         ? analysis.runtime.versions?.[sourceName]
         : undefined;
   const depMatch = sourceName ? findDependencyEntry(allDependencies, sourceName) : undefined;
+  const currentVersion = runtimeVersion ?? depMatch?.[1];
+  if (sourceName && targetName && sourceName === targetName && currentVersion) {
+    if (isAlreadyAtOrPastTarget(currentVersion, recipe.target?.versionRange)) {
+      return { score: 0, evidence: [] };
+    }
+  }
   if (sourceName && runtimeVersion) {
     if (versionMatchesRange(runtimeVersion, recipe.source?.versionRange)) {
       const actualMajor = parseMajorVersion(runtimeVersion);
