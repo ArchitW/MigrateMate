@@ -57,4 +57,10 @@ describe("detectDocker", () => {
       nodeImages: ["node:lts-alpine"]
     });
   });
+
+  it("detects compose.yml", async () => {
+    const repo = await mkdtemp(path.join(tempRoot, "compose-v2-"));
+    await writeFile(path.join(repo, "compose.yml"), "services:\n  api:\n    build: ./backend\n");
+    await expect(detectDocker(repo)).resolves.toEqual({ detected: true, nodeImages: [] });
+  });
 });

@@ -413,4 +413,59 @@ describe("language-agnostic tools", () => {
     expect(djangoAnalysis.testing.detected).toBe(true);
     expect(djangoAnalysis.testing.testFiles).toBe(1);
   });
+
+  it("parses PEP 621 pyproject.toml, .NET central packages, Cargo workspace, and polyglot workspaces", async () => {
+    const fullstack = await createRepo("pep621-polyglot", {
+      "package.json": JSON.stringify({ name: "root", private: true, workspaces: ["frontend"] }),
+      "frontend/package.json": JSON.stringify({
+        name: "frontend",
+        dependencies: { react: "^19.0.0" },
+        devDependencies: { "@playwright/test": "^1.50.0", vite: "^6.0.0" }
+      }),
+      "backend/pyproject.toml": [
+        "[project]",
+        'name = "backend"',
+        'requires-python = ">=3.13,<4.0"',
+        "dependencies = [",
+        '  "fastapi[standard]>=0.115.0,<1.0.0",',
+        '  "sqlmodel>=0.0.22,<1.0.0",',
+        "]",
+        "[dependency-groups]",
+        'dev = ["pytest>=8.0.0", "ruff>=0.8.0"]'
+      ].join("\n"),
+      "uv.lock": "",
+      "compose.yml": "services:\n  api:\n    build: ./backend\n"
+    });
+    const fullAnalysis = await analyzeRepository(fullstack);
+    expect(fullAnalysis.ecosystems).toEqual(["javascript", "python"]);
+    expect(fullAnalysis.dependencies.fastapi).toBe(">=0.115.0,<1.0.0");
+    expect(fullAnalysis.dependencies.react).toBe("^19.0.0");
+    expect(fullAnalysis.devDependencies.pytest).toBe(">=8.0.0");
+    expect(fullAnalysis.runtime.versions?.python).toBe(">=3.13,<4.0");
+    expect(fullAnalysis.frameworks).toContain("fastapi");
+    expect(fullAnalysis.frameworks).toContain("react");
+    expect(fullAnalysis.testing.frameworks).toContain("playwright");
+    expect(fullAnalysis.testing.frameworks).toContain("pytest");
+    expect(fullAnalysis.docker.detected).toBe(true);
+
+    const dotnetCpm = await createRepo("dotnet-cpm", {
+      "Directory.Build.props": "<Project><PropertyGroup><TargetFramework>net9.0</TargetFramework></PropertyGroup></Project>",
+      "Directory.Packages.props":
+        '<Project><ItemGroup><PackageVersion Include="Serilog" Version="4.2.0" /><PackageVersion Include="xunit" Version="2.9.3" /></ItemGroup></Project>',
+      "src/App/App.csproj": '<Project Sdk="Microsoft.NET.Sdk.Web"><ItemGroup><PackageReference Include="Serilog" /></ItemGroup></Project>',
+      "tests/App.Tests/App.Tests.csproj": '<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><PackageReference Include="xunit" /></ItemGroup></Project>'
+    });
+    const dotnetAnalysis = await analyzeRepository(dotnetCpm);
+    expect(dotnetAnalysis.runtime.versions?.dotnet).toBe("9.0");
+    expect(dotnetAnalysis.dependencies.Serilog).toBe("4.2.0");
+    expect(dotnetAnalysis.dependencies.xunit).toBe("2.9.3");
+    expect(dotnetAnalysis.testing.frameworks).toContain("xunit");
+
+    const rustWs = await createRepo("rust-ws", {
+      "Cargo.toml": '[workspace]\nmembers = ["crates/a"]\n[workspace.package]\nrust-version = "1.85"\n[workspace.dependencies]\ntokio = "1.40.0"\n'
+    });
+    const rustAnalysis = await analyzeRepository(rustWs);
+    expect(rustAnalysis.runtime.versions?.rust).toBe("1.85");
+    expect(rustAnalysis.dependencies.tokio).toBe("1.40.0");
+  });
 });

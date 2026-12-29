@@ -46,7 +46,9 @@ export async function analyzeRepository(
   }
 
   const js = await analyzeJavaScriptRepo(resolved, options);
-  const otherSignals = (await detectManifests(resolved)).filter((signal) => signal.ecosystem !== "javascript");
+  const otherSignals = (await detectManifests(resolved)).filter(
+    (signal) => signal.ecosystem !== "javascript" || signal.manifest !== "package.json"
+  );
   if (otherSignals.length === 0) {
     return js;
   }
@@ -66,7 +68,14 @@ export async function analyzeRepository(
 
   return {
     ...js,
+    ecosystem:
+      Object.keys(js.dependencies).length === 0 &&
+      Object.keys(js.devDependencies).length === 0 &&
+      extra.ecosystem !== "javascript"
+        ? extra.ecosystem
+        : js.ecosystem,
     ecosystems: unique([...js.ecosystems, ...extra.ecosystems]),
+    packageManager: js.packageManager === "unknown" ? extra.packageManager : js.packageManager,
     languages: unique([...js.languages, ...extra.languages]),
     ...(projectName ? { projectName } : {}),
     manifests: unique([...(js.manifests ?? ["package.json"]), ...(extra.manifests ?? [])]),

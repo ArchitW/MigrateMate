@@ -1,9 +1,9 @@
 import path from "node:path";
-import { exists } from "../../utils/fs.js";
+import { exists, glob } from "../../utils/fs.js";
 import { searchInFiles } from "../../utils/textSearch.js";
 import type { DockerAnalysis } from "./types.js";
 
-const DOCKER_FILES = ["Dockerfile", "docker-compose.yml", "docker-compose.yaml"];
+const DOCKER_FILES = ["Dockerfile", "docker-compose.yml", "docker-compose.yaml", "compose.yml", "compose.yaml"];
 
 /**
  * Detects Docker usage and Node base images from Dockerfile FROM lines.
@@ -15,6 +15,13 @@ export async function detectDocker(repoPath: string): Promise<DockerAnalysis> {
     if (await exists(path.join(repoPath, file))) {
       detected = true;
       break;
+    }
+  }
+
+  if (!detected) {
+    const nestedDockerfiles = await glob("**/Dockerfile", { cwd: repoPath, maxDepth: 2 });
+    if (nestedDockerfiles.length > 0) {
+      detected = true;
     }
   }
 
