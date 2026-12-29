@@ -3,7 +3,8 @@ import { RecipeCache } from "../recipes/recipeCache.js";
 import { getRecipeEntry, loadRecipeIndex } from "../recipes/recipeIndex.js";
 import { buildRawGitHubUrl, GitHubRecipeSource } from "../recipes/githubRecipeSource.js";
 import type { RecipeSource, RecipeSourceConfig } from "../recipes/recipeSource.js";
-import { ERROR_CODES, MigrateMateError } from "../utils/errors.js";
+import { ERROR_CODES, isMigrateMateError, MigrateMateError } from "../utils/errors.js";
+import { handleRefreshRecipes } from "./refreshRecipes.js";
 import type { GetRecipeInput } from "./schemas.js";
 
 export interface GetRecipeOutput {
@@ -49,7 +50,17 @@ function parseRecipeMarkdown(markdown: string, fallbackTitle: string): { title: 
  */
 export async function handleGetRecipe(input: GetRecipeInput, deps: GetRecipeDeps = {}): Promise<GetRecipeOutput> {
   const cache = deps.cache ?? new RecipeCache();
-  const index = await loadRecipeIndex(input.ecosystem, cache);
+  let index;
+  try {
+    index = await loadRecipeIndex(input.ecosystem, cache);
+  } catch (error) {
+    if (isMigrateMateError(error) && error.code === ERROR_CODES.RECIPE_INDEX_NOT_FOUND && (input.refresh || deps.source)) {
+      await handleRefreshRecipes({ ecosystem: input.ecosystem, force: input.refresh }, { cache, source: deps.source });
+      index = await loadRecipeIndex(input.ecosystem, cache);
+    } else {
+      throw error;
+    }
+  }
   const entry = getRecipeEntry(index, input.id);
   if (!entry) {
     throw new MigrateMateError(

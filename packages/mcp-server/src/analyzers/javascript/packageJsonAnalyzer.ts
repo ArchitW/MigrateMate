@@ -57,7 +57,7 @@ export async function readPackageJson(repoPath: string): Promise<PackageJsonData
   if (!(await exists(packageJsonPath))) {
     throw new MigrateMateError(
       ERROR_CODES.PACKAGE_JSON_NOT_FOUND,
-      "No package.json was found at the provided repository path. MigrateMate v0.1 supports JavaScript/TypeScript repositories only.",
+      "No package.json was found at the provided repository path.",
       { repoPath: resolvedRepo }
     );
   }

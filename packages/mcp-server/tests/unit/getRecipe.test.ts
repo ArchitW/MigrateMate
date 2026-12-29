@@ -112,4 +112,15 @@ describe("handleGetRecipe", () => {
       code: ERROR_CODES.RECIPE_NOT_FOUND
     });
   });
+
+  it("auto-refreshes a missing index when source or refresh is provided", async () => {
+    const cache = new RecipeCache();
+    const source: RecipeSource = {
+      getIndex: vi.fn().mockResolvedValue(makeIndex()),
+      getRecipe: vi.fn().mockResolvedValue(MARKDOWN)
+    };
+    const result = await handleGetRecipe(input({ refresh: true }), { cache, source });
+    expect(source.getIndex).toHaveBeenCalledTimes(1);
+    expect(result.id).toBe("node-12-to-18");
+  });
 });

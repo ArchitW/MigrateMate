@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { ERROR_CODES, MigrateMateError } from "../utils/errors.js";
+import { parseMajorVersion } from "../utils/version.js";
 import type { Ecosystem, RecipeRisk } from "./skillTypes.js";
 
 const TEMPLATE_PATH = fileURLToPath(new URL("../../../../templates/skill.md", import.meta.url));
@@ -89,17 +90,7 @@ export function slugifyDependency(dependency: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-/**
- * Reads the first number from a version or version range, for example "^1.12.4"
- * to 1. Returns undefined when no number exists.
- */
-export function parseMajorVersion(value: string | undefined): number | undefined {
-  if (!value) {
-    return undefined;
-  }
-  const match = /(\d+)/.exec(value.replace(/^[\s^~>=<v]+/, ""));
-  return match?.[1] ? Number.parseInt(match[1], 10) : undefined;
-}
+export { parseMajorVersion };
 
 /**
  * Builds a default skill id from the dependency and version range.
