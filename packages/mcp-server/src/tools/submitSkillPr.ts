@@ -13,6 +13,7 @@ export interface SubmitSkillPrDeps {
 
 export interface SkillPrSummary {
   repo: string;
+  headRepo?: string;
   baseBranch: string;
   branchName: string;
   title: string;
@@ -77,6 +78,7 @@ export async function handleSubmitSkillPr(
 
   const summary: SkillPrSummary = {
     repo: input.repo,
+    ...(input.headRepo ? { headRepo: input.headRepo } : {}),
     baseBranch: input.baseBranch,
     branchName,
     title,
@@ -97,6 +99,7 @@ export async function handleSubmitSkillPr(
 
   const result = await createSkillPullRequest({
     repo: input.repo,
+    ...(input.headRepo ? { headRepo: input.headRepo } : {}),
     baseBranch: input.baseBranch,
     branchName,
     ecosystem,

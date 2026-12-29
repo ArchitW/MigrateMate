@@ -3,11 +3,22 @@ import { parseJson } from "../utils/json.js";
 import type { RecipeSource, RecipeSourceConfig } from "./recipeSource.js";
 import type { Ecosystem, RecipeIndex } from "./recipeTypes.js";
 
+const GITHUB_REPO_REGEX = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const SAFE_SEGMENT_REGEX = /^(?!-)(?!.*\.\.)(?!.*[?#\s])[A-Za-z0-9._/-]+$/;
+
 /**
  * Builds a raw.githubusercontent.com URL for the given repo, branch, and path.
+ * Rejects invalid repo formats, traversal segments, and query/fragment characters.
  */
 export function buildRawGitHubUrl(repo: string, branch: string, path: string): string {
   const cleanPath = path.replace(/^\/+/, "");
+  if (!GITHUB_REPO_REGEX.test(repo) || !SAFE_SEGMENT_REGEX.test(branch) || !SAFE_SEGMENT_REGEX.test(cleanPath)) {
+    throw new MigrateMateError(
+      ERROR_CODES.INVALID_INPUT,
+      "Recipe source repo, branch, and path must be safe repository identifiers without '..' or query characters.",
+      { repo, branch, path }
+    );
+  }
   return `https://raw.githubusercontent.com/${repo}/${branch}/${cleanPath}`;
 }
 

@@ -11,6 +11,7 @@ import { handleScaffoldSkill } from "../../src/tools/scaffoldSkill.js";
 import { handleSubmitSkillPr } from "../../src/tools/submitSkillPr.js";
 import {
   recommendRecipesInputSchema,
+  refreshRecipesInputSchema,
   scaffoldSkillInputSchema,
   submitSkillPrInputSchema
 } from "../../src/tools/schemas.js";
@@ -380,5 +381,47 @@ describe("submit_skill_pr", () => {
         { git: fake.git, token: "test-token" }
       )
     ).rejects.toMatchObject({ code: ERROR_CODES.SKILL_EXISTS });
+  });
+
+  it("falls back to HTTPS when SSH clone fails and supports fork headRepo", async () => {
+    const repoPath = await createJqueryRepo();
+    const { markdown } = await makeValidMarkdown(repoPath);
+    const fake = makeFakeGit(indexJson);
+    const httpsGit: GitRunner = async (args, options) => {
+      if (args[0] === "clone" && args.some((arg) => arg.startsWith("git@"))) {
+        throw new Error("ssh denied");
+      }
+      return fake.git(args, options);
+    };
+    const fetchMock = makeFetch({
+      ok: true,
+      status: 201,
+      body: JSON.stringify({ html_url: "https://github.com/ArchitW/MigrateMate/pull/56", number: 56 })
+    });
+    const result = await handleSubmitSkillPr(
+      submitSkillPrInputSchema.parse({
+        skillMarkdown: markdown,
+        headRepo: "contributor/MigrateMate",
+        confirmed: true
+      }),
+      { git: httpsGit, fetch: fetchMock as unknown as typeof fetch, token: "test-token" }
+    );
+    expect(result.status).toBe("created");
+    expect(fake.calls.some((args) => args.includes("https://github.com/ArchitW/MigrateMate.git"))).toBe(true);
+    expect(fake.calls.some((args) => args.includes("https://github.com/contributor/MigrateMate.git"))).toBe(true);
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    const body = JSON.parse(String(init.body)) as Record<string, string>;
+    expect(body.head).toBe("contributor:skill/upgrade-jquery-1-to-3");
+  });
+
+  it("rejects leading hyphens or traversal in git refs and source overrides", () => {
+    expect(() => submitSkillPrInputSchema.parse({ skillMarkdown: "x", branchName: "-evil" })).toThrow();
+    expect(() => submitSkillPrInputSchema.parse({ skillMarkdown: "x", baseBranch: "--upload-pack=bad" })).toThrow();
+    expect(() =>
+      refreshRecipesInputSchema.parse({
+        ecosystem: "javascript",
+        source: { repo: "invalid", branch: "../main" }
+      })
+    ).toThrow();
   });
 });

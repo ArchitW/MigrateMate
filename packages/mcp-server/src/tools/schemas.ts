@@ -2,13 +2,20 @@ import { z } from "zod";
 import { ECOSYSTEMS } from "../ecosystems.js";
 import { SKILL_CATEGORIES } from "../skills/skillTemplate.js";
 
+const GITHUB_REPO_REGEX = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const GIT_REF_REGEX = /^(?!-)(?!.*\.\.)[A-Za-z0-9._/-]+$/;
+const SAFE_RELATIVE_PATH_REGEX = /^(?!-)(?!.*\.\.)(?!.*\/\/)[A-Za-z0-9._/-]+$/;
+
 const ecosystemSchema = z.enum(ECOSYSTEMS);
 
 const sourceOverrideSchema = z
   .strictObject({
-    repo: z.string().min(1).optional(),
-    branch: z.string().default("main"),
-    basePath: z.string().default("recipes")
+    repo: z.string().regex(GITHUB_REPO_REGEX, "Use owner/name format.").optional(),
+    branch: z.string().regex(GIT_REF_REGEX, "Use a valid git branch name without leading '-' or '..'.").default("main"),
+    basePath: z
+      .string()
+      .regex(SAFE_RELATIVE_PATH_REGEX, "Use a relative path without leading '-' or '..'.")
+      .default("recipes")
   });
 
 export const analyzeRepositoryInputSchema = z.strictObject({
@@ -80,12 +87,16 @@ export const submitSkillPrInputSchema = z.strictObject({
   body: z.string().optional(),
   repo: z
     .string()
-    .regex(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/, "Use owner/name format.")
+    .regex(GITHUB_REPO_REGEX, "Use owner/name format.")
     .default("ArchitW/MigrateMate"),
-  baseBranch: z.string().min(1).default("main"),
+  headRepo: z.string().regex(GITHUB_REPO_REGEX, "Use owner/name format.").optional(),
+  baseBranch: z
+    .string()
+    .regex(GIT_REF_REGEX, "Use a valid git branch name without leading '-' or '..'.")
+    .default("main"),
   branchName: z
     .string()
-    .regex(/^[A-Za-z0-9._/-]+$/, "Use letters, digits, dots, underscores, hyphens, or slashes.")
+    .regex(GIT_REF_REGEX, "Use letters, digits, dots, underscores, hyphens, or slashes without leading '-' or '..'.")
     .optional(),
   confirmed: z.boolean().default(false)
 });

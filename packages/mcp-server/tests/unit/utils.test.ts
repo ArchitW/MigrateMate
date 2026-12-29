@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -93,6 +93,22 @@ describe("paths", () => {
     expect(() => resolveOutputPath(repoDir, "../outside.md")).toThrow(MigrateMateError);
     expect(() => resolveOutputPath(repoDir, ".")).toThrow(MigrateMateError);
     expect(() => resolveOutputPath(repoDir, "/tmp/outside.md")).toThrow(MigrateMateError);
+  });
+
+  it("rejects symlink escapes in cache and output paths", async () => {
+    const outsideDir = path.join(tempRoot, "outside-symlink-target");
+    await mkdir(outsideDir, { recursive: true });
+    const cacheLink = path.join(cacheDir, "linked-recipes");
+    const outputLink = path.join(repoDir, ".migratemate");
+    await symlink(outsideDir, cacheLink);
+    await symlink(outsideDir, outputLink);
+    try {
+      expect(() => resolveCachePath("linked-recipes", "javascript", "index.json")).toThrow(MigrateMateError);
+      expect(() => resolveOutputPath(repoDir, ".migratemate/report.md")).toThrow(MigrateMateError);
+    } finally {
+      await rm(cacheLink, { force: true });
+      await rm(outputLink, { force: true });
+    }
   });
 });
 

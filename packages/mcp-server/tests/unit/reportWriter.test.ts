@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -62,6 +62,15 @@ describe("writeReportFiles", () => {
     await expect(
       writeReportFiles(repoPath, ".migratemate", [{ path: "../evil.md", content: "x", type: "report" }])
     ).rejects.toMatchObject({ code: ERROR_CODES.REPORT_PATH_UNSAFE });
+    const outsideDir = await mkdtemp(path.join(os.tmpdir(), "migratemate-outside-"));
+    try {
+      await symlink(outsideDir, path.join(repoPath, ".migratemate"));
+      await expect(
+        writeReportFiles(repoPath, ".migratemate", [{ path: "evil.md", content: "x", type: "report" }])
+      ).rejects.toMatchObject({ code: ERROR_CODES.REPORT_PATH_UNSAFE });
+    } finally {
+      await rm(outsideDir, { recursive: true, force: true });
+    }
     await writeFile(path.join(repoPath, "package.json"), "{}");
   });
 });

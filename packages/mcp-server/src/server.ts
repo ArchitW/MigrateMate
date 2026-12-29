@@ -203,6 +203,7 @@ const TOOLS: ToolDefinition[] = [
         title: { type: "string", description: "Optional pull request title." },
         body: { type: "string", description: "Optional pull request body." },
         repo: { type: "string", default: "ArchitW/MigrateMate", description: "Target GitHub repo in owner/name format." },
+        headRepo: { type: "string", description: "Optional fork repo in owner/name format to push the branch to." },
         baseBranch: { type: "string", default: "main" },
         branchName: { type: "string", description: "Optional branch name override." },
         confirmed: { type: "boolean", default: false, description: "Set true only after the user gives consent." }
