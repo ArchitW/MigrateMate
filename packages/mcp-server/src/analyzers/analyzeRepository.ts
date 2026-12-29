@@ -13,6 +13,13 @@ function unique<T>(items: T[]): T[] {
   return [...new Set(items)];
 }
 
+function mergeDependencies(
+  primary: Record<string, string>,
+  secondary: Record<string, string>
+): Record<string, string> {
+  return { ...secondary, ...primary };
+}
+
 function mergeTesting(a: TestAnalysis, b: TestAnalysis): TestAnalysis {
   return {
     detected: a.detected || b.detected,
@@ -53,8 +60,9 @@ export async function analyzeRepository(
     }
   }
   const risks = [...risksById.values()];
-  const versions = { ...(js.runtime.versions ?? {}), ...(extra.runtime.versions ?? {}) };
+  const versions = { ...(extra.runtime.versions ?? {}), ...(js.runtime.versions ?? {}) };
   const projectName = js.projectName ?? extra.projectName;
+  const warnings = unique([...(js.warnings ?? []), ...(extra.warnings ?? [])]);
 
   return {
     ...js,
@@ -62,8 +70,8 @@ export async function analyzeRepository(
     languages: unique([...js.languages, ...extra.languages]),
     ...(projectName ? { projectName } : {}),
     manifests: unique([...(js.manifests ?? ["package.json"]), ...(extra.manifests ?? [])]),
-    dependencies: { ...js.dependencies, ...extra.dependencies },
-    devDependencies: { ...js.devDependencies, ...extra.devDependencies },
+    dependencies: mergeDependencies(js.dependencies, extra.dependencies),
+    devDependencies: mergeDependencies(js.devDependencies, extra.devDependencies),
     frameworks: unique([...js.frameworks, ...extra.frameworks]),
     buildTools: unique([...js.buildTools, ...extra.buildTools]),
     runtime: {
@@ -73,6 +81,7 @@ export async function analyzeRepository(
     },
     testing,
     risks,
-    summary: summarizeRisks(risks, testing)
+    summary: summarizeRisks(risks, testing),
+    ...(warnings.length > 0 ? { warnings } : {})
   };
 }

@@ -39,6 +39,17 @@ function isNotFound(error: unknown): boolean {
   return (error as NodeJS.ErrnoException)?.code === "ENOENT";
 }
 
+function sameSource(a: RecipeSourceConfig | undefined, b: RecipeSourceConfig): boolean {
+  if (!a) {
+    return false;
+  }
+  return (
+    a.repo === b.repo &&
+    (a.branch || "main") === (b.branch || "main") &&
+    (a.basePath || "recipes") === (b.basePath || "recipes")
+  );
+}
+
 /**
  * Local cache for recipe indexes, recipe Markdown, and cache metadata.
  * Files live under ~/.migratemate/cache/recipes/{ecosystem}/.
@@ -214,7 +225,7 @@ export class RecipeCache {
     const cachedIndex = await this.readIndex(ecosystem);
     const ttlHours = options.ttlHours ?? metadata?.ttlHours ?? DEFAULT_CACHE_TTL_HOURS;
 
-    if (!options.force && cachedIndex && metadata) {
+    if (!options.force && cachedIndex && metadata && sameSource(metadata.source, options.source)) {
       const valid = await this.isCacheValid(ecosystem, { ttlHours, now: options.now });
       if (valid) {
         return { index: cachedIndex, updated: false, stale: false };
@@ -234,7 +245,7 @@ export class RecipeCache {
       });
       return { index, updated: true, stale: false };
     } catch (error) {
-      if (cachedIndex && metadata) {
+      if (cachedIndex && metadata && sameSource(metadata.source, options.source)) {
         const message = error instanceof Error ? error.message : "unknown error";
         const warning = `Could not refresh recipe index (${message}). Using cached index from ${metadata.cachedAt}.`;
         warn(warning, { ecosystem });

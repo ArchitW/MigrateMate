@@ -1,6 +1,12 @@
 import type { RepositoryAnalysis } from "../analyzers/types.js";
 import type { MigrationPlanOutput } from "../planning/types.js";
 import type { RecipeRecommendation } from "../recipes/recipeMatcherTypes.js";
+import type { MissingSkill } from "../skills/skillTypes.js";
+
+export interface ReportMarkdownOptions {
+  missingSkills?: MissingSkill[];
+  warnings?: string[];
+}
 
 function bulletList(items: string[], emptyText: string): string[] {
   if (items.length === 0) {
@@ -20,7 +26,8 @@ function dependencyList(dependencies: Record<string, string>): string[] {
 export function generateReportMarkdown(
   analysis: RepositoryAnalysis,
   recommendations: RecipeRecommendation[],
-  plan: MigrationPlanOutput
+  plan: MigrationPlanOutput,
+  options: ReportMarkdownOptions = {}
 ): string {
   const lines: string[] = ["# MigrateMate Repository Report", ""];
 
@@ -65,9 +72,10 @@ export function generateReportMarkdown(
   }
   lines.push(`- Sources: ${analysis.runtime.sources.length > 0 ? analysis.runtime.sources.join(", ") : "None"}`, "");
 
-  if (analysis.warnings && analysis.warnings.length > 0) {
+  const combinedWarnings = [...new Set([...(analysis.warnings ?? []), ...(options.warnings ?? [])])];
+  if (combinedWarnings.length > 0) {
     lines.push("## Warnings", "");
-    for (const warning of analysis.warnings) {
+    for (const warning of combinedWarnings) {
       lines.push(`- ${warning}`);
     }
     lines.push("");
@@ -116,6 +124,14 @@ export function generateReportMarkdown(
   lines.push(`- Readiness: ${analysis.summary.migrationReadiness}`);
   lines.push(`- Overall risk: ${analysis.summary.overallRisk}`);
   lines.push(`- Test confidence: ${analysis.summary.testConfidence}`, "");
+
+  if (options.missingSkills && options.missingSkills.length > 0) {
+    lines.push("## Missing Skills", "");
+    for (const skill of options.missingSkills) {
+      lines.push(`- \`${skill.dependency}\` (${skill.version}, ${skill.dependencyType})`);
+    }
+    lines.push("");
+  }
 
   lines.push("## Recommended Next Steps", "");
   if (plan.steps.length > 0) {

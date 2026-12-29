@@ -66,4 +66,49 @@ describe("matchRecipes", () => {
     expect(withDrafts.map((item) => item.recipeId)).toContain("draft-node-recipe");
     expect(withDrafts.map((item) => item.recipeId)).not.toContain("deprecated-node-recipe");
   });
+
+  it("matches dependencies case-insensitively, handles < ranges, and ignores repoPath in indicators", async () => {
+    const analysis = await analyzeJavaScriptRepo(path.join(fixturesDir, "node12-express-no-tests"));
+    const customAnalysis = {
+      ...analysis,
+      repoPath: "/tmp/secret-indicator-folder",
+      dependencies: { Request: "2.88.2" },
+      runtime: { ...analysis.runtime, node: "18.0.0" }
+    };
+    const index: RecipeIndex = {
+      schemaVersion: "0.1",
+      ecosystem: "javascript",
+      generatedAt: "2026-12-19T00:00:00.000Z",
+      source: { name: "official", repo: "ArchitW/MigrateMate", branch: "main", basePath: "recipes" },
+      recipes: [
+        {
+          id: "case-match-request",
+          title: "Case-insensitive request",
+          description: "Matches mixed-case dependency",
+          path: "recipes/javascript/libraries/replace-request-with-fetch.md",
+          category: "library",
+          risk: "medium",
+          status: "stable",
+          requiresTests: true,
+          tags: ["request"],
+          applicability: { packageDependencies: ["request"] }
+        },
+        {
+          id: "below-18-only",
+          title: "Node below 18",
+          description: "Should not match Node 18",
+          path: "recipes/javascript/runtime/node-12-to-18.md",
+          category: "runtime",
+          risk: "high",
+          status: "stable",
+          requiresTests: true,
+          tags: ["node"],
+          source: { name: "node", versionRange: "<18" },
+          applicability: { indicators: ["secret-indicator-folder"] }
+        }
+      ]
+    };
+    const matches = await matchRecipes(customAnalysis, index);
+    expect(matches.map((m) => m.recipeId)).toEqual(["case-match-request"]);
+  });
 });

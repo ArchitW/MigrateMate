@@ -1,4 +1,5 @@
 import { minimatch } from "minimatch";
+import semver from "semver";
 import type { RepositoryAnalysis } from "../analyzers/types.js";
 import type {
   RecommendationConfidence,
@@ -27,14 +28,60 @@ function parseMajorVersion(value: string | undefined): number | undefined {
   return match?.[1] ? Number.parseInt(match[1], 10) : undefined;
 }
 
+function findDependencyEntry(
+  dependencies: Record<string, string>,
+  targetName: string
+): [string, string] | undefined {
+  if (Object.prototype.hasOwnProperty.call(dependencies, targetName)) {
+    return [targetName, dependencies[targetName] ?? "*"];
+  }
+  const lower = targetName.toLowerCase();
+  const key = Object.keys(dependencies).find((name) => name.toLowerCase() === lower);
+  return key ? [key, dependencies[key] ?? "*"] : undefined;
+}
+
+function versionMatchesRange(actualVersion: string, expectedRange: string | undefined): boolean {
+  if (!expectedRange || expectedRange === "*") {
+    return true;
+  }
+  const expectedSemver = semver.validRange(expectedRange);
+  if (expectedSemver) {
+    const actualSemver = semver.validRange(actualVersion);
+    if (actualSemver) {
+      return semver.intersects(actualSemver, expectedSemver);
+    }
+    const coerced = semver.coerce(actualVersion);
+    if (coerced) {
+      return semver.satisfies(coerced.version, expectedSemver);
+    }
+  }
+  const expectedMajor = parseMajorVersion(expectedRange);
+  const actualMajor = parseMajorVersion(actualVersion);
+  return expectedMajor === undefined || expectedMajor === actualMajor;
+}
+
 function inferPresentFiles(analysis: RepositoryAnalysis): string[] {
   const files = new Set<string>(analysis.manifests ?? ["package.json"]);
-  if (analysis.docker.detected) {
+  if (analysis.docker.nodeImages.length > 0) {
     files.add("Dockerfile");
-    files.add("docker-compose.yml");
   }
-  if (analysis.ci.detected) {
+  if (analysis.ci.providers.includes("github-actions")) {
     files.add(".github/workflows/ci.yml");
+  }
+  if (analysis.ci.providers.includes("gitlab-ci")) {
+    files.add(".gitlab-ci.yml");
+  }
+  if (analysis.ci.providers.includes("circleci")) {
+    files.add(".circleci/config.yml");
+  }
+  if (analysis.ci.providers.includes("jenkins")) {
+    files.add("Jenkinsfile");
+  }
+  if (analysis.ci.providers.includes("bitbucket-pipelines")) {
+    files.add("bitbucket-pipelines.yml");
+  }
+  if (analysis.ci.providers.includes("azure-pipelines")) {
+    files.add("azure-pipelines.yml");
   }
   if (analysis.languages.includes("typescript")) {
     files.add("tsconfig.json");
@@ -93,7 +140,20 @@ function buildIndicatorTexts(analysis: RepositoryAnalysis): Array<{ label: strin
       devDependencies: analysis.devDependencies
     })
   });
-  texts.push({ label: "repository analysis", text: JSON.stringify(analysis) });
+  texts.push({
+    label: "detected stack",
+    text: JSON.stringify({
+      ecosystems: analysis.ecosystems,
+      languages: analysis.languages,
+      frameworks: analysis.frameworks,
+      buildTools: analysis.buildTools,
+      packageManager: analysis.packageManager,
+      runtime: analysis.runtime,
+      testing: analysis.testing,
+      ci: analysis.ci,
+      docker: analysis.docker
+    })
+  });
   return texts;
 }
 
@@ -152,20 +212,22 @@ function scoreRecipe(
   const allDependencies = { ...analysis.dependencies, ...analysis.devDependencies };
 
   for (const packageName of applicability.packageDependencies ?? []) {
-    if (packageName in analysis.dependencies) {
+    const found = findDependencyEntry(analysis.dependencies, packageName);
+    if (found) {
+      const [matchedName, version] = found;
       score += SCORE_DEPENDENCY;
       hasStrongMatch = true;
-      evidence.push(`Dependency '${packageName}' found in dependencies at version ${analysis.dependencies[packageName]}`);
+      evidence.push(`Dependency '${matchedName}' found in dependencies at version ${version}`);
     }
   }
 
   for (const packageName of applicability.packageDevDependencies ?? []) {
-    if (packageName in analysis.devDependencies) {
+    const found = findDependencyEntry(analysis.devDependencies, packageName);
+    if (found) {
+      const [matchedName, version] = found;
       score += SCORE_DEV_DEPENDENCY;
       hasStrongMatch = true;
-      evidence.push(
-        `Dev dependency '${packageName}' found in devDependencies at version ${analysis.devDependencies[packageName]}`
-      );
+      evidence.push(`Dev dependency '${matchedName}' found in devDependencies at version ${version}`);
     }
   }
 
@@ -176,10 +238,10 @@ function scoreRecipe(
       : sourceName
         ? analysis.runtime.versions?.[sourceName]
         : undefined;
+  const depMatch = sourceName ? findDependencyEntry(allDependencies, sourceName) : undefined;
   if (sourceName && runtimeVersion) {
-    const expectedMajor = parseMajorVersion(recipe.source?.versionRange);
-    const actualMajor = parseMajorVersion(runtimeVersion);
-    if (expectedMajor === undefined || expectedMajor === actualMajor) {
+    if (versionMatchesRange(runtimeVersion, recipe.source?.versionRange)) {
+      const actualMajor = parseMajorVersion(runtimeVersion);
       score += SCORE_RUNTIME_SOURCE;
       hasStrongMatch = true;
       const sourceLabel = analysis.runtime.sources[0] ?? "repository manifest";
@@ -189,13 +251,12 @@ function scoreRecipe(
           : `${recipe.source?.name} ${actualMajor ?? runtimeVersion} detected in ${sourceLabel}`
       );
     }
-  } else if (sourceName && sourceName in allDependencies) {
-    const expectedMajor = parseMajorVersion(recipe.source?.versionRange);
-    const actualMajor = parseMajorVersion(allDependencies[sourceName]);
-    if (expectedMajor === undefined || recipe.source?.versionRange === "*" || expectedMajor === actualMajor) {
+  } else if (sourceName && depMatch) {
+    const [matchedName, version] = depMatch;
+    if (versionMatchesRange(version, recipe.source?.versionRange)) {
       score += SCORE_RUNTIME_SOURCE;
       hasStrongMatch = true;
-      evidence.push(`Source '${sourceName}' matches dependency version ${allDependencies[sourceName]}`);
+      evidence.push(`Source '${matchedName}' matches dependency version ${version}`);
     }
   }
 

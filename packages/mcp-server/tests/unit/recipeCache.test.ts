@@ -180,4 +180,29 @@ describe("RecipeCache TTL and refresh", () => {
     await expect(result).rejects.toMatchObject({ code: ERROR_CODES.NETWORK_REQUEST_FAILED });
     await expect(result).rejects.toThrow(/No cached recipe index exists/);
   });
+
+  it("refreshes when the source changes even if TTL is valid", async () => {
+    const cache = new RecipeCache();
+    const index = makeIndex();
+    const otherIndex: RecipeIndex = {
+      ...index,
+      source: { name: "custom", repo: "other/repo", branch: "dev", basePath: "recipes" }
+    };
+    const source: RecipeSource = { getIndex: vi.fn().mockResolvedValue(otherIndex), getRecipe: vi.fn() };
+    const now = new Date("2026-06-01T00:00:00.000Z");
+    await cache.writeIndex("javascript", index);
+    await cache.writeMetadata("javascript", {
+      ecosystem: "javascript",
+      source: SOURCE_CONFIG,
+      cachedAt: now.toISOString(),
+      ttlHours: 24
+    });
+    const result = await cache.resolveIndex(source, "javascript", {
+      source: { repo: "other/repo", branch: "dev", basePath: "recipes" },
+      now: now.getTime() + 1_000
+    });
+    expect(result.updated).toBe(true);
+    expect(result.index).toEqual(otherIndex);
+    expect(source.getIndex).toHaveBeenCalledTimes(1);
+  });
 });
