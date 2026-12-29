@@ -12,9 +12,11 @@ export type MigrationPlanStepType =
   | "frameworks"
   | "module-system"
   | "architecture"
+  | "shim-cleanup"
   | "validation";
 
 export type PlanRisk = "low" | "medium" | "high" | "critical";
+export type PainCategory = "security" | "debt" | "stability" | "performance";
 
 export interface PlannerInput {
   analysis: RepositoryAnalysis;
@@ -30,9 +32,11 @@ export interface MigrationPlanStep {
   title: string;
   type: MigrationPlanStepType;
   risk: PlanRisk;
+  painCategory?: PainCategory;
   recipeIds: string[];
   actions: string[];
   validation: string[];
+  exitCriteria?: string[];
   rollback: string;
 }
 

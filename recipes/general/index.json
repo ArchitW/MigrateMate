@@ -200,6 +200,78 @@
       "requiresTests": false,
       "tags": ["architecture", "documentation", "adr"],
       "applicability": { "indicators": ["ecosystems"] }
+    },
+    {
+      "id": "legacy-seams-and-dependency-breaking",
+      "title": "Find Seams and Break Dependencies Before Testing",
+      "description": "Apply sensing and separation techniques to isolate tightly coupled legacy code under test harnesses safely.",
+      "path": "recipes/general/testing/legacy-seams-and-dependency-breaking.md",
+      "category": "testing",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": false,
+      "tags": ["testing", "seams", "legacy"],
+      "applicability": { "indicators": ["no-tests-detected", "low-test-confidence", "ecosystems"] }
+    },
+    {
+      "id": "sprout-and-wrap-safe-changes",
+      "title": "Isolate Legacy Additions with Sprout and Wrap Patterns",
+      "description": "Deliver urgent fixes or features inside legacy code by sprouting tested functions or wrapping existing methods instead of editing tangled blocks inline.",
+      "path": "recipes/general/practice/sprout-and-wrap-safe-changes.md",
+      "category": "practice",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["legacy", "refactoring", "testing"],
+      "applicability": { "indicators": ["ecosystems"] }
+    },
+    {
+      "id": "mikado-dependency-graph-refactoring",
+      "title": "Dependency-Driven Incremental Refactoring Graph",
+      "description": "Map prerequisite code changes as a tree of small leaf-first tasks instead of forcing sweeping big-bang edits across broken builds.",
+      "path": "recipes/general/architecture/mikado-dependency-graph-refactoring.md",
+      "category": "architecture",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["refactoring", "architecture", "incremental"],
+      "applicability": { "indicators": ["ecosystems"] }
+    },
+    {
+      "id": "strangler-fig-and-phased-rollout",
+      "title": "Strangler Fig and Multi-Phase Safe Rollout",
+      "description": "Replace legacy modules and data flows gradually through dark launches, feature gates, shadow checks, and explicit retirement cleanup.",
+      "path": "recipes/general/architecture/strangler-fig-and-phased-rollout.md",
+      "category": "architecture",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["migration", "rollout", "architecture"],
+      "applicability": { "indicators": ["ecosystems"] }
+    },
+    {
+      "id": "two-hats-refactoring-discipline",
+      "title": "Two-Hats Behavior-Preserving Refactoring Discipline",
+      "description": "Strictly separate structural refactoring from behavior changes using small reversible steps and continuous verification.",
+      "path": "recipes/general/practice/two-hats-refactoring-discipline.md",
+      "category": "practice",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["refactoring", "workflow", "quality"],
+      "applicability": { "indicators": ["ecosystems"] }
+    },
+    {
+      "id": "modernization-exit-criteria",
+      "title": "Modernization Exit Criteria and Clean Completion",
+      "description": "Define explicit measurable completion criteria, metric thresholds, and post-migration cleanup rules so initiatives terminate cleanly.",
+      "path": "recipes/general/practice/modernization-exit-criteria.md",
+      "category": "practice",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": false,
+      "tags": ["migration", "planning", "verification"],
+      "applicability": { "indicators": ["ecosystems"] }
     }
   ]
 }

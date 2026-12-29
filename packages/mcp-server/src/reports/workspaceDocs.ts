@@ -1,5 +1,10 @@
 import type { RepositoryAnalysis } from "../analyzers/types.js";
-import type { MigrationPlanOutput, MigrationPlanStepType, PlanRisk } from "../planning/types.js";
+import type {
+  MigrationPlanOutput,
+  MigrationPlanStepType,
+  PainCategory,
+  PlanRisk
+} from "../planning/types.js";
 import type { MissingSkill } from "../skills/skillTypes.js";
 
 export type TicketStatus = "todo" | "in_progress" | "done" | "blocked";
@@ -41,11 +46,13 @@ export interface ProjectTicket {
   title: string;
   type: MigrationPlanStepType;
   risk: PlanRisk;
+  painCategory?: PainCategory;
   status: TicketStatus;
   path: string;
   recipeIds: string[];
   actions: string[];
   validation: string[];
+  exitCriteria?: string[];
   rollback: string;
   notes: string[];
   updatedAt: string;
@@ -206,11 +213,13 @@ export function buildTickets(
         title: step.title,
         type: step.type,
         risk: step.risk,
+        ...(step.painCategory ? { painCategory: step.painCategory } : {}),
         status: "todo",
         path: `tickets/${id}-${slugifyTitle(step.title)}.md`,
         recipeIds: [...step.recipeIds],
         actions: [...step.actions],
         validation: [...step.validation],
+        ...(step.exitCriteria ? { exitCriteria: [...step.exitCriteria] } : {}),
         rollback: step.rollback,
         notes: [],
         updatedAt: timestamp
@@ -238,11 +247,13 @@ export function buildTickets(
         title: step.title,
         type: step.type,
         risk: step.risk,
+        ...(step.painCategory ? { painCategory: step.painCategory } : {}),
         status: existing.status,
         path: existing.path,
         recipeIds: [...step.recipeIds],
         actions: [...step.actions],
         validation: [...step.validation],
+        ...(step.exitCriteria ? { exitCriteria: [...step.exitCriteria] } : {}),
         rollback: step.rollback,
         notes: [...existing.notes],
         updatedAt: existing.updatedAt
@@ -256,11 +267,13 @@ export function buildTickets(
         title: step.title,
         type: step.type,
         risk: step.risk,
+        ...(step.painCategory ? { painCategory: step.painCategory } : {}),
         status: "todo",
         path: `tickets/${id}-${slugifyTitle(step.title)}.md`,
         recipeIds: [...step.recipeIds],
         actions: [...step.actions],
         validation: [...step.validation],
+        ...(step.exitCriteria ? { exitCriteria: [...step.exitCriteria] } : {}),
         rollback: step.rollback,
         notes: [],
         updatedAt: timestamp
@@ -268,12 +281,17 @@ export function buildTickets(
     }
   }
 
-  // Keep completed/active/blocked historical tickets (such as completed baseline T-001) intact.
+  // Keep completed/active/blocked historical tickets (such as completed baseline T-001) intact,
+  // and always place final validation last.
   const retainedHistorical = previousTickets.filter(
     (existing) => !matchedIds.has(existing.id) && existing.status !== "todo"
   );
 
-  return [...retainedHistorical, ...currentTickets].sort((a, b) => a.order - b.order);
+  return [...retainedHistorical, ...currentTickets].sort((a, b) => {
+    if (a.type === "validation" && b.type !== "validation") return 1;
+    if (b.type === "validation" && a.type !== "validation") return -1;
+    return a.order - b.order;
+  });
 }
 
 /**
@@ -429,6 +447,7 @@ export function generateTicketMarkdown(ticket: ProjectTicket, preconditions: str
     `- Status: \`${ticket.status}\``,
     `- Type: ${ticket.type}`,
     `- Risk: ${ticket.risk}`,
+    ...(ticket.painCategory ? [`- Pain category: ${ticket.painCategory}`] : []),
     `- Updated: ${ticket.updatedAt}`
   ];
 
@@ -451,6 +470,13 @@ export function generateTicketMarkdown(ticket: ProjectTicket, preconditions: str
   lines.push("", "## Validation", "");
   for (const command of ticket.validation) {
     lines.push(`- \`${command}\``);
+  }
+
+  if (ticket.exitCriteria && ticket.exitCriteria.length > 0) {
+    lines.push("", "## Exit Criteria", "");
+    for (const criterion of ticket.exitCriteria) {
+      lines.push(`- ${criterion}`);
+    }
   }
 
   lines.push("", "## Rollback", "", ticket.rollback, "", "## Notes", "");

@@ -1,4 +1,6 @@
 import path from "node:path";
+import { analyzeBehavioralHistory } from "../analyzers/gitBehavioralAnalyzer.js";
+import { analyzeDependencyGraph, generateSystemMapMarkdown } from "../analyzers/dependencyGraphAnalyzer.js";
 import { analyzeRepository } from "../analyzers/analyzeRepository.js";
 import { generateMigrationPlan } from "../planning/migrationPlanner.js";
 import { generateKnownIssuesMarkdown } from "../reports/knownIssuesMarkdown.js";
@@ -92,6 +94,25 @@ export async function handleGenerateReport(
   const existingDecisions = overwrite ? await readExistingText(path.join(outputPath, "decisions.md")) : null;
 
   const state = buildWorkspaceState(analysis, plan, recommendationResult.missingSkills, previousState);
+  const dependencyGraph = await analyzeDependencyGraph(analysis.repoPath);
+  const behavioral = await analyzeBehavioralHistory(analysis.repoPath);
+
+  let findingsMarkdown = generateFindingsMarkdown(analysis, state.findings, state.metricDeltas);
+  if (behavioral.available && behavioral.hotspots.length > 0) {
+    const hotspotLines = [
+      "",
+      "## Behavioral Hotspots (Git History)",
+      "",
+      "| File | Commits | Churn | Complexity | Hotspot Score |",
+      "|---|---|---|---|---|"
+    ];
+    for (const spot of behavioral.hotspots.slice(0, 10)) {
+      hotspotLines.push(
+        `| \`${spot.file}\` | ${spot.commits} | ${spot.churn} | ${spot.complexity} | ${spot.hotspotScore} |`
+      );
+    }
+    findingsMarkdown = findingsMarkdown.trimEnd() + "\n" + hotspotLines.join("\n") + "\n";
+  }
 
   const files: ReportFileInput[] = [
     {
@@ -105,7 +126,7 @@ export async function handleGenerateReport(
     { path: "migration-plan.md", content: generateMigrationPlanMarkdown(plan), type: "migration-plan" },
     {
       path: "findings.md",
-      content: generateFindingsMarkdown(analysis, state.findings, state.metricDeltas),
+      content: findingsMarkdown,
       type: "findings"
     },
     {
@@ -120,6 +141,7 @@ export async function handleGenerateReport(
       type: "tickets" as const
     })),
     { path: "decisions.md", content: existingDecisions ?? generateDecisionsMarkdown(state), type: "decisions" },
+    { path: "system-map.md", content: generateSystemMapMarkdown(dependencyGraph), type: "system-map" },
     { path: "state.json", content: JSON.stringify(state, null, 2) + "\n", type: "state" }
   ];
   if (includeRecipes) {

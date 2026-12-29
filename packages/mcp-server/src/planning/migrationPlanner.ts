@@ -5,6 +5,7 @@ import type {
   MigrationPlanOutput,
   MigrationPlanStep,
   MigrationPlanStepType,
+  PainCategory,
   PlanRisk,
   PlannerInput
 } from "./types.js";
@@ -31,6 +32,7 @@ const STEP_ORDER: MigrationPlanStepType[] = [
   "frameworks",
   "module-system",
   "architecture",
+  "shim-cleanup",
   "validation"
 ];
 
@@ -44,6 +46,7 @@ const STEP_TITLES: Record<MigrationPlanStepType, string> = {
   frameworks: "Upgrade frameworks",
   "module-system": "Migrate module system",
   architecture: "Address architecture concerns",
+  "shim-cleanup": "Post-migration shim and artifact cleanup",
   validation: "Final validation"
 };
 
@@ -84,8 +87,43 @@ const STEP_ACTIONS: Record<MigrationPlanStepType, string[]> = {
     "Run tests and build after conversion."
   ],
   architecture: ["Document the architecture change.", "Apply changes incrementally.", "Verify behavior with tests."],
+  "shim-cleanup": [
+    "Remove temporary compatibility shims, feature flags, and legacy wrapper entrypoints.",
+    "Delete or quarantine dead backup files and redundant vendor directories.",
+    "Verify no live callers reference removed legacy modules."
+  ],
   validation: ["Run the full test suite.", "Run the build.", "Review migration checklist and known issues."]
 };
+
+const STEP_PAIN_CATEGORY: Record<MigrationPlanStepType, PainCategory> = {
+  practice: "security",
+  testing: "stability",
+  runtime: "stability",
+  "package-manager": "debt",
+  "build-tools": "debt",
+  libraries: "security",
+  frameworks: "debt",
+  "module-system": "debt",
+  architecture: "debt",
+  "shim-cleanup": "debt",
+  validation: "stability"
+};
+
+function exitCriteriaForStep(type: MigrationPlanStepType, validation: string[]): string[] {
+  const cmd = validation[0] ?? "project test suite";
+  switch (type) {
+    case "practice":
+      return [`Targeted security or process risks show no regression in state.json.`, `Checks pass (${cmd}).`];
+    case "testing":
+      return [`Application test count increases over baseline.`, `Baseline tests pass (${cmd}).`];
+    case "shim-cleanup":
+      return [`Temporary shims and orphaned webroot clutter reach 0.`, `Validation checks pass (${cmd}).`];
+    case "validation":
+      return [`All prior tickets are done or explicitly documented.`, `Zero regressed code metrics remain.`];
+    default:
+      return [`Targeted migration recipes completed without behavioral regression.`, `Validation commands pass (${cmd}).`];
+  }
+}
 
 const STEP_ROLLBACK: Record<MigrationPlanStepType, string> = {
   practice: "Remove generated migration documentation and test files if needed.",
@@ -97,6 +135,7 @@ const STEP_ROLLBACK: Record<MigrationPlanStepType, string> = {
   frameworks: "Revert framework dependency and configuration changes.",
   "module-system": "Revert module system configuration and syntax changes.",
   architecture: "Revert architecture changes made in this step.",
+  "shim-cleanup": "Restore quarantined shim or archive from version control if a caller still depends on it.",
   validation: "Revert the migration branch if validation fails."
 };
 
@@ -270,18 +309,24 @@ export async function generateMigrationPlan(input: PlannerInput): Promise<Migrat
       : GENERAL_SAFETY_BASELINE_RECIPE_IDS;
 
   if (weakTests) {
+    const baselineValidation = validationCommandsFor("practice", [], documents, analysis.packageManager);
     steps.push({
       order: 1,
       title: "Create migration safety baseline",
       type: "practice",
       risk: "low",
+      painCategory: "stability",
       recipeIds: [...baselineIds],
       actions: [
         "Identify critical user flows.",
         "Add characterization tests around current behavior.",
         "Document known bugs separately from migration regressions."
       ],
-      validation: validationCommandsFor("practice", [], documents, analysis.packageManager),
+      validation: baselineValidation,
+      exitCriteria: [
+        "At least one automated characterization or unit test file exists.",
+        "Baseline test suite executes cleanly without modifying production behavior."
+      ],
       rollback: STEP_ROLLBACK.practice
     });
   }
@@ -306,42 +351,70 @@ export async function generateMigrationPlan(input: PlannerInput): Promise<Migrat
       (current, recipe) => (RISK_WEIGHT[recipe.risk] > RISK_WEIGHT[current] ? recipe.risk : current),
       "low"
     );
+    const validation = validationCommandsFor(type, recipes, documents, analysis.packageManager);
     steps.push({
       order: steps.length + 1,
       title: STEP_TITLES[type],
       type,
       risk,
+      painCategory: STEP_PAIN_CATEGORY[type],
       recipeIds: recipes.map((recipe) => recipe.id),
       actions: [...STEP_ACTIONS[type]],
-      validation: validationCommandsFor(type, recipes, documents, analysis.packageManager),
+      validation,
+      exitCriteria: exitCriteriaForStep(type, validation),
       rollback: rollbackFor(type, recipes, documents)
     });
   }
 
+  const hasMigrationSteps = steps.some(
+    (step) => step.type !== "practice" && step.type !== "testing" && step.type !== "validation"
+  );
+  if (hasMigrationSteps && !steps.some((step) => step.type === "shim-cleanup")) {
+    const cleanupValidation = validationCommandsFor("shim-cleanup", [], documents, analysis.packageManager);
+    steps.push({
+      order: steps.length + 1,
+      title: STEP_TITLES["shim-cleanup"],
+      type: "shim-cleanup",
+      risk: "low",
+      painCategory: "debt",
+      recipeIds: [],
+      actions: [...STEP_ACTIONS["shim-cleanup"]],
+      validation: cleanupValidation,
+      exitCriteria: exitCriteriaForStep("shim-cleanup", cleanupValidation),
+      rollback: STEP_ROLLBACK["shim-cleanup"]
+    });
+  }
+
   if (steps.length === 0) {
+    const assessValidation = validationCommandsFor("validation", [], documents, analysis.packageManager);
     steps.push({
       order: 1,
       title: "Baseline repository assessment",
       type: "practice",
       risk: analysis.summary.overallRisk,
+      painCategory: "debt",
       recipeIds: [],
       actions: [
         "Verify local build and baseline tests pass on a migration branch.",
         "Review detected dependencies and scaffold skills for missing migration recipes.",
         "Record current behavior and known issues before making changes."
       ],
-      validation: validationCommandsFor("validation", [], documents, analysis.packageManager),
+      validation: assessValidation,
+      exitCriteria: ["Repository baseline report and initial ticket inventory are reviewed."],
       rollback: STEP_ROLLBACK.practice
     });
   } else {
+    const finalValidation = validationCommandsFor("validation", [], documents, analysis.packageManager);
     steps.push({
       order: steps.length + 1,
       title: STEP_TITLES.validation,
       type: "validation",
       risk: "low",
+      painCategory: "stability",
       recipeIds: [],
       actions: [...STEP_ACTIONS.validation],
-      validation: validationCommandsFor("validation", [], documents, analysis.packageManager),
+      validation: finalValidation,
+      exitCriteria: exitCriteriaForStep("validation", finalValidation),
       rollback: STEP_ROLLBACK.validation
     });
   }

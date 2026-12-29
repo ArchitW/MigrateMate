@@ -4,28 +4,36 @@ import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprot
 import type { ZodError } from "zod";
 import {
   toolInputSchemas,
+  type AnalyzeHotspotsInput,
   type AnalyzeRepositoryInput,
   type GenerateMigrationPlanInput,
   type GenerateReportInput,
   type GetRecipeInput,
+  type MapDependenciesInput,
   type RecommendRecipesInput,
   type RefreshRecipesInput,
   type ScaffoldSkillInput,
   type SearchRecipesInput,
   type SubmitSkillPrInput,
+  type SuggestSeamsInput,
   type ToolName,
-  type UpdateTicketInput
+  type UpdateTicketInput,
+  type VerifyCheckpointInput
 } from "./tools/schemas.js";
+import { handleAnalyzeHotspots } from "./tools/analyzeHotspots.js";
 import { handleAnalyzeRepository } from "./tools/analyzeRepository.js";
 import { handleGenerateMigrationPlan } from "./tools/generateMigrationPlan.js";
 import { handleGenerateReport } from "./tools/generateReport.js";
 import { handleGetRecipe } from "./tools/getRecipe.js";
+import { handleMapDependencies } from "./tools/mapDependencies.js";
 import { handleRecommendRecipes } from "./tools/recommendRecipes.js";
 import { handleRefreshRecipes } from "./tools/refreshRecipes.js";
 import { handleScaffoldSkill } from "./tools/scaffoldSkill.js";
 import { handleSearchRecipes } from "./tools/searchRecipes.js";
 import { handleSubmitSkillPr } from "./tools/submitSkillPr.js";
+import { handleSuggestSeams } from "./tools/suggestSeams.js";
 import { handleUpdateTicket } from "./tools/updateTicket.js";
+import { handleVerifyCheckpoint } from "./tools/verifyCheckpoint.js";
 import { ECOSYSTEMS } from "./ecosystems.js";
 import { toToolResult } from "./tools/toolResult.js";
 import { ERROR_CODES, MigrateMateError, toToolError } from "./utils/errors.js";
@@ -174,6 +182,66 @@ const TOOLS: ToolDefinition[] = [
     }
   },
   {
+    name: "analyze_hotspots",
+    description:
+      "Analyzes Git history for churn-by-complexity hotspots, temporal change coupling across commits, and ownership risks.",
+    inputSchema: {
+      type: "object",
+      required: ["repoPath"],
+      additionalProperties: false,
+      properties: {
+        repoPath: { type: "string" },
+        maxCommits: { type: "number", default: 200 },
+        maxResults: { type: "number", default: 15 }
+      }
+    }
+  },
+  {
+    name: "map_dependencies",
+    description:
+      "Builds an internal static file dependency graph showing entrypoints, high fan-in shared hubs, orphan candidates, and cycles.",
+    inputSchema: {
+      type: "object",
+      required: ["repoPath"],
+      additionalProperties: false,
+      properties: {
+        repoPath: { type: "string" },
+        maxEdges: { type: "number", default: 200 }
+      }
+    }
+  },
+  {
+    name: "suggest_seams",
+    description:
+      "Detects testability blockers (DB coupling, superglobals, I/O side effects, concrete instantiations) and recommends dependency-breaking seams and characterization test stubs.",
+    inputSchema: {
+      type: "object",
+      required: ["repoPath"],
+      additionalProperties: false,
+      properties: {
+        repoPath: { type: "string" },
+        targetFiles: { type: "array", items: { type: "string" } },
+        maxFiles: { type: "number", default: 10 }
+      }
+    }
+  },
+  {
+    name: "verify_checkpoint",
+    description:
+      "Verifies ticket exit criteria, checks code-metric regressions against baseline, and inspects Two-Hats git diff scope before marking a ticket done.",
+    inputSchema: {
+      type: "object",
+      required: ["repoPath"],
+      additionalProperties: false,
+      properties: {
+        repoPath: { type: "string" },
+        ticketId: { type: "string" },
+        outputPath: { type: "string", default: ".migratemate" },
+        checkGitScope: { type: "boolean", default: true }
+      }
+    }
+  },
+  {
     name: "scaffold_skill",
     description:
       "Creates a draft skill from the universal template for a repository dependency that has no skill yet. Returns the template, folder path, index entry, and mandatory live-research instructions for the agent. Writes no files.",
@@ -285,6 +353,14 @@ export function createServer(): Server {
           return toToolResult(await handleGenerateReport(parsed.data as GenerateReportInput));
         case "update_ticket":
           return toToolResult(await handleUpdateTicket(parsed.data as UpdateTicketInput));
+        case "analyze_hotspots":
+          return toToolResult(await handleAnalyzeHotspots(parsed.data as AnalyzeHotspotsInput));
+        case "map_dependencies":
+          return toToolResult(await handleMapDependencies(parsed.data as MapDependenciesInput));
+        case "suggest_seams":
+          return toToolResult(await handleSuggestSeams(parsed.data as SuggestSeamsInput));
+        case "verify_checkpoint":
+          return toToolResult(await handleVerifyCheckpoint(parsed.data as VerifyCheckpointInput));
         case "scaffold_skill":
           return toToolResult(await handleScaffoldSkill(parsed.data as ScaffoldSkillInput));
         case "submit_skill_pr":

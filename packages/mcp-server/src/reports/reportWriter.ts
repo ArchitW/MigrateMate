@@ -11,6 +11,7 @@ export type ReportFileType =
   | "tasks"
   | "tickets"
   | "decisions"
+  | "system-map"
   | "state"
   | "recipes";
 

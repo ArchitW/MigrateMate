@@ -78,6 +78,30 @@ export const updateTicketInputSchema = z.strictObject({
   force: z.boolean().default(false)
 });
 
+export const analyzeHotspotsInputSchema = z.strictObject({
+  repoPath: z.string().min(1),
+  maxCommits: z.number().int().min(1).max(2000).default(200),
+  maxResults: z.number().int().min(1).max(100).default(15)
+});
+
+export const mapDependenciesInputSchema = z.strictObject({
+  repoPath: z.string().min(1),
+  maxEdges: z.number().int().min(1).max(2000).default(200)
+});
+
+export const suggestSeamsInputSchema = z.strictObject({
+  repoPath: z.string().min(1),
+  targetFiles: z.array(z.string()).optional(),
+  maxFiles: z.number().int().min(1).max(50).default(10)
+});
+
+export const verifyCheckpointInputSchema = z.strictObject({
+  repoPath: z.string().min(1),
+  ticketId: z.string().optional(),
+  outputPath: z.string().default(".migratemate"),
+  checkGitScope: z.boolean().default(true)
+});
+
 export const scaffoldSkillInputSchema = z.strictObject({
   repoPath: z.string().min(1),
   ecosystem: ecosystemSchema.optional(),
@@ -121,6 +145,10 @@ export const toolInputSchemas = {
   generate_migration_plan: generateMigrationPlanInputSchema,
   generate_report: generateReportInputSchema,
   update_ticket: updateTicketInputSchema,
+  analyze_hotspots: analyzeHotspotsInputSchema,
+  map_dependencies: mapDependenciesInputSchema,
+  suggest_seams: suggestSeamsInputSchema,
+  verify_checkpoint: verifyCheckpointInputSchema,
   scaffold_skill: scaffoldSkillInputSchema,
   submit_skill_pr: submitSkillPrInputSchema
 } as const;
@@ -135,5 +163,9 @@ export type RecommendRecipesInput = z.infer<typeof recommendRecipesInputSchema>;
 export type GenerateMigrationPlanInput = z.infer<typeof generateMigrationPlanInputSchema>;
 export type GenerateReportInput = z.infer<typeof generateReportInputSchema>;
 export type UpdateTicketInput = z.infer<typeof updateTicketInputSchema>;
+export type AnalyzeHotspotsInput = z.infer<typeof analyzeHotspotsInputSchema>;
+export type MapDependenciesInput = z.infer<typeof mapDependenciesInputSchema>;
+export type SuggestSeamsInput = z.infer<typeof suggestSeamsInputSchema>;
+export type VerifyCheckpointInput = z.infer<typeof verifyCheckpointInputSchema>;
 export type ScaffoldSkillInput = z.infer<typeof scaffoldSkillInputSchema>;
 export type SubmitSkillPrInput = z.infer<typeof submitSkillPrInputSchema>;

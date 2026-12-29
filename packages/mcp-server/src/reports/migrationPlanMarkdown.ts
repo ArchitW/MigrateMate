@@ -21,6 +21,12 @@ export function generateMigrationPlanMarkdown(plan: MigrationPlanOutput): string
     for (const command of step.validation) {
       lines.push(`- \`${command}\``);
     }
+    if (step.exitCriteria && step.exitCriteria.length > 0) {
+      lines.push("", "#### Exit Criteria", "");
+      for (const criterion of step.exitCriteria) {
+        lines.push(`- ${criterion}`);
+      }
+    }
     lines.push("", "#### Rollback", "", step.rollback, "");
   }
   return lines.join("\n").trimEnd() + "\n";

@@ -1,5 +1,6 @@
 import path from "node:path";
 import { glob, readFile } from "../utils/fs.js";
+import { SOURCE_EXTENSIONS, SOURCE_SCAN_IGNORE, TEST_PATH_HINT } from "./scanIgnore.js";
 import type {
   CodeMetricEntry,
   CodeMetrics,
@@ -8,54 +9,6 @@ import type {
   RiskSeverity
 } from "./types.js";
 
-const METRIC_SCAN_IGNORE = [
-  "**/node_modules/**",
-  "**/.git/**",
-  "**/vendor/**",
-  "**/vendor_old/**",
-  "**/vendor-old/**",
-  "**/old_vendor/**",
-  "**/*_old/**",
-  "**/*.bak/**",
-  "**/PHPMailer/**",
-  "**/mailer/**",
-  "**/mpdf/**",
-  "**/fpdf/**",
-  "**/dompdf/**",
-  "**/tcpdf/**",
-  "**/dist/**",
-  "**/build/**",
-  "**/target/**",
-  "**/bin/**",
-  "**/obj/**",
-  "**/.venv/**",
-  "**/venv/**",
-  "**/__pycache__/**",
-  "**/coverage/**",
-  "**/.next/**",
-  "**/.migratemate/**",
-  "**/*.min.js",
-  "**/*.bundle.js"
-];
-
-const SOURCE_EXTENSIONS = new Set([
-  ".php",
-  ".js",
-  ".mjs",
-  ".cjs",
-  ".jsx",
-  ".ts",
-  ".tsx",
-  ".py",
-  ".rb",
-  ".go",
-  ".java",
-  ".kt",
-  ".cs",
-  ".rs"
-]);
-
-const TEST_PATH_HINT = /(?:^|\/)(?:tests?|spec|__tests__)\/|(?:\.test\.|\.spec\.|Test\.php$|Test\.java$|_test\.py$|_test\.go$)/i;
 const SAMPLE_LIMIT = 20;
 
 interface MutableMetric {
@@ -133,7 +86,7 @@ export async function scanCodeMetrics(
   repoPath: string,
   options: { testFiles?: number } = {}
 ): Promise<CodeMetrics> {
-  const files = await glob("**/*", { cwd: repoPath, maxDepth: 6, ignore: METRIC_SCAN_IGNORE });
+  const files = await glob("**/*", { cwd: repoPath, maxDepth: 6, ignore: SOURCE_SCAN_IGNORE });
   const sqlConcatenation = createMutableMetric();
   const unguardedRedirects = createMutableMetric();
   const hardcodedSecrets = createMutableMetric();
