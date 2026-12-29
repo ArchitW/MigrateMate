@@ -508,6 +508,50 @@ async function parseJavaSignalsForDir(repoPath: string, baseDir: string): Promis
     });
     break;
   }
+  const sbtPath = path.join(baseDir, "build.sbt");
+  if (await exists(sbtPath)) {
+    const content = await readFile(sbtPath);
+    const dependencies: Record<string, string> = {};
+    for (const match of content.matchAll(/["']([^"'\s]+)["']\s*%{1,2}\s*["']([^"'\s]+)["']\s*%\s*["']([^"'\s]+)["']/g)) {
+      if (match[1] && match[2] && match[3]) {
+        dependencies[`${match[1]}:${match[2]}`] = match[3];
+      }
+    }
+    const scalaVersion = /scalaVersion\s*:=\s*["']([^"']+)["']/.exec(content)?.[1];
+    signals.push({
+      ecosystem: "java",
+      manifest: relativePosix(repoPath, sbtPath),
+      packageManager: "sbt",
+      dependencies,
+      devDependencies: {},
+      runtimeVersions: scalaVersion ? { scala: scalaVersion } : {},
+      frameworks: [],
+      lockfiles: []
+    });
+  }
+  const projectCljPath = path.join(baseDir, "project.clj");
+  if (await exists(projectCljPath)) {
+    const content = await readFile(projectCljPath);
+    const dependencies: Record<string, string> = {};
+    const depsBlock = /:dependencies\s*\[([\s\S]*?)\](?=\s*:|\s*\))/.exec(content)?.[1] ?? "";
+    for (const match of depsBlock.matchAll(/\[\s*([^\s\]]+)\s+["']([^"']+)["']\s*\]/g)) {
+      if (match[1] && match[2]) {
+        dependencies[match[1]] = match[2];
+      }
+    }
+    const projectName = /\(defproject\s+([^\s]+)/.exec(content)?.[1];
+    signals.push({
+      ecosystem: "java",
+      manifest: relativePosix(repoPath, projectCljPath),
+      packageManager: "leiningen",
+      dependencies,
+      devDependencies: {},
+      runtimeVersions: {},
+      frameworks: [],
+      lockfiles: [],
+      ...(projectName ? { projectName } : {})
+    });
+  }
   return signals;
 }
 
@@ -704,7 +748,7 @@ export async function detectManifests(repoPath: string): Promise<ManifestSignal[
   }
 
   const javaDirs = new Set<string>();
-  for (const file of await glob("**/{pom.xml,build.gradle,build.gradle.kts}", {
+  for (const file of await glob("**/{pom.xml,build.gradle,build.gradle.kts,build.sbt,project.clj}", {
     cwd: repoPath,
     maxDepth: 3,
     ignore: SCAN_IGNORE

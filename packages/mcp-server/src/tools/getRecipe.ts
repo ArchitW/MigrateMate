@@ -1,6 +1,7 @@
 import matter from "gray-matter";
 import { RecipeCache } from "../recipes/recipeCache.js";
 import { getRecipeEntry, loadRecipeIndex } from "../recipes/recipeIndex.js";
+import { loadBundledRecipeIndex, loadBundledRecipeMarkdown } from "../recipes/bundledRecipes.js";
 import { buildRawGitHubUrl, GitHubRecipeSource } from "../recipes/githubRecipeSource.js";
 import type { RecipeSource, RecipeSourceConfig } from "../recipes/recipeSource.js";
 import { ERROR_CODES, isMigrateMateError, MigrateMateError } from "../utils/errors.js";
@@ -55,8 +56,22 @@ export async function handleGetRecipe(input: GetRecipeInput, deps: GetRecipeDeps
     index = await loadRecipeIndex(input.ecosystem, cache);
   } catch (error) {
     if (isMigrateMateError(error) && error.code === ERROR_CODES.RECIPE_INDEX_NOT_FOUND && (input.refresh || deps.source)) {
-      await handleRefreshRecipes({ ecosystem: input.ecosystem, force: input.refresh }, { cache, source: deps.source });
-      index = await loadRecipeIndex(input.ecosystem, cache);
+      try {
+        await handleRefreshRecipes({ ecosystem: input.ecosystem, force: input.refresh }, { cache, source: deps.source });
+        index = await loadRecipeIndex(input.ecosystem, cache);
+      } catch (refreshError) {
+        const bundled = !deps.source ? loadBundledRecipeIndex(input.ecosystem) : null;
+        if (!bundled) {
+          throw refreshError;
+        }
+        index = bundled;
+      }
+    } else if (isMigrateMateError(error) && error.code === ERROR_CODES.RECIPE_INDEX_NOT_FOUND && !deps.source) {
+      const bundled = loadBundledRecipeIndex(input.ecosystem);
+      if (!bundled) {
+        throw error;
+      }
+      index = bundled;
     } else {
       throw error;
     }
@@ -85,9 +100,18 @@ export async function handleGetRecipe(input: GetRecipeInput, deps: GetRecipeDeps
     cached = markdown !== null;
   }
   if (markdown === null) {
-    markdown = await source.getRecipe(entry.path);
-    await cache.writeRecipe(input.ecosystem, entry.path, markdown);
-    cached = false;
+    try {
+      markdown = await source.getRecipe(entry.path);
+      await cache.writeRecipe(input.ecosystem, entry.path, markdown);
+      cached = false;
+    } catch (downloadError) {
+      const bundledMarkdown = !deps.source ? loadBundledRecipeMarkdown(input.ecosystem, entry.path) : null;
+      if (bundledMarkdown === null) {
+        throw downloadError;
+      }
+      markdown = bundledMarkdown;
+      cached = false;
+    }
   }
 
   const parsed = parseRecipeMarkdown(markdown, entry.title);

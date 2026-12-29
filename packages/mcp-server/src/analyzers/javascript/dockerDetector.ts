@@ -25,9 +25,9 @@ export async function detectDocker(repoPath: string): Promise<DockerAnalysis> {
   const nodeImages: string[] = [];
   const dockerfilePath = path.join(repoPath, "Dockerfile");
   if (await exists(dockerfilePath)) {
-    const matches = await searchInFiles([dockerfilePath], /^\s*FROM\s+.*node:/i);
+    const matches = await searchInFiles([dockerfilePath], /^\s*FROM\s+(?:--\S+\s+)*(?:[^\s/]+\/)*node:/i);
     for (const match of matches) {
-      const fromMatch = /^\s*FROM\s+(?:--platform=\S+\s+)?node:([^\s]+)/i.exec(match.text);
+      const fromMatch = /^\s*FROM\s+(?:--\S+\s+)*(?:[^\s/]+\/)*node:([^\s]+)/i.exec(match.text);
       const tag = fromMatch?.[1];
       if (tag) {
         const image = `node:${tag}`;

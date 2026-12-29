@@ -17,6 +17,7 @@ const LANGUAGE_BY_EXTENSION: Record<string, string> = {
   ".kt": "kotlin",
   ".kts": "kotlin",
   ".scala": "scala",
+  ".groovy": "groovy",
   ".php": "php",
   ".cs": "csharp",
   ".vb": "vb",
@@ -39,6 +40,26 @@ const LANGUAGE_BY_EXTENSION: Record<string, string> = {
   ".exs": "elixir",
   ".zig": "zig",
   ".hs": "haskell",
+  ".pl": "perl",
+  ".lua": "lua",
+  ".raku": "raku",
+  ".erl": "erlang",
+  ".ml": "ocaml",
+  ".f": "fortran",
+  ".f90": "fortran",
+  ".adb": "ada",
+  ".ads": "ada",
+  ".cbl": "cobol",
+  ".cob": "cobol",
+  ".m": "objc",
+  ".pas": "pascal",
+  ".d": "d",
+  ".jl": "julia",
+  ".nim": "nim",
+  ".lisp": "lisp",
+  ".scm": "scheme",
+  ".tcl": "tcl",
+  ".xslt": "xslt",
   ".sql": "sql",
   ".sh": "shell",
   ".bash": "shell"
@@ -68,6 +89,7 @@ const TEST_FILE_PATTERNS = [
   "**/__tests__/**",
   "**/test_*.py",
   "**/*_test.py",
+  "**/tests.py",
   "**/tests/**",
   "**/test/**",
   "**/*Test.php",
@@ -136,9 +158,13 @@ const BUILD_TOOL_DEPENDENCIES = new Set(["typescript", "webpack", "vite", "rollu
  * "javascript", "python", or "php".
  */
 export async function detectLanguages(repoPath: string): Promise<string[]> {
-  const files = await glob("**/*", { cwd: repoPath, maxDepth: 5, ignore: LANGUAGE_IGNORE });
+  const files = await glob("**/*", { cwd: repoPath, maxDepth: 8, ignore: LANGUAGE_IGNORE });
   const languages = new Set<string>();
   for (const file of files) {
+    const base = path.basename(file).toLowerCase();
+    if (base.endsWith(".gradle.kts")) {
+      continue;
+    }
     const extension = path.extname(file).toLowerCase();
     const language = LANGUAGE_BY_EXTENSION[extension];
     if (language) {
@@ -202,12 +228,12 @@ export async function detectGenericTests(
   const testScripts: string[] = [];
   const fileSet = new Set<string>();
   for (const pattern of TEST_FILE_PATTERNS) {
-    const matches = await glob(pattern, { cwd: repoPath, maxDepth: 5, ignore: LANGUAGE_IGNORE });
+    const matches = await glob(pattern, { cwd: repoPath, maxDepth: 8, ignore: LANGUAGE_IGNORE });
     for (const match of matches) {
       fileSet.add(path.resolve(match));
     }
   }
-  const rustFiles = await glob("**/*.rs", { cwd: repoPath, maxDepth: 5, ignore: LANGUAGE_IGNORE });
+  const rustFiles = await glob("**/*.rs", { cwd: repoPath, maxDepth: 8, ignore: LANGUAGE_IGNORE });
   for (const rustFile of rustFiles) {
     const content = await readFile(rustFile);
     if (/#\[cfg\(test\)\]/.test(content) || /#\[test\]/.test(content)) {
@@ -263,6 +289,8 @@ export function detectGenericBuildTools(signals: ManifestSignal[], allDependenci
   const managerTools: Partial<Record<PackageManager, string>> = {
     maven: "maven",
     gradle: "gradle",
+    sbt: "sbt",
+    leiningen: "leiningen",
     cargo: "cargo",
     composer: "composer",
     go: "go",

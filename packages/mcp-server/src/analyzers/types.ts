@@ -15,6 +15,8 @@ export type PackageManager =
   | "composer"
   | "maven"
   | "gradle"
+  | "sbt"
+  | "leiningen"
   | "nuget"
   | "bundler"
   | "go"

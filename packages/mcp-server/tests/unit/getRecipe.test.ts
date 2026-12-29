@@ -123,4 +123,17 @@ describe("handleGetRecipe", () => {
     expect(source.getIndex).toHaveBeenCalledTimes(1);
     expect(result.id).toBe("node-12-to-18");
   });
+
+  it("falls back to bundled JavaScript recipes when offline with an empty cache", async () => {
+    const cache = new RecipeCache();
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    try {
+      const result = await handleGetRecipe(input({ id: "node-12-to-18" }), { cache });
+      expect(result.id).toBe("node-12-to-18");
+      expect(result.cached).toBe(false);
+      expect(result.content).toContain("## Migration Steps");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

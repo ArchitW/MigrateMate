@@ -376,4 +376,41 @@ describe("language-agnostic tools", () => {
     );
     expect(kotlinScaffold.skillMarkdown).toContain("- ./gradlew test");
   });
+
+  it("detects deep Scala trees, build.sbt, project.clj, Django tests.py, and ignores .gradle.kts for Kotlin", async () => {
+    const scalaRepo = await createRepo("scala-deep", {
+      "build.sbt": 'scalaVersion := "2.13.12"\nlibraryDependencies += "org.scalatest" %% "scalatest" % "3.2.17" % Test\n',
+      "src/main/scala/com/example/deep/App.scala": "object App\n"
+    });
+    const scalaAnalysis = await analyzeRepository(scalaRepo);
+    expect(scalaAnalysis.ecosystem).toBe("java");
+    expect(scalaAnalysis.packageManager).toBe("sbt");
+    expect(scalaAnalysis.languages).toContain("scala");
+    expect(scalaAnalysis.dependencies["org.scalatest:scalatest"]).toBe("3.2.17");
+
+    const clojureRepo = await createRepo("clj-app", {
+      "project.clj": '(defproject demo "0.1.0" :dependencies [[org.clojure/clojure "1.10.1"]])',
+      "src/demo/core.clj": "(ns demo.core)\n"
+    });
+    const cljAnalysis = await analyzeRepository(clojureRepo);
+    expect(cljAnalysis.packageManager).toBe("leiningen");
+    expect(cljAnalysis.languages).toContain("clojure");
+    expect(cljAnalysis.dependencies["org.clojure/clojure"]).toBe("1.10.1");
+
+    const javaKtsRepo = await createRepo("java-kts", {
+      "build.gradle.kts": 'plugins { java }',
+      "settings.gradle.kts": 'rootProject.name = "demo"',
+      "src/main/java/App.java": "class App {}\n"
+    });
+    const javaKtsAnalysis = await analyzeRepository(javaKtsRepo);
+    expect(javaKtsAnalysis.languages).toEqual(["java"]);
+
+    const djangoRepo = await createRepo("django-tests", {
+      "requirements.txt": "django==4.2.0\n",
+      "app/tests.py": "from django.test import TestCase\n"
+    });
+    const djangoAnalysis = await analyzeRepository(djangoRepo);
+    expect(djangoAnalysis.testing.detected).toBe(true);
+    expect(djangoAnalysis.testing.testFiles).toBe(1);
+  });
 });

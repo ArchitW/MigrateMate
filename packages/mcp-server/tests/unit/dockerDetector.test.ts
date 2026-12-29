@@ -48,4 +48,13 @@ describe("detectDocker", () => {
     await writeFile(path.join(repo, "docker-compose.yaml"), "services:\n  app:\n    image: node:18\n");
     await expect(detectDocker(repo)).resolves.toEqual({ detected: true, nodeImages: [] });
   });
+
+  it("extracts registry-prefixed Node images from a Dockerfile", async () => {
+    const repo = await mkdtemp(path.join(tempRoot, "registry-"));
+    await writeFile(path.join(repo, "Dockerfile"), "FROM docker.io/node:lts-alpine\n");
+    await expect(detectDocker(repo)).resolves.toEqual({
+      detected: true,
+      nodeImages: ["node:lts-alpine"]
+    });
+  });
 });

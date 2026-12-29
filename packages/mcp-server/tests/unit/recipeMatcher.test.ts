@@ -111,4 +111,20 @@ describe("matchRecipes", () => {
     const matches = await matchRecipes(customAnalysis, index);
     expect(matches.map((m) => m.recipeId)).toEqual(["case-match-request"]);
   });
+
+  it("excludes upgrade recipes when the repository is already at or past the target version", async () => {
+    const analysis = await analyzeJavaScriptRepo(path.join(fixturesDir, "deprecated-request-package"));
+    const index = await loadIndex();
+    const updatedAnalysis = {
+      ...analysis,
+      dependencies: { ...analysis.dependencies, axios: "^1.0.0" },
+      devDependencies: { ...analysis.devDependencies, jest: "^29.4.1" },
+      runtime: { ...analysis.runtime, node: "20.0.0" }
+    };
+    const matches = await matchRecipes(updatedAnalysis, index);
+    const ids = matches.map((m) => m.recipeId);
+    expect(ids).not.toContain("upgrade-axios-0-to-1");
+    expect(ids).not.toContain("jest-26-to-29");
+    expect(ids).not.toContain("node-12-to-18");
+  });
 });
