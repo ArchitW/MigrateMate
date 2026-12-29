@@ -117,6 +117,7 @@ const TEST_FRAMEWORK_DEPENDENCIES: Record<string, string> = {
   ava: "ava",
   cypress: "cypress",
   playwright: "playwright",
+  "@playwright/test": "playwright",
   pytest: "pytest",
   "pytest-cov": "pytest",
   behave: "behave",
@@ -224,6 +225,9 @@ export async function detectGenericTests(
     if (matched) {
       frameworks.add(framework);
     }
+  }
+  if (lowerNames.some((name) => /^org\.springframework\.boot:spring-boot-starter-.*test$/.test(name))) {
+    frameworks.add("junit");
   }
   const testScripts: string[] = [];
   const fileSet = new Set<string>();

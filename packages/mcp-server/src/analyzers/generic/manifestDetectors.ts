@@ -124,6 +124,73 @@ function parseRequirements(content: string): Record<string, string> {
   return deps;
 }
 
+function parseQuotedArrayItems(block: string): Record<string, string> {
+  const deps: Record<string, string> = {};
+  for (const match of block.matchAll(/["']([^"']+)["']/g)) {
+    const parsed = parseRequirementLine(match[1] ?? "");
+    if (parsed) {
+      deps[parsed.name] = parsed.version;
+    }
+  }
+  return deps;
+}
+
+function parsePyprojectDependencies(content: string): {
+  deps: Record<string, string>;
+  devDeps: Record<string, string>;
+  requiresPython?: string;
+} {
+  const deps: Record<string, string> = {};
+  const devDeps: Record<string, string> = {};
+  let section = "";
+  let inArray: "deps" | "dev" | null = null;
+  let arrayBuffer = "";
+  let requiresPython: string | undefined;
+
+  for (const rawLine of content.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (inArray) {
+      arrayBuffer += `\n${line}`;
+      if (line.includes("]")) {
+        Object.assign(inArray === "dev" ? devDeps : deps, parseQuotedArrayItems(arrayBuffer));
+        inArray = null;
+        arrayBuffer = "";
+      }
+      continue;
+    }
+    const heading = /^\[([^\]]+)\]$/.exec(line);
+    if (heading?.[1]) {
+      section = heading[1].trim();
+      continue;
+    }
+    if (section === "project") {
+      const pyMatch = /^requires-python\s*=\s*["']([^"']+)["']/.exec(line);
+      if (pyMatch?.[1]) {
+        requiresPython = pyMatch[1];
+        continue;
+      }
+    }
+    const isProjectDeps = section === "project" && /^dependencies\s*=\s*\[/.test(line);
+    const isDevGroup =
+      (section === "dependency-groups" || section === "project.optional-dependencies") &&
+      /^[A-Za-z0-9_-]+\s*=\s*\[/.test(line);
+    if (isProjectDeps || isDevGroup) {
+      const target = isDevGroup ? "dev" : "deps";
+      if (line.includes("]")) {
+        Object.assign(target === "dev" ? devDeps : deps, parseQuotedArrayItems(line));
+      } else {
+        inArray = target;
+        arrayBuffer = line;
+      }
+    }
+  }
+  return {
+    deps,
+    devDeps,
+    ...(requiresPython ? { requiresPython } : {})
+  };
+}
+
 function parsePoetryDependencies(content: string): Record<string, string> {
   const deps: Record<string, string> = {};
   const section = /^\[tool\.poetry\.dependencies\]\s*$([\s\S]*?)(?=^\[|\Z)/m.exec(content)?.[1] ?? "";
@@ -175,7 +242,7 @@ function parseTomlDependencySections(content: string): { deps: Record<string, st
       current = heading[1].trim();
       continue;
     }
-    if (current === "package") {
+    if (current === "package" || current === "workspace.package") {
       const nameMatch = /^name\s*=\s*["']([^"']+)["']/.exec(line);
       if (nameMatch?.[1]) {
         name = nameMatch[1];
@@ -187,7 +254,11 @@ function parseTomlDependencySections(content: string): { deps: Record<string, st
       continue;
     }
     const isDev = current === "dev-dependencies" || current.startsWith("dev-dependencies.");
-    const isDep = current === "dependencies" || current.startsWith("dependencies.");
+    const isDep =
+      current === "dependencies" ||
+      current.startsWith("dependencies.") ||
+      current === "workspace.dependencies" ||
+      current.startsWith("workspace.dependencies.");
     if (!isDep && !isDev) {
       continue;
     }
@@ -314,31 +385,34 @@ async function parsePythonSignalsForDir(repoPath: string, baseDir: string): Prom
   if (await exists(pyprojectPath)) {
     const content = await readFile(pyprojectPath);
     const poetryDeps = parsePoetryDependencies(content);
-    const arrayMatch = /dependencies\s*=\s*\[([\s\S]*?)\]/.exec(content);
-    const arrayDeps = arrayMatch?.[1] ? parseRequirements(arrayMatch[1].replace(/["']/g, "").replace(/,/g, "\n")) : {};
+    const pep621 = parsePyprojectDependencies(content);
     const runtimeVersions: Record<string, string> = {};
     if (poetryDeps.python) {
       runtimeVersions.python = poetryDeps.python;
       delete poetryDeps.python;
+    } else if (pep621.requiresPython) {
+      runtimeVersions.python = pep621.requiresPython;
     }
-    const dependencies = { ...arrayDeps, ...poetryDeps };
+    const dependencies = { ...pep621.deps, ...poetryDeps };
+    const devDependencies = pep621.devDeps;
     const lockfiles: string[] = [];
     let packageManager: PackageManager = content.includes("[tool.poetry]") ? "poetry" : "pip";
-    if (await exists(path.join(baseDir, "poetry.lock"))) {
+    if ((await exists(path.join(baseDir, "poetry.lock"))) || (await exists(path.join(repoPath, "poetry.lock")))) {
       lockfiles.push("poetry.lock");
+      packageManager = "poetry";
     }
-    if (await exists(path.join(baseDir, "uv.lock"))) {
+    if ((await exists(path.join(baseDir, "uv.lock"))) || (await exists(path.join(repoPath, "uv.lock")))) {
       lockfiles.push("uv.lock");
       packageManager = "uv";
     }
     const frameworks = new Set<string>();
-    addFrameworks("python", dependencies, frameworks);
+    addFrameworks("python", { ...dependencies, ...devDependencies }, frameworks);
     signals.push({
       ecosystem: "python",
       manifest: relativePosix(repoPath, pyprojectPath),
       packageManager,
       dependencies,
-      devDependencies: {},
+      devDependencies,
       runtimeVersions,
       frameworks: [...frameworks],
       lockfiles
@@ -560,9 +634,25 @@ async function parseDotnetSignal(repoPath: string): Promise<ManifestSignal | nul
   if (projectFiles.length === 0) {
     return null;
   }
+  const centralVersions: Record<string, string> = {};
+  for (const packagesProps of await glob("**/Directory.Packages.props", { cwd: repoPath, maxDepth: 3, ignore: SCAN_IGNORE })) {
+    const content = await readFile(packagesProps);
+    for (const match of content.matchAll(/<PackageVersion\s+Include="([^"]+)"\s+Version="([^"]+)"[^>]*\/?>/g)) {
+      if (match[1] && match[2]) {
+        centralVersions[match[1]] = match[2];
+      }
+    }
+  }
   const dependencies: Record<string, string> = {};
   const devDependencies: Record<string, string> = {};
   const runtimeVersions: Record<string, string> = {};
+  for (const buildProps of await glob("**/Directory.Build.props", { cwd: repoPath, maxDepth: 3, ignore: SCAN_IGNORE })) {
+    const content = await readFile(buildProps);
+    const framework = /<TargetFrameworks?>\s*([^<\s;]+)/.exec(content)?.[1];
+    if (framework && !runtimeVersions.dotnet) {
+      runtimeVersions.dotnet = framework.replace(/^(netcoreapp|netstandard|net)/i, "");
+    }
+  }
   let projectName: string | undefined;
   let aspNet = false;
   for (const file of projectFiles) {
@@ -576,10 +666,10 @@ async function parseDotnetSignal(repoPath: string): Promise<ManifestSignal | nul
     )) {
       const name = match[1];
       if (name) {
-        dependencies[name] = match[2] ?? "*";
+        dependencies[name] = match[2] ?? centralVersions[name] ?? "*";
       }
     }
-    const framework = /<TargetFramework>\s*([^<\s]+)\s*<\/TargetFramework>/.exec(content)?.[1];
+    const framework = /<TargetFrameworks?>\s*([^<\s;]+)/.exec(content)?.[1];
     if (framework && !runtimeVersions.dotnet) {
       runtimeVersions.dotnet = framework.replace(/^(netcoreapp|netstandard|net)/i, "");
     }
