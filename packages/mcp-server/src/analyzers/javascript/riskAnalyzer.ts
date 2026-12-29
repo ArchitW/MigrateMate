@@ -1,4 +1,5 @@
 import type { PackageJsonData } from "./packageJsonAnalyzer.js";
+import { parseMajorVersion } from "../../utils/version.js";
 import type {
   CiAnalysis,
   DockerAnalysis,
@@ -38,17 +39,6 @@ export interface RiskAnalyzerInput {
   deprecatedPackages?: string[];
   buildTools?: string[];
   tsconfig?: { strict?: boolean };
-}
-
-function parseMajorVersion(version: string | undefined): number | undefined {
-  if (!version) {
-    return undefined;
-  }
-  const match = /(\d+)/.exec(version.replace(/^[\s^~>=<v]+/, ""));
-  if (!match?.[1]) {
-    return undefined;
-  }
-  return Number.parseInt(match[1], 10);
 }
 
 function formatRiskId(prefix: string, value: string): string {

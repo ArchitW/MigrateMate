@@ -117,7 +117,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Validate recipe schemas
-        run: pnpm validate:recipes
+        run: pnpm validate:recipes && pnpm validate:index
 
   recipe-index-validation:
     name: Recipe index validation

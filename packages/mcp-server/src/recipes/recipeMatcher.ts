@@ -1,6 +1,7 @@
 import { minimatch } from "minimatch";
 import semver from "semver";
 import type { RepositoryAnalysis } from "../analyzers/types.js";
+import { parseMajorVersion } from "../utils/version.js";
 import type {
   RecommendationConfidence,
   RecommendationPriority,
@@ -19,14 +20,6 @@ const SCORE_TAG = 5;
 const PRIORITY_WEIGHT: Record<RecommendationPriority, number> = { low: 1, medium: 2, high: 3 };
 const CONFIDENCE_WEIGHT: Record<RecommendationConfidence, number> = { low: 1, medium: 2, high: 3 };
 const RISK_WEIGHT: Record<RecipeRisk, number> = { low: 1, medium: 2, high: 3, critical: 4 };
-
-function parseMajorVersion(value: string | undefined): number | undefined {
-  if (!value) {
-    return undefined;
-  }
-  const match = /(\d+)/.exec(value.replace(/^[\s^~>=<v]+/, ""));
-  return match?.[1] ? Number.parseInt(match[1], 10) : undefined;
-}
 
 function findDependencyEntry(
   dependencies: Record<string, string>,

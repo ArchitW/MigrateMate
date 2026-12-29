@@ -3,7 +3,7 @@ import path from "node:path";
 import { minimatch } from "minimatch";
 import { parseJson, stringifyJson, type ParseJsonOptions } from "./json.js";
 
-const DEFAULT_GLOB_IGNORE = ["**/node_modules/**", "**/.git/**"];
+const DEFAULT_GLOB_IGNORE = ["node_modules", "**/node_modules/**", ".git", "**/.git/**"];
 
 export interface GlobOptions {
   /** Directory used as the root for the pattern. */

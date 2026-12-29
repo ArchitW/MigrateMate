@@ -15,6 +15,7 @@ import {
   resolveRepoPath
 } from "../../src/utils/paths.js";
 import { findFilesWithPattern, searchInFiles } from "../../src/utils/textSearch.js";
+import { parseMajorVersion } from "../../src/utils/version.js";
 
 let tempRoot: string;
 let repoDir: string;
@@ -198,5 +199,15 @@ describe("logger", () => {
     } else {
       process.env.MIGRATEMATE_LOG_LEVEL = previous;
     }
+  });
+});
+
+describe("version", () => {
+  it("parses major version numbers from ranges and prefixes", () => {
+    expect(parseMajorVersion("^18.2.0")).toBe(18);
+    expect(parseMajorVersion("v1.7.0")).toBe(1);
+    expect(parseMajorVersion("==3.2")).toBe(3);
+    expect(parseMajorVersion("*")).toBeUndefined();
+    expect(parseMajorVersion(undefined)).toBeUndefined();
   });
 });
