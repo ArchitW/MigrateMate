@@ -95,4 +95,15 @@ describe("generateMigrationPlan", () => {
     expect(plan.strategy).toContain("Target: node20.");
     expect(plan.steps.some((step) => step.title === "Create migration safety baseline")).toBe(false);
   });
+
+  it("includes a baseline assessment step when no recipes match and tests are strong", async () => {
+    const analysis = await analyzeJavaScriptRepo(path.join(fixturesDir, "node14-react-jest"));
+    const plan = await generateMigrationPlan({ analysis, recommendations: [] });
+    expect(plan.steps).toHaveLength(1);
+    expect(plan.steps[0]).toMatchObject({
+      order: 1,
+      title: "Baseline repository assessment",
+      type: "practice"
+    });
+  });
 });

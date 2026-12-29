@@ -321,4 +321,59 @@ describe("language-agnostic tools", () => {
       handleSubmitSkillPr(submitSkillPrInputSchema.parse({ skillMarkdown: markdown, ecosystem: "python" }))
     ).rejects.toMatchObject({ code: ERROR_CODES.SKILL_INVALID });
   });
+
+  it("detects nested monorepo manifests, Java dependencySet/jacoco, Rust inline tests, and Kotlin/VB/F#", async () => {
+    const monorepo = await createRepo("polyglot-mono", {
+      "svc-node/package.json": JSON.stringify({ name: "svc-node", dependencies: { express: "4.18.2" } }),
+      "svc-py/requirements.txt": "behave==1.2.6\n",
+      "svc-go/go.mod": "module example.com/svc\n\ngo 1.21\n\nrequire github.com/cucumber/godog v0.12.4\n"
+    });
+    const monoAnalysis = await analyzeRepository(monorepo);
+    expect(monoAnalysis.ecosystems).toEqual(["javascript", "python", "go"]);
+    expect(monoAnalysis.testing.frameworks).toContain("behave");
+    expect(monoAnalysis.testing.frameworks).toContain("godog");
+
+    const javaRepo = await createRepo("java-dual", {
+      "pom.xml":
+        "<project><artifactId>demo</artifactId><dependencies><dependency><groupId>io.cucumber</groupId><artifactId>cucumber-java</artifactId><version>7.26.0</version><scope>test</scope></dependency></dependencies></project>",
+      "build.gradle.kts":
+        'plugins { java; jacoco }\ndependencyManagement { dependencies { dependencySet("org.mockito:4.5.1") { entry("mockito-core") } } }\ndependencies { testImplementation("io.cucumber:cucumber-java"); testImplementation("org.mockito:mockito-core") }'
+    });
+    const javaAnalysis = await analyzeRepository(javaRepo);
+    expect(javaAnalysis.devDependencies["io.cucumber:cucumber-java"]).toBe("7.26.0");
+    expect(javaAnalysis.devDependencies["org.mockito:mockito-core"]).toBe("4.5.1");
+    expect(javaAnalysis.testing.frameworks).toContain("cucumber");
+    expect(javaAnalysis.testing.frameworks).toContain("mockito");
+    expect(javaAnalysis.testing.coverageDetected).toBe(true);
+
+    const rustRepo = await createRepo("rust-inline", {
+      "Cargo.toml": '[package]\nname = "rust-inline"\n',
+      "src/main.rs": "#[cfg(test)]\nmod tests {\n  #[test]\n  fn it_works() {}\n}\n"
+    });
+    const rustAnalysis = await analyzeRepository(rustRepo);
+    expect(rustAnalysis.testing.detected).toBe(true);
+    expect(rustAnalysis.testing.frameworks).toContain("cargo test");
+    expect(rustAnalysis.testing.testFiles).toBe(1);
+
+    const vbRepo = await createRepo("vb-app", {
+      "app.vbproj": '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>',
+      "Program.vb": "Module Program\nEnd Module\n"
+    });
+    const vbAnalysis = await analyzeRepository(vbRepo);
+    expect(vbAnalysis.ecosystem).toBe("dotnet");
+    expect(vbAnalysis.languages).toContain("vb");
+
+    const kotlinRepo = await createRepo("kt-app", {
+      "build.gradle.kts": 'dependencies { testImplementation("org.junit.jupiter:junit-jupiter:5.10.0") }',
+      "src/main/kotlin/App.kt": "fun main() {}\n",
+      "src/test/kotlin/AppTest.kt": "class AppTest {}\n"
+    });
+    const kotlinAnalysis = await analyzeRepository(kotlinRepo);
+    expect(kotlinAnalysis.languages).toContain("kotlin");
+    const kotlinScaffold = await handleScaffoldSkill(
+      scaffoldSkillInputSchema.parse({ repoPath: kotlinRepo, dependency: "org.junit.jupiter:junit-jupiter" }),
+      { cache: new RecipeCache(), source: failingSource }
+    );
+    expect(kotlinScaffold.skillMarkdown).toContain("- ./gradlew test");
+  });
 });

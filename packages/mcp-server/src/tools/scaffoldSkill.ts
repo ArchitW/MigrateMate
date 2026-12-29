@@ -141,6 +141,8 @@ export async function handleScaffoldSkill(
     : `Upgrade ${input.dependency} from ${currentVersion}`;
   const description = `Safely migrate a ${ecosystem} project that uses ${input.dependency} at version ${currentVersion}.`;
   const targetVersionRange = input.targetVersion ?? "latest";
+  const validationCommand =
+    ecosystem === "java" && analysis.packageManager === "gradle" ? "./gradlew test" : ECOSYSTEM_TEST_COMMANDS[ecosystem];
   const skillMarkdown = renderSkillTemplate({
     skillId,
     title,
@@ -152,16 +154,17 @@ export async function handleScaffoldSkill(
     versionRange: currentVersion,
     targetVersionRange,
     manifest: defaultManifestFor(ecosystem, analysis.manifests),
-    validationCommand: ECOSYSTEM_TEST_COMMANDS[ecosystem]
+    validationCommand
   });
   const recipePath = buildSkillPath(ecosystem, input.category, skillId);
   const indexPath = buildIndexPath(ecosystem);
   const parsed = matter(skillMarkdown);
   const indexEntry = buildIndexEntry(parsed.data as Record<string, unknown>, recipePath);
 
+  const versionQueryPrefix = currentVersion === "*" ? input.dependency : `${input.dependency} ${currentVersion}`;
   const suggestedQueries = [
-    `${input.dependency} ${currentVersion} official documentation`,
-    `${input.dependency} ${currentVersion} to ${targetVersionRange} migration guide`,
+    `${versionQueryPrefix} official documentation`,
+    `${versionQueryPrefix} to ${targetVersionRange} migration guide`,
     `${input.dependency} breaking changes release notes`
   ];
 

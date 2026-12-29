@@ -302,7 +302,22 @@ export async function generateMigrationPlan(input: PlannerInput): Promise<Migrat
     });
   }
 
-  if (steps.length > 0) {
+  if (steps.length === 0) {
+    steps.push({
+      order: 1,
+      title: "Baseline repository assessment",
+      type: "practice",
+      risk: analysis.summary.overallRisk,
+      recipeIds: [],
+      actions: [
+        "Verify local build and baseline tests pass on a migration branch.",
+        "Review detected dependencies and scaffold skills for missing migration recipes.",
+        "Record current behavior and known issues before making changes."
+      ],
+      validation: validationCommandsFor("validation", [], documents, analysis.packageManager),
+      rollback: STEP_ROLLBACK.practice
+    });
+  } else {
     steps.push({
       order: steps.length + 1,
       title: STEP_TITLES.validation,
