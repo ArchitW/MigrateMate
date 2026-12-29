@@ -62,6 +62,8 @@ describe("handleGenerateReport", () => {
     ]);
     const report = await readFile(result.files[0]!.path, "utf8");
     expect(report).toContain("# MigrateMate Repository Report");
+    expect(report).toContain("## Missing Skills");
+    expect(report).toContain("`express`");
     const recipes = await readFile(result.files[3]!.path, "utf8");
     expect(recipes).toContain("node-12-to-18");
   });

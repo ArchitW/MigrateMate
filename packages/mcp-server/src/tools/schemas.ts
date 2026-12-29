@@ -62,8 +62,10 @@ export const generateMigrationPlanInputSchema = z.strictObject({
 
 export const generateReportInputSchema = z.strictObject({
   repoPath: z.string().min(1),
+  ecosystem: ecosystemSchema.optional(),
   outputPath: z.string().default(".migratemate"),
   includeRecipes: z.boolean().default(true),
+  includeDrafts: z.boolean().default(false),
   overwrite: z.boolean().default(false)
 });
 

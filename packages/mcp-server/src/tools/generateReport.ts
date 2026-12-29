@@ -41,14 +41,26 @@ export async function handleGenerateReport(
   const outputPath = resolveOutputPath(analysis.repoPath, outputPathInput);
 
   const recommendationResult = await handleRecommendRecipes(
-    { repoPath: input.repoPath, refreshRecipes: false, includeDrafts: false },
+    {
+      repoPath: input.repoPath,
+      ...(input.ecosystem ? { ecosystem: input.ecosystem } : {}),
+      refreshRecipes: false,
+      includeDrafts: input.includeDrafts ?? false
+    },
     { cache, source: deps.source, analyze: async () => analysis }
   );
   const recommendations = recommendationResult.recommendations;
   const plan = await generateMigrationPlan({ analysis, recommendations });
 
   const files: ReportFileInput[] = [
-    { path: "report.md", content: generateReportMarkdown(analysis, recommendations, plan), type: "report" },
+    {
+      path: "report.md",
+      content: generateReportMarkdown(analysis, recommendations, plan, {
+        missingSkills: recommendationResult.missingSkills,
+        ...(recommendationResult.warnings ? { warnings: recommendationResult.warnings } : {})
+      }),
+      type: "report"
+    },
     { path: "migration-plan.md", content: generateMigrationPlanMarkdown(plan), type: "migration-plan" },
     { path: "known-issues.md", content: generateKnownIssuesMarkdown(), type: "known-issues" }
   ];

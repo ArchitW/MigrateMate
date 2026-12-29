@@ -145,8 +145,10 @@ const TOOLS: ToolDefinition[] = [
       additionalProperties: false,
       properties: {
         repoPath: { type: "string" },
+        ecosystem: { type: "string", enum: ECOSYSTEM_ENUM, description: "Optional override. Defaults to detected ecosystems." },
         outputPath: { type: "string", default: ".migratemate" },
         includeRecipes: { type: "boolean", default: true },
+        includeDrafts: { type: "boolean", default: false },
         overwrite: { type: "boolean", default: false }
       }
     }
