@@ -1,7 +1,9 @@
 import { RecipeCache } from "../recipes/recipeCache.js";
+import { loadBundledRecipeIndex } from "../recipes/bundledRecipes.js";
 import { loadRecipeIndex } from "../recipes/recipeIndex.js";
 import { searchRecipes } from "../recipes/recipeSearch.js";
 import type { RecipeIndex, RecipeIndexEntry } from "../recipes/recipeTypes.js";
+import { ERROR_CODES, isMigrateMateError } from "../utils/errors.js";
 import type { SearchRecipesInput } from "./schemas.js";
 
 export interface SearchRecipesOutput {
@@ -14,14 +16,27 @@ export interface SearchRecipesDeps {
 }
 
 /**
- * Searches the cached recipe index using the search_recipes contract filters.
+ * Searches the cached recipe index (or bundled index when uncached) using the
+ * search_recipes contract filters.
  */
 export async function handleSearchRecipes(
   input: SearchRecipesInput,
   deps: SearchRecipesDeps = {}
 ): Promise<SearchRecipesOutput> {
   const cache = deps.cache ?? new RecipeCache();
-  const index = deps.index ?? (await loadRecipeIndex(input.ecosystem, cache));
+  let index = deps.index;
+  if (!index) {
+    try {
+      index = await loadRecipeIndex(input.ecosystem, cache);
+    } catch (error) {
+      if (isMigrateMateError(error) && error.code === ERROR_CODES.RECIPE_INDEX_NOT_FOUND && !deps.cache) {
+        index = loadBundledRecipeIndex(input.ecosystem) ?? undefined;
+      }
+      if (!index) {
+        throw error;
+      }
+    }
+  }
   const result = await searchRecipes(
     {
       ecosystem: input.ecosystem,

@@ -237,6 +237,69 @@
         "files": ["package.json"],
         "indicators": [".gitignore"]
       }
+    },
+    {
+      "id": "react-architecture-review",
+      "title": "React Feature Architecture and State Review",
+      "description": "Audit React components for module boundaries, state ownership, side-effect hygiene, form handling, and testability.",
+      "path": "recipes/javascript/frameworks/react-architecture-review.md",
+      "category": "framework",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": false,
+      "tags": ["react", "architecture", "code-review"],
+      "applicability": {
+        "files": ["package.json"],
+        "packageDependencies": ["react"],
+        "indicators": ["react"]
+      }
+    },
+    {
+      "id": "react-composition-patterns",
+      "title": "React Component Composition Patterns",
+      "description": "Replace boolean-prop proliferation and rigid monoliths with compound components and explicit composition variants.",
+      "path": "recipes/javascript/frameworks/react-composition-patterns.md",
+      "category": "framework",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["react", "composition", "maintainability"],
+      "applicability": {
+        "files": ["package.json"],
+        "packageDependencies": ["react"],
+        "indicators": ["react"]
+      }
+    },
+    {
+      "id": "react-performance-best-practices",
+      "title": "React Rendering and Async Waterfall Optimization",
+      "description": "Eliminate async request waterfalls, trim client bundle size, and prevent avoidable re-renders in React apps.",
+      "path": "recipes/javascript/frameworks/react-performance-best-practices.md",
+      "category": "framework",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["react", "performance", "bundling"],
+      "applicability": {
+        "files": ["package.json"],
+        "packageDependencies": ["react"],
+        "indicators": ["react", "nextjs"]
+      }
+    },
+    {
+      "id": "web-interface-quality-guidelines",
+      "title": "Web Interface Quality and UX Guidelines",
+      "description": "Audit web interfaces for form ergonomics, responsive layouts, accessible semantics, focus visibility, and safe motion handling.",
+      "path": "recipes/javascript/practice/web-interface-quality-guidelines.md",
+      "category": "practice",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": false,
+      "tags": ["ui", "accessibility", "frontend"],
+      "applicability": {
+        "files": ["package.json"],
+        "indicators": ["react", "nextjs", "vue", "angular", "svelte"]
+      }
     }
   ]
 }

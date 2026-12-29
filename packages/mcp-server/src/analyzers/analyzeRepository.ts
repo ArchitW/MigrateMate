@@ -1,6 +1,7 @@
 import path from "node:path";
 import { exists } from "../utils/fs.js";
 import { resolveRepoPath } from "../utils/paths.js";
+import { metricsToRisks, scanCodeMetrics } from "./codeMetrics.js";
 import { buildGenericAnalysis } from "./generic/analyzeGenericRepo.js";
 import { detectManifests } from "./generic/manifestDetectors.js";
 import { analyzeJavaScriptRepo } from "./javascript/analyzeJavaScriptRepo.js";
@@ -11,6 +12,24 @@ const CONFIDENCE_RANK: Record<TestAnalysis["confidence"], number> = { none: 0, l
 
 function unique<T>(items: T[]): T[] {
   return [...new Set(items)];
+}
+
+async function attachCodeMetrics(analysis: RepositoryAnalysis): Promise<RepositoryAnalysis> {
+  const metrics = await scanCodeMetrics(analysis.repoPath, { testFiles: analysis.testing.testFiles });
+  const metricRisks = metricsToRisks(metrics);
+  const risksById = new Map<string, RepositoryRisk>();
+  for (const risk of [...analysis.risks, ...metricRisks]) {
+    if (!risksById.has(risk.id)) {
+      risksById.set(risk.id, risk);
+    }
+  }
+  const risks = [...risksById.values()];
+  return {
+    ...analysis,
+    metrics,
+    risks,
+    summary: summarizeRisks(risks, analysis.testing)
+  };
 }
 
 function mergeDependencies(
@@ -42,7 +61,7 @@ export async function analyzeRepository(
 ): Promise<RepositoryAnalysis> {
   const resolved = await resolveRepoPath(repoPath);
   if (!(await exists(path.join(resolved, "package.json")))) {
-    return buildGenericAnalysis(resolved, await detectManifests(resolved));
+    return attachCodeMetrics(await buildGenericAnalysis(resolved, await detectManifests(resolved)));
   }
 
   const js = await analyzeJavaScriptRepo(resolved, options);
@@ -50,7 +69,7 @@ export async function analyzeRepository(
     (signal) => signal.ecosystem !== "javascript" || signal.manifest !== "package.json"
   );
   if (otherSignals.length === 0) {
-    return js;
+    return attachCodeMetrics(js);
   }
 
   const extra = await buildGenericAnalysis(resolved, otherSignals);
@@ -66,7 +85,7 @@ export async function analyzeRepository(
   const projectName = js.projectName ?? extra.projectName;
   const warnings = unique([...(js.warnings ?? []), ...(extra.warnings ?? [])]);
 
-  return {
+  return attachCodeMetrics({
     ...js,
     ecosystem:
       Object.keys(js.dependencies).length === 0 &&
@@ -92,5 +111,5 @@ export async function analyzeRepository(
     risks,
     summary: summarizeRisks(risks, testing),
     ...(warnings.length > 0 ? { warnings } : {})
-  };
+  });
 }

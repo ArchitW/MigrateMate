@@ -9,10 +9,16 @@ import type {
   PlannerInput
 } from "./types.js";
 
-const SAFETY_BASELINE_RECIPE_IDS = [
+const JS_SAFETY_BASELINE_RECIPE_IDS = [
   "add-characterization-tests",
   "known-issues-register",
   "migration-readiness-checklist"
+];
+
+const GENERAL_SAFETY_BASELINE_RECIPE_IDS = [
+  "test-first-characterization",
+  "spec-driven-planning",
+  "verification-before-completion"
 ];
 
 const STEP_ORDER: MigrationPlanStepType[] = [
@@ -154,10 +160,10 @@ function classifyRecommendation(id: string, title: string): MigrationPlanStepTyp
   if (/(jest|vitest|mocha|coverage|characterization|test)/.test(text)) {
     return text.includes("characterization") ? "practice" : "testing";
   }
-  if (/(node|runtime|python|php|java|ruby|golang|rust|dotnet|language)/.test(text)) {
-    return "runtime";
+  if (/(security|injection|prepared-statement|password|hashing|auth|escaping|xss|hardening)/.test(text)) {
+    return "practice";
   }
-  if (/(webpack|vite|rollup|babel|esbuild|tsup|swc|typescript|build)/.test(text)) {
+  if (/(webpack|vite|rollup|babel|esbuild|tsup|swc|typescript|composer|build)/.test(text)) {
     return "build-tools";
   }
   if (/(commonjs|esm|module-system)/.test(text)) {
@@ -168,6 +174,9 @@ function classifyRecommendation(id: string, title: string): MigrationPlanStepTyp
   }
   if (/(request|sass|axios|fetch|lodash|librar)/.test(text)) {
     return "libraries";
+  }
+  if (/(node|runtime|python|php|java|ruby|golang|rust|dotnet|language)/.test(text)) {
+    return "runtime";
   }
   if (/(practice|checklist|register|branch|readiness|known-issues)/.test(text)) {
     return "practice";
@@ -255,13 +264,18 @@ export async function generateMigrationPlan(input: PlannerInput): Promise<Migrat
   const steps: MigrationPlanStep[] = [];
   const allRecipes = buildPlanRecipes(input);
 
+  const baselineIds =
+    analysis.ecosystem === "javascript" || analysis.ecosystems.includes("javascript")
+      ? JS_SAFETY_BASELINE_RECIPE_IDS
+      : GENERAL_SAFETY_BASELINE_RECIPE_IDS;
+
   if (weakTests) {
     steps.push({
       order: 1,
       title: "Create migration safety baseline",
       type: "practice",
       risk: "low",
-      recipeIds: [...SAFETY_BASELINE_RECIPE_IDS],
+      recipeIds: [...baselineIds],
       actions: [
         "Identify critical user flows.",
         "Add characterization tests around current behavior.",
@@ -273,7 +287,7 @@ export async function generateMigrationPlan(input: PlannerInput): Promise<Migrat
   }
 
   const remaining = weakTests
-    ? allRecipes.filter((recipe) => !SAFETY_BASELINE_RECIPE_IDS.includes(recipe.id))
+    ? allRecipes.filter((recipe) => !baselineIds.includes(recipe.id))
     : allRecipes;
 
   const grouped = new Map<MigrationPlanStepType, PlanRecipe[]>();

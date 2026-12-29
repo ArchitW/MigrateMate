@@ -4,6 +4,7 @@ dist
 coverage
 /.ai
 /.context
+/artpro-col
 AGENTS.md
 CONTRIBUTING.md
 doc.md

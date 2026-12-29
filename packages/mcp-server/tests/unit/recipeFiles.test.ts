@@ -7,7 +7,8 @@ import addFormats from "ajv-formats";
 import { describe, expect, it } from "vitest";
 import { glob, readFile } from "../../src/utils/fs.js";
 
-const recipesDir = fileURLToPath(new URL("../../../../recipes/javascript", import.meta.url));
+const recipesRoot = fileURLToPath(new URL("../../../../recipes", import.meta.url));
+const recipesDir = path.join(recipesRoot, "javascript");
 const schemaPath = fileURLToPath(new URL("../../../../schemas/recipe.schema.json", import.meta.url));
 
 describe("official recipe files", () => {
@@ -16,12 +17,12 @@ describe("official recipe files", () => {
     addFormats(ajv);
     const schema = JSON.parse(readFileSync(schemaPath, "utf8")) as object;
     const validate = ajv.compile(schema);
-    const files = await glob("**/*.md", { cwd: recipesDir });
+    const files = await glob("**/*.md", { cwd: recipesRoot });
     expect(files.length).toBeGreaterThan(0);
     for (const file of files) {
       const parsed = matter(await readFile(file));
       const valid = validate(parsed.data);
-      expect(valid, `${path.relative(recipesDir, file)}: ${JSON.stringify(validate.errors)}`).toBe(true);
+      expect(valid, `${path.relative(recipesRoot, file)}: ${JSON.stringify(validate.errors)}`).toBe(true);
       expect(parsed.content.length).toBeGreaterThan(50);
     }
   });

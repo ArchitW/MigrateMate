@@ -126,5 +126,12 @@ describe("matchRecipes", () => {
     expect(ids).not.toContain("upgrade-axios-0-to-1");
     expect(ids).not.toContain("jest-26-to-29");
     expect(ids).not.toContain("node-12-to-18");
+
+    const lowerBoundAnalysis = {
+      ...analysis,
+      runtime: { ...analysis.runtime, node: ">=12", sources: ["package.json"] }
+    };
+    const lowerMatches = await matchRecipes(lowerBoundAnalysis, index);
+    expect(lowerMatches.map((m) => m.recipeId)).toContain("node-12-to-18");
   });
 });

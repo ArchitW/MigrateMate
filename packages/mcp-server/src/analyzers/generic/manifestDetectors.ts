@@ -20,6 +20,11 @@ const SCAN_IGNORE = [
   "**/node_modules/**",
   "**/.git/**",
   "**/vendor/**",
+  "**/vendor_old/**",
+  "**/vendor-old/**",
+  "**/old_vendor/**",
+  "**/*_old/**",
+  "**/*.bak/**",
   "**/dist/**",
   "**/build/**",
   "**/target/**",
@@ -815,14 +820,40 @@ async function parseCargoSignal(repoPath: string, manifestRel = "Cargo.toml"): P
  * subprojects up to depth 3) and extracts dependency, runtime, framework, and
  * package manager signals.
  */
+function hasComposerPathRepositories(parsed: Record<string, unknown>): boolean {
+  const repos = parsed.repositories;
+  if (!Array.isArray(repos)) {
+    return false;
+  }
+  return repos.some(
+    (entry) => typeof entry === "object" && entry !== null && (entry as Record<string, unknown>).type === "path"
+  );
+}
+
 export async function detectManifests(repoPath: string): Promise<ManifestSignal[]> {
   const signals: ManifestSignal[] = [];
 
   for (const file of await glob("**/package.json", { cwd: repoPath, maxDepth: 3, ignore: SCAN_IGNORE })) {
     signals.push(await parsePackageJsonSignal(repoPath, relativePosix(repoPath, file)));
   }
-  for (const file of await glob("**/composer.json", { cwd: repoPath, maxDepth: 3, ignore: SCAN_IGNORE })) {
-    signals.push(await parseComposerSignal(repoPath, relativePosix(repoPath, file)));
+  const composerFiles = (await glob("**/composer.json", { cwd: repoPath, maxDepth: 3, ignore: SCAN_IGNORE })).map(
+    (file) => relativePosix(repoPath, file)
+  );
+  const hasRootComposer = composerFiles.includes("composer.json");
+  let rootComposerUsesPathRepos = false;
+  if (hasRootComposer) {
+    const rootComposerParsed = parseJson<Record<string, unknown>>(await readFile(path.join(repoPath, "composer.json")));
+    rootComposerUsesPathRepos = hasComposerPathRepositories(rootComposerParsed);
+  }
+  for (const manifestRel of composerFiles) {
+    if (hasRootComposer && !rootComposerUsesPathRepos && manifestRel.includes("/")) {
+      const nestedParsed = parseJson<Record<string, unknown>>(await readFile(path.join(repoPath, manifestRel)));
+      if (nestedParsed.type === "library") {
+        // Ignore bundled third-party Composer libraries checked in alongside a root application manifest.
+        continue;
+      }
+    }
+    signals.push(await parseComposerSignal(repoPath, manifestRel));
   }
 
   const pyDirs = new Set<string>();

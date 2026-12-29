@@ -103,6 +103,18 @@ export function generateReportMarkdown(
   lines.push(`- Detected: ${analysis.docker.detected ? "yes" : "no"}`);
   lines.push(`- Base images: ${analysis.docker.nodeImages.length > 0 ? analysis.docker.nodeImages.join(", ") : "None"}`, "");
 
+  if (analysis.metrics) {
+    lines.push("## Code Metrics", "");
+    lines.push(`- Scanned source files: ${analysis.metrics.scannedFiles}`);
+    lines.push(`- SQL concatenation sites: ${analysis.metrics.sqlConcatenation.count}`);
+    lines.push(`- Unguarded redirects: ${analysis.metrics.unguardedRedirects.count}`);
+    lines.push(`- Hardcoded secrets: ${analysis.metrics.hardcodedSecrets.count}`);
+    lines.push(`- XSS output sinks: ${analysis.metrics.xssSinks.count}`);
+    lines.push(`- Deprecated runtime APIs: ${analysis.metrics.deprecatedRuntimeApis.count}`);
+    lines.push(`- Silent error suppressions: ${analysis.metrics.errorSuppression.count}`);
+    lines.push(`- Webroot clutter files: ${analysis.metrics.webrootClutter.count}`, "");
+  }
+
   lines.push("## Risks", "");
   if (analysis.risks.length === 0) {
     lines.push("No risks detected.", "");

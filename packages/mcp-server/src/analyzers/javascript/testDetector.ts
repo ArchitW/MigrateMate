@@ -18,6 +18,12 @@ const COVERAGE_DEPENDENCIES = ["nyc", "jest", "c8"] as const;
 const SCAN_IGNORE_PATTERNS = [
   "**/node_modules/**",
   "**/.git/**",
+  "**/vendor/**",
+  "**/vendor_old/**",
+  "**/vendor-old/**",
+  "**/old_vendor/**",
+  "**/*_old/**",
+  "**/*.bak/**",
   "**/dist/**",
   "**/build/**",
   "**/coverage/**",

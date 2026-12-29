@@ -69,6 +69,15 @@ export const generateReportInputSchema = z.strictObject({
   overwrite: z.boolean().default(false)
 });
 
+export const updateTicketInputSchema = z.strictObject({
+  repoPath: z.string().min(1),
+  ticketId: z.string().min(1),
+  status: z.enum(["todo", "in_progress", "done", "blocked"]),
+  note: z.string().optional(),
+  outputPath: z.string().default(".migratemate"),
+  force: z.boolean().default(false)
+});
+
 export const scaffoldSkillInputSchema = z.strictObject({
   repoPath: z.string().min(1),
   ecosystem: ecosystemSchema.optional(),
@@ -111,6 +120,7 @@ export const toolInputSchemas = {
   recommend_recipes: recommendRecipesInputSchema,
   generate_migration_plan: generateMigrationPlanInputSchema,
   generate_report: generateReportInputSchema,
+  update_ticket: updateTicketInputSchema,
   scaffold_skill: scaffoldSkillInputSchema,
   submit_skill_pr: submitSkillPrInputSchema
 } as const;
@@ -124,5 +134,6 @@ export type GetRecipeInput = z.infer<typeof getRecipeInputSchema>;
 export type RecommendRecipesInput = z.infer<typeof recommendRecipesInputSchema>;
 export type GenerateMigrationPlanInput = z.infer<typeof generateMigrationPlanInputSchema>;
 export type GenerateReportInput = z.infer<typeof generateReportInputSchema>;
+export type UpdateTicketInput = z.infer<typeof updateTicketInputSchema>;
 export type ScaffoldSkillInput = z.infer<typeof scaffoldSkillInputSchema>;
 export type SubmitSkillPrInput = z.infer<typeof submitSkillPrInputSchema>;

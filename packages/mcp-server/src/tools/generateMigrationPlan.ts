@@ -102,6 +102,12 @@ export async function handleGenerateMigrationPlan(
     for (const ecosystem of ecosystems) {
       loaded.push({ ecosystem, index: await loadIndexWithRefresh(ecosystem, cache, deps.source) });
     }
+    if (!input.ecosystem && !deps.source && !ecosystems.includes("general")) {
+      const bundledGeneral = loadBundledRecipeIndex("general");
+      if (bundledGeneral) {
+        loaded.push({ ecosystem: "general", index: bundledGeneral });
+      }
+    }
     selectedRecipes = [];
     for (const recipeId of input.recipeIds) {
       let found: { ecosystem: Ecosystem; entry: RecipeIndexEntry } | undefined;

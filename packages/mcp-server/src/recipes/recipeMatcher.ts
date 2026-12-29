@@ -58,17 +58,13 @@ function isAlreadyAtOrPastTarget(actualVersion: string, targetRange: string | un
     return false;
   }
   const targetSemver = semver.validRange(targetRange);
-  if (targetSemver) {
-    if (versionMatchesRange(actualVersion, targetSemver)) {
-      return true;
-    }
-    const coerced = semver.coerce(actualVersion);
-    const minTarget = semver.minVersion(targetSemver);
-    if (coerced && minTarget) {
-      return semver.gte(coerced, minTarget);
-    }
+  const targetMin = targetSemver ? semver.minVersion(targetSemver) : semver.coerce(targetRange);
+  if (!targetMin) {
+    return false;
   }
-  return false;
+  const actualSemver = semver.validRange(actualVersion);
+  const actualMin = actualSemver ? semver.minVersion(actualSemver) : semver.coerce(actualVersion);
+  return actualMin ? semver.gte(actualMin, targetMin) : false;
 }
 
 function inferPresentFiles(analysis: RepositoryAnalysis): string[] {
@@ -159,10 +155,13 @@ function buildIndicatorTexts(analysis: RepositoryAnalysis): Array<{ label: strin
       frameworks: analysis.frameworks,
       buildTools: analysis.buildTools,
       packageManager: analysis.packageManager,
+      manifests: analysis.manifests,
       runtime: analysis.runtime,
       testing: analysis.testing,
       ci: analysis.ci,
-      docker: analysis.docker
+      docker: analysis.docker,
+      riskIds: analysis.risks.map((risk) => risk.id),
+      overallRisk: analysis.summary.overallRisk
     })
   });
   return texts;

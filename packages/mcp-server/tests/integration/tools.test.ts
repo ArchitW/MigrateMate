@@ -126,7 +126,7 @@ describe("refresh_recipes integration", () => {
     const fetchMock = mockFetch((url) => (url.endsWith("/javascript/index.json") ? { body: indexJson } : { status: 404 }));
     const first = await handleRefreshRecipes(refreshRecipesInputSchema.parse({ ecosystem: "javascript" }));
     expect(first.updated).toBe(true);
-    expect(first.recipeCount).toBe(13);
+    expect(first.recipeCount).toBe(17);
     expect(JSON.parse(await readFile(first.cachePath, "utf8"))).toEqual(exampleIndex);
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
@@ -141,7 +141,7 @@ describe("refresh_recipes integration", () => {
     mockFetch(() => new Error("offline"));
     const fallback = await handleRefreshRecipes(refreshRecipesInputSchema.parse({ ecosystem: "javascript", force: true }));
     expect(fallback.updated).toBe(false);
-    expect(fallback.recipeCount).toBe(13);
+    expect(fallback.recipeCount).toBe(17);
     expect(fallback.warning).toBeTruthy();
   });
 });
@@ -163,7 +163,7 @@ describe("search_recipes integration", () => {
     expect(risk.matches.length).toBeGreaterThan(0);
 
     const status = await handleSearchRecipes(searchRecipesInputSchema.parse({ ecosystem: "javascript", status: "stable" }), { cache });
-    expect(status.matches.length).toBe(13);
+    expect(status.matches.length).toBe(17);
   });
 });
 
@@ -258,15 +258,27 @@ describe("generate_report integration", () => {
     await copyFile(path.join(fixturesDir, "node12-express-no-tests", "Dockerfile"), path.join(repoPath, "Dockerfile"));
 
     const report = await handleGenerateReport(generateReportInputSchema.parse({ repoPath }), { cache });
-    expect(report.files).toHaveLength(4);
-    expect(report.files.map((file) => file.type)).toEqual(["report", "migration-plan", "known-issues", "recipes"]);
+    expect(report.files.length).toBeGreaterThanOrEqual(9);
+    expect(report.files.map((file) => file.type)).toEqual(
+      expect.arrayContaining([
+        "report",
+        "migration-plan",
+        "findings",
+        "known-issues",
+        "tasks",
+        "tickets",
+        "decisions",
+        "state",
+        "recipes"
+      ])
+    );
     expect(await readFile(report.files[0]!.path, "utf8")).toContain("# MigrateMate Repository Report");
 
     await expect(handleGenerateReport(generateReportInputSchema.parse({ repoPath }), { cache })).rejects.toMatchObject({
       code: ERROR_CODES.REPORT_FILE_EXISTS
     });
     const overwritten = await handleGenerateReport(generateReportInputSchema.parse({ repoPath, overwrite: true }), { cache });
-    expect(overwritten.files).toHaveLength(4);
+    expect(overwritten.files.length).toBeGreaterThanOrEqual(9);
     await expect(
       handleGenerateReport(generateReportInputSchema.parse({ repoPath, outputPath: "../outside" }), { cache })
     ).rejects.toMatchObject({ code: ERROR_CODES.REPORT_PATH_UNSAFE });

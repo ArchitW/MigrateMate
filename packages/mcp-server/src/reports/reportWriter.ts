@@ -3,7 +3,16 @@ import { ERROR_CODES, MigrateMateError } from "../utils/errors.js";
 import { ensureDir, exists, writeFile } from "../utils/fs.js";
 import { isPathSafe, normalizePath, resolveOutputPath } from "../utils/paths.js";
 
-export type ReportFileType = "report" | "migration-plan" | "known-issues" | "recipes";
+export type ReportFileType =
+  | "report"
+  | "migration-plan"
+  | "findings"
+  | "known-issues"
+  | "tasks"
+  | "tickets"
+  | "decisions"
+  | "state"
+  | "recipes";
 
 export interface ReportFileInput {
   /** Path relative to the report output directory. */
@@ -17,7 +26,10 @@ export interface WrittenReportFile {
   type: ReportFileType;
 }
 
-function assertMigrateMateOutput(repoPath: string, outputPath: string): string {
+/**
+ * Resolves and validates that outputPath stays safely inside <repoPath>/.migratemate.
+ */
+export function assertMigrateMateOutput(repoPath: string, outputPath: string): string {
   const repoRoot = normalizePath(repoPath);
   const migrateMateRoot = path.join(repoRoot, ".migratemate");
   const resolvedOutput = resolveOutputPath(repoRoot, outputPath);
@@ -31,7 +43,10 @@ function assertMigrateMateOutput(repoPath: string, outputPath: string): string {
   return resolvedOutput;
 }
 
-function resolveReportFile(outputDir: string, file: ReportFileInput): string {
+/**
+ * Resolves a relative file inside an already-validated output directory.
+ */
+export function resolveReportFile(outputDir: string, file: Pick<ReportFileInput, "path">): string {
   if (typeof file.path !== "string" || file.path.trim().length === 0 || path.isAbsolute(file.path)) {
     throw new MigrateMateError(ERROR_CODES.REPORT_PATH_UNSAFE, "Report file path must be relative.", {
       filePath: file.path

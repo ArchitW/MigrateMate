@@ -56,6 +56,13 @@ function unique<T>(items: T[]): T[] {
   return [...new Set(items)];
 }
 
+function prioritizeRootSignals(signals: ManifestSignal[]): ManifestSignal[] {
+  return [...signals].sort((a, b) => {
+    const depthDiff = a.manifest.split("/").length - b.manifest.split("/").length;
+    return depthDiff;
+  });
+}
+
 /**
  * Builds a language-agnostic analysis from detected manifest signals and
  * generic file detectors.
@@ -89,12 +96,13 @@ export async function buildGenericAnalysis(
     )
   ]);
 
+  const prioritizedSignals = prioritizeRootSignals(signals);
   const dependencies: Record<string, string> = {};
   const devDependencies: Record<string, string> = {};
   const versions: Record<string, string> = {};
   const runtimeSources: string[] = [];
   const lockfiles: string[] = [];
-  for (const signal of signals) {
+  for (const signal of prioritizedSignals) {
     mergeSignalDependencies(dependencies, signal.dependencies);
     mergeSignalDependencies(devDependencies, signal.devDependencies);
     for (const [runtime, version] of Object.entries(signal.runtimeVersions)) {
@@ -115,7 +123,7 @@ export async function buildGenericAnalysis(
   }
 
   const allDependencies = { ...dependencies, ...devDependencies };
-  const manifests = unique(signals.map((signal) => signal.manifest));
+  const manifests = unique(prioritizedSignals.map((signal) => signal.manifest));
   const testing = await detectGenericTests(repoPath, allDependencies, manifests);
   const buildTools = detectGenericBuildTools(signals, allDependencies);
   const ci = await detectGenericCi(repoPath);
@@ -146,8 +154,15 @@ export async function buildGenericAnalysis(
     });
   }
   const summary = summarizeRisks(risks, testing);
-  const packageManager = signals.find((signal) => signal.packageManager)?.packageManager ?? "unknown";
-  const projectName = signals.find((signal) => signal.projectName)?.projectName;
+  const rootSignals = signals.filter((signal) => !signal.manifest.includes("/"));
+  const packageManager =
+    rootSignals.find((signal) => signal.packageManager)?.packageManager ??
+    signals.find((signal) => signal.packageManager)?.packageManager ??
+    "unknown";
+  const projectName =
+    rootSignals.length > 0
+      ? rootSignals.find((signal) => signal.projectName)?.projectName
+      : signals.find((signal) => signal.projectName)?.projectName;
 
   return {
     repoPath,

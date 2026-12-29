@@ -10,6 +10,7 @@ import type { RecipeIndex } from "../../src/recipes/recipeTypes.js";
 import type { GitRunner } from "../../src/skills/skillPullRequest.js";
 import { handleRecommendRecipes } from "../../src/tools/recommendRecipes.js";
 import { handleScaffoldSkill } from "../../src/tools/scaffoldSkill.js";
+import { handleSearchRecipes } from "../../src/tools/searchRecipes.js";
 import { handleSubmitSkillPr } from "../../src/tools/submitSkillPr.js";
 import {
   recommendRecipesInputSchema,
@@ -467,5 +468,43 @@ describe("language-agnostic tools", () => {
     const rustAnalysis = await analyzeRepository(rustWs);
     expect(rustAnalysis.runtime.versions?.rust).toBe("1.85");
     expect(rustAnalysis.dependencies.tokio).toBe("1.40.0");
+  });
+
+  it("prioritizes root PHP composer manifest over vendored libraries, ignores vendor_old, and recommends default PHP and general skills", async () => {
+    const legacyPhp = await createRepo("legacy-php-vendored", {
+      "composer.json": JSON.stringify({
+        require: { php: ">=5.2", "ext-curl": "*", "stripe/stripe-php": "^15.7" }
+      }),
+      "index.php": "<?php echo 'legacy';\n",
+      "PHPMailer/composer.json": JSON.stringify({
+        name: "phpmailer/phpmailer",
+        type: "library",
+        require: { php: ">=5.5.0" },
+        "require-dev": { "phpunit/phpunit": "4.8.*" }
+      }),
+      "PHPMailer/src/PHPMailer.php": "<?php class PHPMailer {}\n",
+      "vendor_old/phpunit/tests/OldTest.php": "<?php class OldTest {}\n"
+    });
+
+    const analysis = await analyzeRepository(legacyPhp);
+    expect(analysis.projectName).toBeUndefined();
+    expect(analysis.runtime.versions?.php).toBe(">=5.2");
+    expect(analysis.dependencies["stripe/stripe-php"]).toBe("^15.7");
+    expect(analysis.devDependencies).toEqual({});
+    expect(analysis.testing.detected).toBe(false);
+    expect(analysis.testing.testFiles).toBe(0);
+
+    const recommended = await handleRecommendRecipes(recommendRecipesInputSchema.parse({ repoPath: legacyPhp }));
+    const ids = recommended.recommendations.map((item) => item.recipeId);
+    expect(ids).toContain("php-legacy-to-8x-runtime");
+    expect(ids).toContain("php-pdo-prepared-statements");
+    expect(ids).toContain("security-hardening-baseline");
+    expect(ids).toContain("senior-code-review");
+    expect(recommended.recommendations[0]?.risk === "critical" || recommended.recommendations[0]?.risk === "high").toBe(
+      true
+    );
+
+    const generalSearch = await handleSearchRecipes(searchRecipesInputSchema.parse({ ecosystem: "general", category: "security" }));
+    expect(generalSearch.matches.map((entry) => entry.id)).toContain("security-hardening-baseline");
   });
 });

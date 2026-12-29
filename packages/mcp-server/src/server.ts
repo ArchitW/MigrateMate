@@ -13,7 +13,8 @@ import {
   type ScaffoldSkillInput,
   type SearchRecipesInput,
   type SubmitSkillPrInput,
-  type ToolName
+  type ToolName,
+  type UpdateTicketInput
 } from "./tools/schemas.js";
 import { handleAnalyzeRepository } from "./tools/analyzeRepository.js";
 import { handleGenerateMigrationPlan } from "./tools/generateMigrationPlan.js";
@@ -24,6 +25,7 @@ import { handleRefreshRecipes } from "./tools/refreshRecipes.js";
 import { handleScaffoldSkill } from "./tools/scaffoldSkill.js";
 import { handleSearchRecipes } from "./tools/searchRecipes.js";
 import { handleSubmitSkillPr } from "./tools/submitSkillPr.js";
+import { handleUpdateTicket } from "./tools/updateTicket.js";
 import { ECOSYSTEMS } from "./ecosystems.js";
 import { toToolResult } from "./tools/toolResult.js";
 import { ERROR_CODES, MigrateMateError, toToolError } from "./utils/errors.js";
@@ -138,7 +140,7 @@ const TOOLS: ToolDefinition[] = [
   },
   {
     name: "generate_report",
-    description: "Writes MigrateMate report files into the target repo.",
+    description: "Writes MigrateMate incremental project workspace documents (report, migration plan, findings, known issues, tasks, tickets, decisions, state, and recipes) into <repoPath>/.migratemate.",
     inputSchema: {
       type: "object",
       required: ["repoPath"],
@@ -150,6 +152,24 @@ const TOOLS: ToolDefinition[] = [
         includeRecipes: { type: "boolean", default: true },
         includeDrafts: { type: "boolean", default: false },
         overwrite: { type: "boolean", default: false }
+      }
+    }
+  },
+  {
+    name: "update_ticket",
+    description:
+      "Updates an incremental migration ticket's status and session notes in <repoPath>/.migratemate (state.json, tasks.md, findings.md, and the ticket Markdown file). Enforces test-first baseline gates unless force=true with a written note.",
+    inputSchema: {
+      type: "object",
+      required: ["repoPath", "ticketId", "status"],
+      additionalProperties: false,
+      properties: {
+        repoPath: { type: "string" },
+        ticketId: { type: "string", description: "Ticket ID such as T-001." },
+        status: { type: "string", enum: ["todo", "in_progress", "done", "blocked"] },
+        note: { type: "string", description: "Optional progress note, verification result, or gate override justification." },
+        outputPath: { type: "string", default: ".migratemate" },
+        force: { type: "boolean", default: false, description: "Override test-first gate; requires a detailed note." }
       }
     }
   },
@@ -263,6 +283,8 @@ export function createServer(): Server {
           return toToolResult(await handleGenerateMigrationPlan(parsed.data as GenerateMigrationPlanInput));
         case "generate_report":
           return toToolResult(await handleGenerateReport(parsed.data as GenerateReportInput));
+        case "update_ticket":
+          return toToolResult(await handleUpdateTicket(parsed.data as UpdateTicketInput));
         case "scaffold_skill":
           return toToolResult(await handleScaffoldSkill(parsed.data as ScaffoldSkillInput));
         case "submit_skill_pr":

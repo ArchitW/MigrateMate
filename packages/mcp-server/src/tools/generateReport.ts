@@ -1,13 +1,27 @@
+import path from "node:path";
 import { analyzeRepository } from "../analyzers/analyzeRepository.js";
 import { generateMigrationPlan } from "../planning/migrationPlanner.js";
 import { generateKnownIssuesMarkdown } from "../reports/knownIssuesMarkdown.js";
 import { generateReportMarkdown } from "../reports/markdownReport.js";
 import { generateMigrationPlanMarkdown } from "../reports/migrationPlanMarkdown.js";
 import { generateRecommendedRecipesMarkdown } from "../reports/recommendedRecipesMarkdown.js";
-import { writeReportFiles, type ReportFileInput, type WrittenReportFile } from "../reports/reportWriter.js";
+import {
+  assertMigrateMateOutput,
+  writeReportFiles,
+  type ReportFileInput,
+  type WrittenReportFile
+} from "../reports/reportWriter.js";
+import {
+  buildWorkspaceState,
+  generateDecisionsMarkdown,
+  generateFindingsMarkdown,
+  generateTasksMarkdown,
+  generateTicketMarkdown,
+  type ProjectWorkspaceState
+} from "../reports/workspaceDocs.js";
 import { RecipeCache } from "../recipes/recipeCache.js";
 import type { RecipeSource } from "../recipes/recipeSource.js";
-import { resolveOutputPath } from "../utils/paths.js";
+import { exists, readFile } from "../utils/fs.js";
 import { handleRecommendRecipes } from "./recommendRecipes.js";
 import type { GenerateReportInput } from "./schemas.js";
 
@@ -23,9 +37,30 @@ export interface GenerateReportDeps {
   source?: RecipeSource;
 }
 
+async function readExistingText(filePath: string): Promise<string | null> {
+  if (!(await exists(filePath))) {
+    return null;
+  }
+  return readFile(filePath);
+}
+
+async function readPreviousState(statePath: string): Promise<ProjectWorkspaceState | null> {
+  const raw = await readExistingText(statePath);
+  if (!raw) {
+    return null;
+  }
+  try {
+    return JSON.parse(raw) as ProjectWorkspaceState;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Orchesrates analysis, recommendations, planning, and Markdown report
- * generation, then writes the files safely under <repoPath>/.migratemate.
+ * Orchestrates analysis, recommendations, planning, and Markdown report
+ * generation, then writes an incremental project workspace under <repoPath>/.migratemate.
+ * On overwrite=true, existing ticket statuses, decisions.md, and known-issues.md
+ * are preserved instead of erased.
  */
 export async function handleGenerateReport(
   input: GenerateReportInput,
@@ -38,7 +73,7 @@ export async function handleGenerateReport(
   const overwrite = input.overwrite ?? false;
 
   const analysis = await analyze(input.repoPath);
-  const outputPath = resolveOutputPath(analysis.repoPath, outputPathInput);
+  const outputPath = assertMigrateMateOutput(analysis.repoPath, outputPathInput);
 
   const recommendationResult = await handleRecommendRecipes(
     {
@@ -52,6 +87,12 @@ export async function handleGenerateReport(
   const recommendations = recommendationResult.recommendations;
   const plan = await generateMigrationPlan({ analysis, recommendations });
 
+  const previousState = overwrite ? await readPreviousState(path.join(outputPath, "state.json")) : null;
+  const existingKnownIssues = overwrite ? await readExistingText(path.join(outputPath, "known-issues.md")) : null;
+  const existingDecisions = overwrite ? await readExistingText(path.join(outputPath, "decisions.md")) : null;
+
+  const state = buildWorkspaceState(analysis, plan, recommendationResult.missingSkills, previousState);
+
   const files: ReportFileInput[] = [
     {
       path: "report.md",
@@ -62,7 +103,24 @@ export async function handleGenerateReport(
       type: "report"
     },
     { path: "migration-plan.md", content: generateMigrationPlanMarkdown(plan), type: "migration-plan" },
-    { path: "known-issues.md", content: generateKnownIssuesMarkdown(), type: "known-issues" }
+    {
+      path: "findings.md",
+      content: generateFindingsMarkdown(analysis, state.findings, state.metricDeltas),
+      type: "findings"
+    },
+    {
+      path: "known-issues.md",
+      content: existingKnownIssues ?? generateKnownIssuesMarkdown(state.findings),
+      type: "known-issues"
+    },
+    { path: "tasks.md", content: generateTasksMarkdown(state), type: "tasks" },
+    ...state.tickets.map((ticket) => ({
+      path: ticket.path,
+      content: generateTicketMarkdown(ticket, state.preconditions),
+      type: "tickets" as const
+    })),
+    { path: "decisions.md", content: existingDecisions ?? generateDecisionsMarkdown(state), type: "decisions" },
+    { path: "state.json", content: JSON.stringify(state, null, 2) + "\n", type: "state" }
   ];
   if (includeRecipes) {
     files.push({

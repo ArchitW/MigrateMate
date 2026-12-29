@@ -28,6 +28,40 @@ export interface RecommendRecipesDeps {
   source?: RecipeSource;
 }
 
+async function loadEcosystemIndex(
+  ecosystem: Ecosystem,
+  cache: RecipeCache,
+  source: RecipeSource | undefined,
+  refreshRecipes: boolean,
+  warnings: string[]
+): Promise<RecipeIndex> {
+  try {
+    return await loadRecipeIndex(ecosystem, cache);
+  } catch (error) {
+    if (!(isMigrateMateError(error) && error.code === ERROR_CODES.RECIPE_INDEX_NOT_FOUND)) {
+      throw error;
+    }
+    if (refreshRecipes) {
+      return createEmptyIndex(ecosystem);
+    }
+    try {
+      await handleRefreshRecipes({ ecosystem, force: false }, { cache, source });
+      return await loadRecipeIndex(ecosystem, cache);
+    } catch (refreshError) {
+      const bundled = !source ? loadBundledRecipeIndex(ecosystem) : null;
+      if (bundled) {
+        return bundled;
+      }
+      warnings.push(
+        `No recipe index is available for ${ecosystem}: ${
+          refreshError instanceof Error ? refreshError.message : String(refreshError)
+        }`
+      );
+      return createEmptyIndex(ecosystem);
+    }
+  }
+}
+
 /**
  * Analyzes a repository of any language and returns prioritized recipe
  * recommendations from every detected ecosystem index. When an ecosystem has
@@ -56,33 +90,23 @@ export async function handleRecommendRecipes(
 
   const indexes: RecipeIndex[] = [];
   for (const ecosystem of ecosystems) {
-    let index: RecipeIndex | null = null;
+    indexes.push(await loadEcosystemIndex(ecosystem, cache, deps.source, input.refreshRecipes, warnings));
+  }
+
+  if (!input.ecosystem && !deps.source && !ecosystems.includes("general")) {
+    let generalIndex: RecipeIndex | null = null;
     try {
-      index = await loadRecipeIndex(ecosystem, cache);
+      generalIndex = await loadRecipeIndex("general", cache);
     } catch (error) {
       if (isMigrateMateError(error) && error.code === ERROR_CODES.RECIPE_INDEX_NOT_FOUND) {
-        if (!input.refreshRecipes) {
-          try {
-            await handleRefreshRecipes({ ecosystem, force: false }, { cache, source: deps.source });
-            index = await loadRecipeIndex(ecosystem, cache);
-          } catch (refreshError) {
-            const bundled = !deps.source ? loadBundledRecipeIndex(ecosystem) : null;
-            if (bundled) {
-              index = bundled;
-            } else {
-              warnings.push(
-                `No recipe index is available for ${ecosystem}: ${
-                  refreshError instanceof Error ? refreshError.message : String(refreshError)
-                }`
-              );
-            }
-          }
-        }
+        generalIndex = loadBundledRecipeIndex("general");
       } else {
         throw error;
       }
     }
-    indexes.push(index ?? createEmptyIndex(ecosystem));
+    if (generalIndex) {
+      indexes.push(generalIndex);
+    }
   }
 
   const recommendations: RecipeRecommendation[] = [];

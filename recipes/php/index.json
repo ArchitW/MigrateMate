@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "0.1",
+  "ecosystem": "php",
+  "generatedAt": "2026-12-29T18:15:00.000Z",
+  "source": {
+    "name": "official",
+    "repo": "ArchitW/MigrateMate",
+    "branch": "main",
+    "basePath": "recipes"
+  },
+  "recipes": [
+    {
+      "id": "php-pdo-prepared-statements",
+      "title": "Replace Concatenated PHP SQL Queries with Prepared Statements",
+      "description": "Eliminate SQL injection by migrating concatenated queries to PDO prepared statements behind a testable database wrapper.",
+      "path": "recipes/php/security/php-pdo-prepared-statements.md",
+      "category": "security",
+      "risk": "critical",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["php", "security", "sql-injection", "pdo"],
+      "applicability": { "files": ["composer.json"], "indicators": ["php", "composer"] }
+    },
+    {
+      "id": "php-password-hashing-and-auth",
+      "title": "Secure PHP Authentication Redirects and Password Storage",
+      "description": "Enforce exit after auth redirects, remove hardcoded passwords, and migrate plaintext comparisons to password_hash and password_verify.",
+      "path": "recipes/php/security/php-password-hashing-and-auth.md",
+      "category": "security",
+      "risk": "critical",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["php", "security", "authentication", "passwords"],
+      "applicability": { "files": ["composer.json"], "indicators": ["php", "composer"] }
+    },
+    {
+      "id": "php-legacy-to-8x-runtime",
+      "title": "Audit and Upgrade Legacy PHP 5.x/7.x Toward PHP 8.x",
+      "description": "Assess legacy PHP syntax, Composer version constraints, removed functions, and runtime extensions for PHP 8.x migration.",
+      "path": "recipes/php/runtime/php-legacy-to-8x-runtime.md",
+      "category": "runtime",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["php", "runtime", "composer"],
+      "source": { "name": "php", "versionRange": "<8.0" },
+      "target": { "name": "php", "versionRange": "8.x" },
+      "applicability": { "files": ["composer.json"], "indicators": ["php"] }
+    },
+    {
+      "id": "php-output-escaping-and-xss",
+      "title": "Escape Untrusted Output to Prevent XSS in Legacy PHP",
+      "description": "Sanitize dynamic HTML, attribute, and query outputs with htmlspecialchars and remove error suppression on template variables.",
+      "path": "recipes/php/security/php-output-escaping-and-xss.md",
+      "category": "security",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["php", "security", "xss", "escaping"],
+      "applicability": { "files": ["composer.json"], "indicators": ["php", "composer"] }
+    },
+    {
+      "id": "php-composer-vendor-cleanup",
+      "title": "Consolidate Composer Dependencies and Clean Vendored Copies",
+      "description": "Remove duplicated vendor archives, stale mailer copies, debug error logs, and backup PHP files in favor of managed Composer dependencies.",
+      "path": "recipes/php/build-tool/php-composer-vendor-cleanup.md",
+      "category": "build-tool",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": false,
+      "tags": ["php", "composer", "cleanup"],
+      "applicability": { "files": ["composer.json"], "indicators": ["php", "composer"] }
+    }
+  ]
+}

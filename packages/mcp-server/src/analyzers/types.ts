@@ -63,6 +63,30 @@ export interface RepositorySummary {
   migrationReadiness: MigrationReadiness;
 }
 
+export interface MetricSample {
+  file: string;
+  line: number;
+  detail: string;
+}
+
+export interface CodeMetricEntry {
+  count: number;
+  files: number;
+  samples: MetricSample[];
+}
+
+export interface CodeMetrics {
+  scannedFiles: number;
+  testFiles: number;
+  sqlConcatenation: CodeMetricEntry;
+  unguardedRedirects: CodeMetricEntry;
+  hardcodedSecrets: CodeMetricEntry;
+  xssSinks: CodeMetricEntry;
+  deprecatedRuntimeApis: CodeMetricEntry;
+  errorSuppression: CodeMetricEntry;
+  webrootClutter: CodeMetricEntry;
+}
+
 export interface RepositoryAnalysis {
   repoPath: string;
   /** Primary detected ecosystem. */
@@ -89,6 +113,7 @@ export interface RepositoryAnalysis {
   buildTools: string[];
   ci: CiAnalysis;
   docker: DockerAnalysis;
+  metrics?: CodeMetrics;
   risks: RepositoryRisk[];
   summary: RepositorySummary;
   warnings?: string[];
