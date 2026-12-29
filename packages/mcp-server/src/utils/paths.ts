@@ -1,9 +1,39 @@
+import { existsSync, lstatSync, readlinkSync, realpathSync } from "node:fs";
 import { stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { ERROR_CODES, MigrateMateError } from "./errors.js";
 
 const CACHE_DIR_ENV = "MIGRATEMATE_CACHE_DIR";
+
+function resolveRealOrLexical(targetPath: string): string {
+  const normalized = path.resolve(targetPath);
+  let current = normalized;
+  const suffix: string[] = [];
+
+  while (!existsSync(current)) {
+    try {
+      const linkStats = lstatSync(current);
+      if (linkStats.isSymbolicLink()) {
+        const linkTarget = readlinkSync(current);
+        const resolvedLink = path.resolve(path.dirname(current), linkTarget);
+        const realLink = resolveRealOrLexical(resolvedLink);
+        return suffix.length > 0 ? path.join(realLink, ...suffix) : realLink;
+      }
+    } catch {
+      // Continue walking up if lstat fails.
+    }
+    const parent = path.dirname(current);
+    if (parent === current) {
+      return normalized;
+    }
+    suffix.unshift(path.basename(current));
+    current = parent;
+  }
+
+  const realBase = realpathSync(current);
+  return suffix.length > 0 ? path.join(realBase, ...suffix) : realBase;
+}
 
 /**
  * Expands a leading "~" to the home directory and returns an absolute path.
@@ -30,9 +60,12 @@ export function getCacheRoot(): string {
 
 /**
  * Returns true when targetPath resolves to baseDir or a descendant of baseDir.
+ * Existing ancestors and symlinks are resolved before comparing.
  */
 export function isPathSafe(targetPath: string, baseDir: string): boolean {
-  const relative = path.relative(normalizePath(baseDir), normalizePath(targetPath));
+  const realBase = resolveRealOrLexical(normalizePath(baseDir));
+  const realTarget = resolveRealOrLexical(normalizePath(targetPath));
+  const relative = path.relative(realBase, realTarget);
   return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
 }
 
@@ -85,7 +118,9 @@ export function resolveCachePath(...segments: string[]): string {
 export function resolveOutputPath(repoPath: string, outputPath: string): string {
   const root = normalizePath(repoPath);
   const target = path.resolve(root, outputPath);
-  if (target === root || !isPathSafe(target, root)) {
+  const realRoot = resolveRealOrLexical(root);
+  const realTarget = resolveRealOrLexical(target);
+  if (realTarget === realRoot || !isPathSafe(target, root)) {
     throw new MigrateMateError(ERROR_CODES.REPORT_PATH_UNSAFE, "Output path must stay inside the repository.", {
       repoPath,
       outputPath

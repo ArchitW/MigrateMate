@@ -16,6 +16,23 @@ export type GitRunner = (
   options?: { cwd?: string }
 ) => Promise<{ stdout: string; stderr: string }>;
 
+const GIT_REF_REGEX = /^(?!-)(?!.*\.\.)[A-Za-z0-9._/-]+$/;
+
+function assertSafeBranch(value: string, label: string): void {
+  if (!GIT_REF_REGEX.test(value)) {
+    throw new MigrateMateError(ERROR_CODES.INVALID_INPUT, `Invalid ${label}: "${value}".`, { [label]: value });
+  }
+}
+
+function httpsAuthHeader(token: string): string {
+  const encoded = Buffer.from(`x-access-token:${token}`).toString("base64");
+  return `http.https://github.com/.extraheader=AUTHORIZATION: basic ${encoded}`;
+}
+
+function scrubAuth(text: string): string {
+  return text.replace(/AUTHORIZATION:\s*basic\s+[A-Za-z0-9+/=]+/gi, "AUTHORIZATION: basic [REDACTED]");
+}
+
 /**
  * Runs git with argument arrays only (no shell). GIT_TERMINAL_PROMPT=0 makes
  * an auth failure return an error instead of a prompt.
@@ -33,13 +50,15 @@ export async function defaultGitRunner(
     return { stdout: result.stdout, stderr: result.stderr };
   } catch (error) {
     const failure = error as { stdout?: string; stderr?: string; message?: string; code?: number | string };
+    const step = args.find((arg, idx) => !arg.startsWith("-") && (idx === 0 || args[idx - 1] !== "-c")) ?? args[0] ?? "";
+    const rawDetails = (failure.stderr ?? "").trim().slice(0, 1000) || failure.message || "";
     throw new MigrateMateError(
       ERROR_CODES.GIT_COMMAND_FAILED,
-      `Git command failed: git ${args[0] ?? ""}`,
+      `Git command failed: git ${step}`,
       {
-        step: args[0],
+        step,
         exitCode: failure.code,
-        stderr: (failure.stderr ?? "").trim().slice(0, 1000) || failure.message
+        stderr: scrubAuth(rawDetails)
       }
     );
   }
@@ -69,6 +88,7 @@ async function resolveAuthor(git: GitRunner, cwd: string): Promise<{ name: strin
 
 export interface CreateSkillPullRequestOptions {
   repo: string;
+  headRepo?: string;
   baseBranch: string;
   branchName: string;
   ecosystem: Ecosystem;
@@ -86,6 +106,7 @@ export interface CreateSkillPullRequestOptions {
 
 export interface CreateSkillPullRequestResult {
   repo: string;
+  headRepo?: string;
   branch: string;
   baseBranch: string;
   commitSha: string;
@@ -97,29 +118,58 @@ export interface CreateSkillPullRequestResult {
 
 /**
  * Clones the skill repository, adds the skill file, updates the recipe index,
- * commits on a new branch, pushes the branch, and creates a pull request with
- * the GitHub REST API when a token exists. The temporary clone is always
- * removed.
+ * commits on a new branch, pushes the branch (over SSH or HTTPS fallback with
+ * GITHUB_TOKEN), and creates a pull request with the GitHub REST API when a
+ * token exists. The temporary clone is always removed.
  */
 export async function createSkillPullRequest(
   options: CreateSkillPullRequestOptions
 ): Promise<CreateSkillPullRequestResult> {
+  assertSafeBranch(options.baseBranch, "baseBranch");
+  assertSafeBranch(options.branchName, "branchName");
+
   const git = options.git ?? defaultGitRunner;
   const fetchImpl = options.fetch ?? fetch;
+  const token = options.token !== undefined ? options.token : (process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN ?? "");
+  const pushRepo = options.headRepo ?? options.repo;
+  const isFork = pushRepo !== options.repo;
+  const headOwner = pushRepo.split("/")[0] ?? "";
+  const prHead = isFork ? `${headOwner}:${options.branchName}` : options.branchName;
   const tempDir = await mkdtemp(path.join(os.tmpdir(), "migratemate-skill-pr-"));
   const files = [options.recipePath, options.indexPath];
-  const compareUrl = `https://github.com/${options.repo}/compare/${options.baseBranch}...${options.branchName}?expand=1`;
+  const compareUrl = isFork
+    ? `https://github.com/${options.repo}/compare/${options.baseBranch}...${headOwner}:${options.branchName}?expand=1`
+    : `https://github.com/${options.repo}/compare/${options.baseBranch}...${options.branchName}?expand=1`;
 
+  let clonedViaHttps = false;
   try {
-    await git([
-      "clone",
-      "--depth",
-      "1",
-      "--branch",
-      options.baseBranch,
-      `git@github.com:${options.repo}.git`,
-      tempDir
-    ]);
+    try {
+      await git([
+        "clone",
+        "--depth",
+        "1",
+        "--branch",
+        options.baseBranch,
+        `git@github.com:${options.repo}.git`,
+        tempDir
+      ]);
+    } catch (sshError) {
+      if (!token) {
+        throw sshError;
+      }
+      await git([
+        "-c",
+        httpsAuthHeader(token),
+        "clone",
+        "--depth",
+        "1",
+        "--branch",
+        options.baseBranch,
+        `https://github.com/${options.repo}.git`,
+        tempDir
+      ]);
+      clonedViaHttps = true;
+    }
     await git(["checkout", "-b", options.branchName], { cwd: tempDir });
 
     const indexFile = path.join(tempDir, ...options.indexPath.split("/"));
@@ -174,24 +224,37 @@ export async function createSkillPullRequest(
     );
     const commitSha = (await git(["rev-parse", "HEAD"], { cwd: tempDir })).stdout.trim();
 
+    const sshTarget = isFork ? `git@github.com:${pushRepo}.git` : "origin";
+    const httpsTarget = `https://github.com/${pushRepo}.git`;
     try {
-      await git(["push", "-u", "origin", options.branchName], { cwd: tempDir });
+      if (clonedViaHttps && token) {
+        await git(["-c", httpsAuthHeader(token), "push", "-u", httpsTarget, options.branchName], { cwd: tempDir });
+      } else {
+        try {
+          await git(["push", "-u", sshTarget, options.branchName], { cwd: tempDir });
+        } catch (sshPushError) {
+          if (!isFork || !token) {
+            throw sshPushError;
+          }
+          await git(["-c", httpsAuthHeader(token), "push", "-u", httpsTarget, options.branchName], { cwd: tempDir });
+        }
+      }
     } catch (error) {
       throw new MigrateMateError(
         ERROR_CODES.SKILL_PUSH_FAILED,
-        `Could not push branch "${options.branchName}" to ${options.repo}.`,
+        `Could not push branch "${options.branchName}" to ${pushRepo}.`,
         {
-          repo: options.repo,
+          repo: pushRepo,
           branch: options.branchName,
-          reason: error instanceof Error ? error.message : String(error)
+          reason: scrubAuth(error instanceof Error ? error.message : String(error))
         }
       );
     }
 
-    const token = options.token !== undefined ? options.token : (process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN ?? "");
     if (!token) {
       return {
         repo: options.repo,
+        ...(isFork ? { headRepo: pushRepo } : {}),
         branch: options.branchName,
         baseBranch: options.baseBranch,
         commitSha,
@@ -215,7 +278,7 @@ export async function createSkillPullRequest(
         },
         body: JSON.stringify({
           title: options.title,
-          head: options.branchName,
+          head: prHead,
           base: options.baseBranch,
           body: options.body
         })
@@ -266,6 +329,7 @@ export async function createSkillPullRequest(
     }
     return {
       repo: options.repo,
+      ...(isFork ? { headRepo: pushRepo } : {}),
       branch: options.branchName,
       baseBranch: options.baseBranch,
       commitSha,

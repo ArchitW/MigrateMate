@@ -14,6 +14,13 @@ describe("buildRawGitHubUrl", () => {
       "https://raw.githubusercontent.com/owner/repo/main/recipes/javascript/index.json"
     );
   });
+
+  it("rejects invalid repo, branch, or traversal path", () => {
+    expect(() => buildRawGitHubUrl("bad-repo", "main", "recipes/index.json")).toThrow(MigrateMateError);
+    expect(() => buildRawGitHubUrl("owner/repo", "../main", "recipes/index.json")).toThrow(MigrateMateError);
+    expect(() => buildRawGitHubUrl("owner/repo", "main", "recipes/../../secret")).toThrow(MigrateMateError);
+    expect(() => buildRawGitHubUrl("owner/repo", "main", "recipes/index.json?raw=1")).toThrow(MigrateMateError);
+  });
 });
 
 describe("GitHubRecipeSource", () => {
