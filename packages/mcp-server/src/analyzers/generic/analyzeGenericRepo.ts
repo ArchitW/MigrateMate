@@ -18,7 +18,7 @@ const LANGUAGE_FOR_ECOSYSTEM: Record<Ecosystem, string[]> = {
   python: ["python"],
   java: ["java"],
   php: ["php"],
-  dotnet: ["csharp"],
+  dotnet: ["csharp", "vb", "fsharp"],
   ruby: ["ruby"],
   go: ["go"],
   rust: ["rust"],
@@ -31,13 +31,26 @@ const ECOSYSTEM_FOR_LANGUAGE: Record<string, Ecosystem> = {
   typescript: "javascript",
   python: "python",
   java: "java",
+  kotlin: "java",
+  scala: "java",
   php: "php",
   csharp: "dotnet",
+  vb: "dotnet",
+  fsharp: "dotnet",
   ruby: "ruby",
   go: "go",
   rust: "rust",
   sql: "database"
 };
+
+function mergeSignalDependencies(target: Record<string, string>, incoming: Record<string, string>): void {
+  for (const [name, version] of Object.entries(incoming)) {
+    const existing = target[name];
+    if (existing === undefined || (existing === "*" && version !== "*")) {
+      target[name] = version;
+    }
+  }
+}
 
 function unique<T>(items: T[]): T[] {
   return [...new Set(items)];
@@ -70,8 +83,10 @@ export async function buildGenericAnalysis(
   }
   const primary = ecosystems[0] ?? "general";
   const languages = unique([
-    ...ecosystems.flatMap((ecosystem) => LANGUAGE_FOR_ECOSYSTEM[ecosystem]),
-    ...detectedLanguages
+    ...detectedLanguages,
+    ...ecosystems.flatMap((ecosystem) =>
+      detectedLanguages.length > 0 && ecosystem === "dotnet" ? [] : LANGUAGE_FOR_ECOSYSTEM[ecosystem]
+    )
   ]);
 
   const dependencies: Record<string, string> = {};
@@ -80,8 +95,8 @@ export async function buildGenericAnalysis(
   const runtimeSources: string[] = [];
   const lockfiles: string[] = [];
   for (const signal of signals) {
-    Object.assign(dependencies, signal.dependencies);
-    Object.assign(devDependencies, signal.devDependencies);
+    mergeSignalDependencies(dependencies, signal.dependencies);
+    mergeSignalDependencies(devDependencies, signal.devDependencies);
     for (const [runtime, version] of Object.entries(signal.runtimeVersions)) {
       if (!(runtime in versions)) {
         versions[runtime] = version;
@@ -100,7 +115,8 @@ export async function buildGenericAnalysis(
   }
 
   const allDependencies = { ...dependencies, ...devDependencies };
-  const testing = await detectGenericTests(repoPath, allDependencies);
+  const manifests = unique(signals.map((signal) => signal.manifest));
+  const testing = await detectGenericTests(repoPath, allDependencies, manifests);
   const buildTools = detectGenericBuildTools(signals, allDependencies);
   const ci = await detectGenericCi(repoPath);
   const docker = await detectGenericDocker(repoPath);
@@ -132,7 +148,6 @@ export async function buildGenericAnalysis(
   const summary = summarizeRisks(risks, testing);
   const packageManager = signals.find((signal) => signal.packageManager)?.packageManager ?? "unknown";
   const projectName = signals.find((signal) => signal.projectName)?.projectName;
-  const manifests = unique(signals.map((signal) => signal.manifest));
 
   return {
     repoPath,

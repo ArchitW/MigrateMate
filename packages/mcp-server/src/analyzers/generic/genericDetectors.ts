@@ -14,11 +14,31 @@ const LANGUAGE_BY_EXTENSION: Record<string, string> = {
   ".tsx": "typescript",
   ".py": "python",
   ".java": "java",
+  ".kt": "kotlin",
+  ".kts": "kotlin",
+  ".scala": "scala",
   ".php": "php",
   ".cs": "csharp",
+  ".vb": "vb",
+  ".fs": "fsharp",
+  ".fsx": "fsharp",
   ".rb": "ruby",
   ".go": "go",
   ".rs": "rust",
+  ".swift": "swift",
+  ".dart": "dart",
+  ".c": "c",
+  ".h": "c",
+  ".cpp": "cpp",
+  ".cc": "cpp",
+  ".cxx": "cpp",
+  ".hpp": "cpp",
+  ".clj": "clojure",
+  ".cljs": "clojure",
+  ".ex": "elixir",
+  ".exs": "elixir",
+  ".zig": "zig",
+  ".hs": "haskell",
   ".sql": "sql",
   ".sh": "shell",
   ".bash": "shell"
@@ -53,7 +73,15 @@ const TEST_FILE_PATTERNS = [
   "**/*Test.php",
   "**/*Test.java",
   "**/*Tests.java",
-  "**/*Tests.cs",
+  "**/*Test.kt",
+  "**/*Tests.kt",
+  "**/*Test.scala",
+  "**/*Spec.scala",
+  "**/*Test*.cs",
+  "**/*Test*.vb",
+  "**/*Test*.fs",
+  "**/*_test.dart",
+  "**/*Tests.swift",
   "**/spec/**",
   "**/*_spec.rb",
   "**/*_test.go"
@@ -69,9 +97,15 @@ const TEST_FRAMEWORK_DEPENDENCIES: Record<string, string> = {
   playwright: "playwright",
   pytest: "pytest",
   "pytest-cov": "pytest",
+  behave: "behave",
   "phpunit/phpunit": "phpunit",
   "junit:junit": "junit",
   "org.junit.jupiter:junit-jupiter": "junit",
+  "io.cucumber:cucumber-java": "cucumber",
+  cucumber: "cucumber",
+  kotest: "kotest",
+  spock: "spock",
+  testng: "testng",
   mockito: "mockito",
   xunit: "xunit",
   nunit: "nunit",
@@ -80,7 +114,8 @@ const TEST_FRAMEWORK_DEPENDENCIES: Record<string, string> = {
   rspec: "rspec",
   minitest: "minitest",
   capybara: "capybara",
-  "github.com/stretchr/testify": "testify"
+  "github.com/stretchr/testify": "testify",
+  "github.com/cucumber/godog": "godog"
 };
 
 const COVERAGE_DEPENDENCIES = new Set([
@@ -151,12 +186,16 @@ export async function detectRuntimeVersionFiles(repoPath: string): Promise<Recor
  */
 export async function detectGenericTests(
   repoPath: string,
-  allDependencies: Record<string, string>
+  allDependencies: Record<string, string>,
+  manifests: string[] = []
 ): Promise<TestAnalysis> {
   const frameworks = new Set<string>();
   const lowerNames = Object.keys(allDependencies).map((name) => name.toLowerCase());
   for (const [dependency, framework] of Object.entries(TEST_FRAMEWORK_DEPENDENCIES)) {
-    if (lowerNames.includes(dependency)) {
+    const matched = lowerNames.some(
+      (name) => name === dependency || name.startsWith(`${dependency}:`) || name.includes(`:${dependency}-`) || name.endsWith(`/${dependency}`)
+    );
+    if (matched) {
       frameworks.add(framework);
     }
   }
@@ -166,6 +205,14 @@ export async function detectGenericTests(
     const matches = await glob(pattern, { cwd: repoPath, maxDepth: 5, ignore: LANGUAGE_IGNORE });
     for (const match of matches) {
       fileSet.add(path.resolve(match));
+    }
+  }
+  const rustFiles = await glob("**/*.rs", { cwd: repoPath, maxDepth: 5, ignore: LANGUAGE_IGNORE });
+  for (const rustFile of rustFiles) {
+    const content = await readFile(rustFile);
+    if (/#\[cfg\(test\)\]/.test(content) || /#\[test\]/.test(content)) {
+      fileSet.add(path.resolve(rustFile));
+      frameworks.add("cargo test");
     }
   }
   if ([...fileSet].some((file) => file.endsWith("_test.go"))) {
@@ -180,6 +227,17 @@ export async function detectGenericTests(
       if (await exists(path.join(repoPath, file))) {
         coverageDetected = true;
         break;
+      }
+    }
+  }
+  if (!coverageDetected) {
+    for (const manifest of manifests) {
+      if (manifest.endsWith("build.gradle") || manifest.endsWith("build.gradle.kts") || manifest.endsWith("pom.xml")) {
+        const manifestPath = path.join(repoPath, manifest);
+        if ((await exists(manifestPath)) && /\bjacoco\b/i.test(await readFile(manifestPath))) {
+          coverageDetected = true;
+          break;
+        }
       }
     }
   }

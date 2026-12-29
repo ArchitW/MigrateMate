@@ -212,8 +212,14 @@ function parseTomlDependencySections(content: string): { deps: Record<string, st
   };
 }
 
-async function parsePackageJsonSignal(repoPath: string): Promise<ManifestSignal> {
-  const parsed = parseJson<Record<string, unknown>>(await readFile(path.join(repoPath, "package.json")));
+function relativePosix(root: string, filePath: string): string {
+  return path.relative(root, filePath).split(path.sep).join("/");
+}
+
+async function parsePackageJsonSignal(repoPath: string, manifestRel = "package.json"): Promise<ManifestSignal> {
+  const fullPath = path.join(repoPath, manifestRel);
+  const baseDir = path.dirname(fullPath);
+  const parsed = parseJson<Record<string, unknown>>(await readFile(fullPath));
   const dependencies = asStringRecord(parsed.dependencies);
   const devDependencies = asStringRecord(parsed.devDependencies);
   const lockfiles: string[] = [];
@@ -226,7 +232,7 @@ async function parsePackageJsonSignal(repoPath: string): Promise<ManifestSignal>
   ];
   for (const entry of managers) {
     for (const file of entry.files) {
-      if (await exists(path.join(repoPath, file))) {
+      if (await exists(path.join(baseDir, file))) {
         lockfiles.push(file);
         if (packageManager === "unknown") {
           packageManager = entry.pm;
@@ -239,7 +245,7 @@ async function parsePackageJsonSignal(repoPath: string): Promise<ManifestSignal>
   addFrameworks("javascript", { ...dependencies, ...devDependencies }, frameworks);
   return {
     ecosystem: "javascript",
-    manifest: "package.json",
+    manifest: manifestRel,
     ...(packageManager !== "unknown" ? { packageManager } : {}),
     dependencies,
     devDependencies,
@@ -250,8 +256,10 @@ async function parsePackageJsonSignal(repoPath: string): Promise<ManifestSignal>
   };
 }
 
-async function parseComposerSignal(repoPath: string): Promise<ManifestSignal> {
-  const parsed = parseJson<Record<string, unknown>>(await readFile(path.join(repoPath, "composer.json")));
+async function parseComposerSignal(repoPath: string, manifestRel = "composer.json"): Promise<ManifestSignal> {
+  const fullPath = path.join(repoPath, manifestRel);
+  const baseDir = path.dirname(fullPath);
+  const parsed = parseJson<Record<string, unknown>>(await readFile(fullPath));
   const rawRequire = asStringRecord(parsed.require);
   const rawDev = asStringRecord(parsed["require-dev"]);
   const dependencies: Record<string, string> = {};
@@ -273,27 +281,27 @@ async function parseComposerSignal(repoPath: string): Promise<ManifestSignal> {
   addFrameworks("php", { ...dependencies, ...devDependencies }, frameworks);
   return {
     ecosystem: "php",
-    manifest: "composer.json",
+    manifest: manifestRel,
     packageManager: "composer",
     dependencies,
     devDependencies,
     runtimeVersions,
     frameworks: [...frameworks],
-    lockfiles: (await exists(path.join(repoPath, "composer.lock"))) ? ["composer.lock"] : [],
+    lockfiles: (await exists(path.join(baseDir, "composer.lock"))) ? ["composer.lock"] : [],
     ...(typeof parsed.name === "string" ? { projectName: parsed.name } : {})
   };
 }
 
-async function parsePythonSignals(repoPath: string): Promise<ManifestSignal[]> {
+async function parsePythonSignalsForDir(repoPath: string, baseDir: string): Promise<ManifestSignal[]> {
   const signals: ManifestSignal[] = [];
-  const requirementsPath = path.join(repoPath, "requirements.txt");
+  const requirementsPath = path.join(baseDir, "requirements.txt");
   if (await exists(requirementsPath)) {
     const dependencies = parseRequirements(await readFile(requirementsPath));
     const frameworks = new Set<string>();
     addFrameworks("python", dependencies, frameworks);
     signals.push({
       ecosystem: "python",
-      manifest: "requirements.txt",
+      manifest: relativePosix(repoPath, requirementsPath),
       packageManager: "pip",
       dependencies,
       devDependencies: {},
@@ -302,7 +310,7 @@ async function parsePythonSignals(repoPath: string): Promise<ManifestSignal[]> {
       lockfiles: []
     });
   }
-  const pyprojectPath = path.join(repoPath, "pyproject.toml");
+  const pyprojectPath = path.join(baseDir, "pyproject.toml");
   if (await exists(pyprojectPath)) {
     const content = await readFile(pyprojectPath);
     const poetryDeps = parsePoetryDependencies(content);
@@ -316,10 +324,10 @@ async function parsePythonSignals(repoPath: string): Promise<ManifestSignal[]> {
     const dependencies = { ...arrayDeps, ...poetryDeps };
     const lockfiles: string[] = [];
     let packageManager: PackageManager = content.includes("[tool.poetry]") ? "poetry" : "pip";
-    if (await exists(path.join(repoPath, "poetry.lock"))) {
+    if (await exists(path.join(baseDir, "poetry.lock"))) {
       lockfiles.push("poetry.lock");
     }
-    if (await exists(path.join(repoPath, "uv.lock"))) {
+    if (await exists(path.join(baseDir, "uv.lock"))) {
       lockfiles.push("uv.lock");
       packageManager = "uv";
     }
@@ -327,7 +335,7 @@ async function parsePythonSignals(repoPath: string): Promise<ManifestSignal[]> {
     addFrameworks("python", dependencies, frameworks);
     signals.push({
       ecosystem: "python",
-      manifest: "pyproject.toml",
+      manifest: relativePosix(repoPath, pyprojectPath),
       packageManager,
       dependencies,
       devDependencies: {},
@@ -336,27 +344,27 @@ async function parsePythonSignals(repoPath: string): Promise<ManifestSignal[]> {
       lockfiles
     });
   }
-  const pipfilePath = path.join(repoPath, "Pipfile");
+  const pipfilePath = path.join(baseDir, "Pipfile");
   if (await exists(pipfilePath)) {
     const { deps, devDeps } = parsePipfile(await readFile(pipfilePath));
     const frameworks = new Set<string>();
     addFrameworks("python", { ...deps, ...devDeps }, frameworks);
     signals.push({
       ecosystem: "python",
-      manifest: "Pipfile",
+      manifest: relativePosix(repoPath, pipfilePath),
       packageManager: "pipenv",
       dependencies: deps,
       devDependencies: devDeps,
       runtimeVersions: {},
       frameworks: [...frameworks],
-      lockfiles: (await exists(path.join(repoPath, "Pipfile.lock"))) ? ["Pipfile.lock"] : []
+      lockfiles: (await exists(path.join(baseDir, "Pipfile.lock"))) ? ["Pipfile.lock"] : []
     });
   }
-  const setupPath = path.join(repoPath, "setup.py");
+  const setupPath = path.join(baseDir, "setup.py");
   if ((await exists(setupPath)) && signals.length === 0) {
     signals.push({
       ecosystem: "python",
-      manifest: "setup.py",
+      manifest: relativePosix(repoPath, setupPath),
       packageManager: "pip",
       dependencies: {},
       devDependencies: {},
@@ -368,18 +376,68 @@ async function parsePythonSignals(repoPath: string): Promise<ManifestSignal[]> {
   return signals;
 }
 
-async function parseJavaSignals(repoPath: string): Promise<ManifestSignal[]> {
+function parsePomProperties(content: string): Record<string, string> {
+  const properties: Record<string, string> = {};
+  const block = /<properties>([\s\S]*?)<\/properties>/.exec(content)?.[1];
+  if (!block) {
+    return properties;
+  }
+  for (const match of block.matchAll(/<([A-Za-z0-9_.-]+)>\s*([^<]+?)\s*<\/\1>/g)) {
+    if (match[1] && match[2]) {
+      properties[match[1]] = match[2].trim();
+    }
+  }
+  return properties;
+}
+
+function resolvePomVersion(raw: string | undefined, properties: Record<string, string>): string {
+  if (!raw) {
+    return "*";
+  }
+  const ref = /^\$\{([^}]+)\}$/.exec(raw.trim());
+  if (ref?.[1] && properties[ref[1]]) {
+    return properties[ref[1]] as string;
+  }
+  return raw;
+}
+
+function parseGradleManagedVersions(content: string): Record<string, string> {
+  const versions: Record<string, string> = {};
+  for (const match of content.matchAll(/dependencySet\s*\(\s*["']([^:"'\s]+):([^"'\s]+)["']\s*\)\s*\{([\s\S]*?)\}/g)) {
+    const group = match[1];
+    const version = match[2];
+    const body = match[3] ?? "";
+    if (!group || !version) {
+      continue;
+    }
+    for (const entry of body.matchAll(/entry\s*\(\s*["']([^"'\s]+)["']\s*\)/g)) {
+      if (entry[1]) {
+        versions[`${group}:${entry[1]}`] = version;
+      }
+    }
+  }
+  for (const match of content.matchAll(/dependency\s*\(\s*["']([^:"'\s]+):([^:"'\s]+):([^"'\s]+)["']\s*\)/g)) {
+    if (match[1] && match[2] && match[3]) {
+      versions[`${match[1]}:${match[2]}`] = match[3];
+    }
+  }
+  return versions;
+}
+
+async function parseJavaSignalsForDir(repoPath: string, baseDir: string): Promise<ManifestSignal[]> {
   const signals: ManifestSignal[] = [];
-  const pomPath = path.join(repoPath, "pom.xml");
+  const pomPath = path.join(baseDir, "pom.xml");
   if (await exists(pomPath)) {
     const content = await readFile(pomPath);
+    const properties = parsePomProperties(content);
     const dependencies: Record<string, string> = {};
     const devDependencies: Record<string, string> = {};
     for (const match of content.matchAll(/<dependency>([\s\S]*?)<\/dependency>/g)) {
       const block = match[1] ?? "";
       const artifact = /<artifactId>\s*([^<\s]+)\s*<\/artifactId>/.exec(block)?.[1];
       const group = /<groupId>\s*([^<\s]+)\s*<\/groupId>/.exec(block)?.[1];
-      const version = /<version>\s*([^<\s]+)\s*<\/version>/.exec(block)?.[1] ?? "*";
+      const rawVersion = /<version>\s*([^<\s]+)\s*<\/version>/.exec(block)?.[1];
+      const version = resolvePomVersion(rawVersion, properties);
       const scope = /<scope>\s*([^<\s]+)\s*<\/scope>/.exec(block)?.[1];
       if (artifact) {
         const name = group ? `${group}:${artifact}` : artifact;
@@ -398,7 +456,7 @@ async function parseJavaSignals(repoPath: string): Promise<ManifestSignal[]> {
     const projectName = /<artifactId>\s*([^<\s]+)\s*<\/artifactId>/.exec(content)?.[1];
     signals.push({
       ecosystem: "java",
-      manifest: "pom.xml",
+      manifest: relativePosix(repoPath, pomPath),
       packageManager: "maven",
       dependencies,
       devDependencies,
@@ -409,24 +467,24 @@ async function parseJavaSignals(repoPath: string): Promise<ManifestSignal[]> {
     });
   }
   for (const gradleFile of ["build.gradle", "build.gradle.kts"]) {
-    const gradlePath = path.join(repoPath, gradleFile);
+    const gradlePath = path.join(baseDir, gradleFile);
     if (!(await exists(gradlePath))) {
       continue;
     }
     const content = await readFile(gradlePath);
+    const managedVersions = parseGradleManagedVersions(content);
     const dependencies: Record<string, string> = {};
     const devDependencies: Record<string, string> = {};
     for (const match of content.matchAll(
-      /(implementation|api|compile|runtimeOnly|testImplementation|testCompile|androidTestImplementation)\s*\(?\s*['"]([^:'"\s]+):([^:'"\s]+)(?::([^'"\s]+))?['"]/g
+      /(implementation|api|compile|compileOnly|annotationProcessor|runtimeOnly|testImplementation|testCompile|testCompileOnly|testAnnotationProcessor|androidTestImplementation)\s*\(?\s*['"]([^:'"\s]+):([^:'"\s]+)(?::([^'"\s]+))?['"]/g
     )) {
       const config = match[1] ?? "";
       const group = match[2] ?? "";
       const artifact = match[3] ?? "";
-      const version = match[4] ?? "*";
+      const key = `${group}:${artifact}`;
+      const version = match[4] ?? managedVersions[key] ?? "*";
       if (group && artifact) {
-        (config.startsWith("test") || config.startsWith("androidTest") ? devDependencies : dependencies)[
-          `${group}:${artifact}`
-        ] = version;
+        (config.startsWith("test") || config.startsWith("androidTest") ? devDependencies : dependencies)[key] = version;
       }
     }
     const runtimeVersions: Record<string, string> = {};
@@ -440,7 +498,7 @@ async function parseJavaSignals(repoPath: string): Promise<ManifestSignal[]> {
     addFrameworks("java", { ...dependencies, ...devDependencies }, frameworks);
     signals.push({
       ecosystem: "java",
-      manifest: gradleFile,
+      manifest: relativePosix(repoPath, gradlePath),
       packageManager: "gradle",
       dependencies,
       devDependencies,
@@ -454,7 +512,7 @@ async function parseJavaSignals(repoPath: string): Promise<ManifestSignal[]> {
 }
 
 async function parseDotnetSignal(repoPath: string): Promise<ManifestSignal | null> {
-  const projectFiles = await glob("**/*.csproj", { cwd: repoPath, maxDepth: 4, ignore: SCAN_IGNORE });
+  const projectFiles = await glob("**/*.{csproj,fsproj,vbproj}", { cwd: repoPath, maxDepth: 4, ignore: SCAN_IGNORE });
   if (projectFiles.length === 0) {
     return null;
   }
@@ -465,7 +523,7 @@ async function parseDotnetSignal(repoPath: string): Promise<ManifestSignal | nul
   let aspNet = false;
   for (const file of projectFiles) {
     const content = await readFile(file);
-    projectName ??= path.basename(file, ".csproj");
+    projectName ??= path.basename(file).replace(/\.(csproj|fsproj|vbproj)$/i, "");
     if (/Microsoft\.NET\.Sdk\.Web/i.test(content)) {
       aspNet = true;
     }
@@ -501,11 +559,12 @@ async function parseDotnetSignal(repoPath: string): Promise<ManifestSignal | nul
   };
 }
 
-async function parseGemfileSignal(repoPath: string): Promise<ManifestSignal | null> {
-  const gemfilePath = path.join(repoPath, "Gemfile");
+async function parseGemfileSignal(repoPath: string, manifestRel = "Gemfile"): Promise<ManifestSignal | null> {
+  const gemfilePath = path.join(repoPath, manifestRel);
   if (!(await exists(gemfilePath))) {
     return null;
   }
+  const baseDir = path.dirname(gemfilePath);
   const content = await readFile(gemfilePath);
   const dependencies: Record<string, string> = {};
   const devDependencies: Record<string, string> = {};
@@ -526,7 +585,7 @@ async function parseGemfileSignal(repoPath: string): Promise<ManifestSignal | nu
   if (rubyDirective) {
     runtimeVersions.ruby = rubyDirective;
   }
-  const versionFile = path.join(repoPath, ".ruby-version");
+  const versionFile = path.join(baseDir, ".ruby-version");
   if (await exists(versionFile)) {
     const firstLine = (await readFile(versionFile)).split(/\r?\n/).find((line) => line.trim().length > 0)?.trim();
     if (firstLine) {
@@ -537,21 +596,22 @@ async function parseGemfileSignal(repoPath: string): Promise<ManifestSignal | nu
   addFrameworks("ruby", { ...dependencies, ...devDependencies }, frameworks);
   return {
     ecosystem: "ruby",
-    manifest: "Gemfile",
+    manifest: manifestRel,
     packageManager: "bundler",
     dependencies,
     devDependencies,
     runtimeVersions,
     frameworks: [...frameworks],
-    lockfiles: (await exists(path.join(repoPath, "Gemfile.lock"))) ? ["Gemfile.lock"] : []
+    lockfiles: (await exists(path.join(baseDir, "Gemfile.lock"))) ? ["Gemfile.lock"] : []
   };
 }
 
-async function parseGoModSignal(repoPath: string): Promise<ManifestSignal | null> {
-  const goModPath = path.join(repoPath, "go.mod");
+async function parseGoModSignal(repoPath: string, manifestRel = "go.mod"): Promise<ManifestSignal | null> {
+  const goModPath = path.join(repoPath, manifestRel);
   if (!(await exists(goModPath))) {
     return null;
   }
+  const baseDir = path.dirname(goModPath);
   const content = await readFile(goModPath);
   const dependencies: Record<string, string> = {};
   for (const block of content.matchAll(/require\s*\(([\s\S]*?)\)/g)) {
@@ -579,22 +639,23 @@ async function parseGoModSignal(repoPath: string): Promise<ManifestSignal | null
   addFrameworks("go", dependencies, frameworks);
   return {
     ecosystem: "go",
-    manifest: "go.mod",
+    manifest: manifestRel,
     packageManager: "go",
     dependencies,
     devDependencies: {},
     runtimeVersions,
     frameworks: [...frameworks],
-    lockfiles: (await exists(path.join(repoPath, "go.sum"))) ? ["go.sum"] : [],
+    lockfiles: (await exists(path.join(baseDir, "go.sum"))) ? ["go.sum"] : [],
     ...(moduleName ? { projectName: moduleName } : {})
   };
 }
 
-async function parseCargoSignal(repoPath: string): Promise<ManifestSignal | null> {
-  const cargoPath = path.join(repoPath, "Cargo.toml");
+async function parseCargoSignal(repoPath: string, manifestRel = "Cargo.toml"): Promise<ManifestSignal | null> {
+  const cargoPath = path.join(repoPath, manifestRel);
   if (!(await exists(cargoPath))) {
     return null;
   }
+  const baseDir = path.dirname(cargoPath);
   const parsed = parseTomlDependencySections(await readFile(cargoPath));
   const runtimeVersions: Record<string, string> = {};
   if (parsed.rustVersion) {
@@ -604,47 +665,77 @@ async function parseCargoSignal(repoPath: string): Promise<ManifestSignal | null
   addFrameworks("rust", { ...parsed.deps, ...parsed.devDeps }, frameworks);
   return {
     ecosystem: "rust",
-    manifest: "Cargo.toml",
+    manifest: manifestRel,
     packageManager: "cargo",
     dependencies: parsed.deps,
     devDependencies: parsed.devDeps,
     runtimeVersions,
     frameworks: [...frameworks],
-    lockfiles: (await exists(path.join(repoPath, "Cargo.lock"))) ? ["Cargo.lock"] : [],
+    lockfiles: (await exists(path.join(baseDir, "Cargo.lock"))) ? ["Cargo.lock"] : [],
     ...(parsed.name ? { projectName: parsed.name } : {})
   };
 }
 
 /**
- * Detects all project manifest files in a repository and extracts dependency,
- * runtime, framework, and package manager signals. Any combination of
- * ecosystems may be returned.
+ * Detects all project manifest files in a repository (at root or in nested
+ * subprojects up to depth 3) and extracts dependency, runtime, framework, and
+ * package manager signals.
  */
 export async function detectManifests(repoPath: string): Promise<ManifestSignal[]> {
   const signals: ManifestSignal[] = [];
-  if (await exists(path.join(repoPath, "package.json"))) {
-    signals.push(await parsePackageJsonSignal(repoPath));
+
+  for (const file of await glob("**/package.json", { cwd: repoPath, maxDepth: 3, ignore: SCAN_IGNORE })) {
+    signals.push(await parsePackageJsonSignal(repoPath, relativePosix(repoPath, file)));
   }
-  if (await exists(path.join(repoPath, "composer.json"))) {
-    signals.push(await parseComposerSignal(repoPath));
+  for (const file of await glob("**/composer.json", { cwd: repoPath, maxDepth: 3, ignore: SCAN_IGNORE })) {
+    signals.push(await parseComposerSignal(repoPath, relativePosix(repoPath, file)));
   }
-  signals.push(...(await parsePythonSignals(repoPath)));
-  signals.push(...(await parseJavaSignals(repoPath)));
+
+  const pyDirs = new Set<string>();
+  for (const file of await glob("**/{requirements.txt,pyproject.toml,Pipfile,setup.py}", {
+    cwd: repoPath,
+    maxDepth: 3,
+    ignore: SCAN_IGNORE
+  })) {
+    pyDirs.add(path.dirname(file));
+  }
+  for (const dir of [...pyDirs].sort()) {
+    signals.push(...(await parsePythonSignalsForDir(repoPath, dir)));
+  }
+
+  const javaDirs = new Set<string>();
+  for (const file of await glob("**/{pom.xml,build.gradle,build.gradle.kts}", {
+    cwd: repoPath,
+    maxDepth: 3,
+    ignore: SCAN_IGNORE
+  })) {
+    javaDirs.add(path.dirname(file));
+  }
+  for (const dir of [...javaDirs].sort()) {
+    signals.push(...(await parseJavaSignalsForDir(repoPath, dir)));
+  }
+
   const dotnet = await parseDotnetSignal(repoPath);
   if (dotnet) {
     signals.push(dotnet);
   }
-  const ruby = await parseGemfileSignal(repoPath);
-  if (ruby) {
-    signals.push(ruby);
+  for (const file of await glob("**/Gemfile", { cwd: repoPath, maxDepth: 3, ignore: SCAN_IGNORE })) {
+    const ruby = await parseGemfileSignal(repoPath, relativePosix(repoPath, file));
+    if (ruby) {
+      signals.push(ruby);
+    }
   }
-  const go = await parseGoModSignal(repoPath);
-  if (go) {
-    signals.push(go);
+  for (const file of await glob("**/go.mod", { cwd: repoPath, maxDepth: 3, ignore: SCAN_IGNORE })) {
+    const go = await parseGoModSignal(repoPath, relativePosix(repoPath, file));
+    if (go) {
+      signals.push(go);
+    }
   }
-  const rust = await parseCargoSignal(repoPath);
-  if (rust) {
-    signals.push(rust);
+  for (const file of await glob("**/Cargo.toml", { cwd: repoPath, maxDepth: 3, ignore: SCAN_IGNORE })) {
+    const rust = await parseCargoSignal(repoPath, relativePosix(repoPath, file));
+    if (rust) {
+      signals.push(rust);
+    }
   }
   return signals;
 }
