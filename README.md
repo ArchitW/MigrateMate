@@ -4,28 +4,50 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests](https://github.com/ArchitW/MigrateMate/actions/workflows/ci.yml/badge.svg)](https://github.com/ArchitW/MigrateMate/actions/workflows/ci.yml)
 
-MigrateMate is an open-source MCP server that helps developers safely migrate legacy codebases.
+MigrateMate is an open-source MCP server for incremental, evidence-driven legacy codebase modernization.
 
-It analyzes your repository in any language, detects the stack, downloads community-maintained migration recipes, and generates a safe incremental migration plan.
+It analyzes repositories across ecosystems, measures code risks and metric deltas, mines Git hotspots, maps internal file dependencies, recommends test seams and out-of-the-box skills, and maintains a resumable migration workspace.
 
 ## Features
 
-- Analyze repositories in any language: JavaScript, TypeScript, Python, Java, PHP, .NET, Ruby, Go, Rust, and more
-- Detect manifests, dependencies, package managers, frameworks, test tools, CI, and Docker setup
-- Download migration recipes from GitHub
-- Recommend recipes based on your codebase
-- Generate migration readiness reports
-- Create safe step-by-step migration plans
-- Find dependencies with no skill yet and draft new skills from a universal template
-- Open a pull request for a new skill after the user gives consent
-- Encourage characterization tests before risky changes
+- **Polyglot Stack Detection:** Detects 11 ecosystems, 40+ file languages, manifests, workspaces, lockfiles, package managers, frameworks, test frameworks, CI providers, and Docker/Compose setups.
+- **Source Code Metric Engine & Delta Tracking:** Quantifies SQL concatenation, unguarded redirects, hardcoded credentials (redacted), XSS output sinks, deprecated runtime APIs, silent error suppressions, webroot clutter, and test counts, tracking baseline-vs-current deltas in `state.json` and `findings.md`.
+- **Behavioral VCS Hotspots:** Mines Git churn, complexity-weighted hotspots, temporal change coupling across commits, and code ownership risks.
+- **Dependency & System Comprehension Maps:** Traces static internal edges across PHP includes, JavaScript/TypeScript imports, and Python imports to surface entrypoints, shared hubs, orphan candidates, cycles, and Mermaid flow diagrams (`system-map.md`).
+- **Seam Finder & Characterization Stubs:** Detects testability blockers (direct database queries, global/superglobal state, external I/O, concrete instantiations) and emits dependency-breaking techniques and characterization test skeletons.
+- **Incremental Workspace & Test-First Gates:** Persists `.migratemate/` project folders (`report.md`, `migration-plan.md`, `findings.md`, `known-issues.md`, `tasks.md`, `tickets/T-XXX-*.md`, `decisions.md`, `system-map.md`, `state.json`) and enforces test-first ticket gates with audited user bypass support and Two-Hats checkpoint verification.
+- **44 Bundled Skills Out of the Box:** Ships 22 `general`, 17 `javascript`, and 5 `php` skills locally with offline fallback, plus `scaffold_skill` and consent-gated `submit_skill_pr` for missing dependencies.
+
+## Supported Ecosystems, Manifests & Frameworks
+
+MigrateMate supports the following ecosystem identifiers (`ecosystem` enum):
+
+`javascript`, `typescript`, `python`, `java`, `php`, `dotnet`, `ruby`, `go`, `rust`, `database`, `general`.
+
+### Stack & Framework Coverage
+
+| Ecosystem | Manifests & Lockfiles | Package Managers | Frameworks Detected |
+|---|---|---|---|
+| **JavaScript / TypeScript** | `package.json`, `pnpm-lock.yaml`, `yarn.lock`, `package-lock.json`, `bun.lock`, `tsconfig.json` | `npm`, `yarn`, `pnpm`, `bun` | React, Next.js, Vue, Nuxt, Angular, Express, Fastify, Koa, NestJS, Svelte |
+| **Python** | `requirements.txt`, `pyproject.toml` (PEP 621 / Poetry / dependency groups), `Pipfile`, `setup.py`, `uv.lock` | `pip`, `poetry`, `pipenv`, `uv` | Django, Flask, FastAPI, Tornado, Pyramid |
+| **Java / JVM** (Java, Kotlin, Scala, Clojure) | `pom.xml`, `build.gradle`, `build.gradle.kts`, `build.sbt`, `project.clj` | `maven`, `gradle`, `sbt`, `leiningen` | Spring, Quarkus, Micronaut |
+| **PHP** | `composer.json`, `composer.lock` (prioritizing root manifests over bundled library copies) | `composer` | Laravel, Symfony, CakePHP, CodeIgniter |
+| **.NET** (C#, VB, F#) | `*.csproj`, `*.vbproj`, `*.fsproj`, `Directory.Build.props`, `Directory.Packages.props` | `nuget` | ASP.NET Core, Entity Framework Core |
+| **Ruby** | `Gemfile`, `Gemfile.lock` | `bundler` | Rails, Sinatra |
+| **Go** | `go.mod`, `go.sum` | `go` | Gin, Echo, Fiber, Chi |
+| **Rust** | `Cargo.toml` (including `[workspace.*]`), `Cargo.lock` | `cargo` | Axum, Actix-web, Rocket, Warp |
+
+File extension language detection also covers C, C++, Swift, Dart, Elixir, Erlang, Haskell, OCaml, Zig, Perl, Lua, Raku, Fortran, Ada, COBOL, Objective-C, Pascal, D, Julia, Nim, Lisp, Scheme, Tcl, XSLT, SQL, and Shell.
+
+Test detection covers Jest, Vitest, Mocha, Jasmine, Ava, Cypress, Playwright, pytest, Behave, PHPUnit, JUnit, Cucumber, Kotest, Spock, TestNG, Mockito, xUnit, NUnit, MSTest, RSpec, Minitest, Capybara, Testify, Godog, `go test`, and `cargo test`.
+
+CI and container detection covers GitHub Actions, GitLab CI, CircleCI, Jenkins, Bitbucket Pipelines, Azure Pipelines, `Dockerfile`, and `compose.yml` / `docker-compose.yml`.
 
 ## Philosophy
 
-Legacy migration should be safe, incremental, and auditable.
+Legacy migration should be safe, incremental, measurable, and auditable.
 
-MigrateMate does not blindly rewrite your application.
-It helps you understand the current system, create safety nets, and migrate one step at a time.
+MigrateMate does not blindly rewrite your application. It helps you understand dependencies, locate high-risk hotspots, establish characterization seams, measure progress before and after every step, and retire temporary shims cleanly.
 
 ## Installation
 
@@ -99,21 +121,26 @@ Add this server to `.vscode/mcp.json`:
 }
 ```
 
-For a local build, replace the command with `node` and the args with the absolute path to `packages/mcp-server/dist/index.js`.
+For a local build, replace `command` with `node` and `args` with the absolute path to `packages/mcp-server/dist/index.js`.
 
 ## Tools
 
-MigrateMate exposes nine MCP tools. Supported ecosystem values are `javascript`, `typescript`, `python`, `java`, `php`, `dotnet`, `ruby`, `go`, `rust`, `database`, and `general`.
+MigrateMate exposes 14 MCP tools:
 
-- `analyze_repository`: Analyze a local repository of any language. It reads manifest files (`package.json`, `composer.json`, `requirements.txt`, `pyproject.toml`, `Pipfile`, `pom.xml`, `build.gradle`, `*.csproj`, `Gemfile`, `go.mod`, `Cargo.toml`) and file extensions. A repository with no manifest gets a partial analysis with a warning.
-- `refresh_recipes`: Download and validate the latest recipe index for an ecosystem.
-- `search_recipes`: Search recipe metadata by text, tag, or category.
-- `get_recipe`: Read the full Markdown for a recipe ID.
-- `recommend_recipes`: Match recipes from every detected ecosystem to repository analysis with evidence, and list dependencies with no covering skill in `missingSkills`. An ecosystem with no published index returns a warning, not an error. Optional `ecosystem` override.
-- `generate_migration_plan`: Build an ordered migration plan from recipes. Optional `ecosystem` override.
-- `generate_report`: Write Markdown reports under `<repoPath>/.migratemate`.
-- `scaffold_skill`: Create a draft skill from `templates/skill.md` for a dependency that has no skill yet, for any ecosystem. It writes no files. The result tells the agent to do live research before writing the skill.
-- `submit_skill_pr`: Validate a completed skill for any ecosystem, push a new branch, and open a pull request on `ArchitW/MigrateMate` (override with `repo`). It creates `recipes/<ecosystem>/index.json` when the ecosystem has no index yet. The first call returns a summary with status `consent_required`. The agent must show it to the user and call again with `confirmed: true` only after the user agrees. The skill must have a `## Research` section with at least one real source URL and a check date. It uses git over SSH, and reads `GITHUB_TOKEN` or `GH_TOKEN` to create the pull request.
+- `analyze_repository`: Analyze a local repository of any language (stack, manifests, runtime versions, tests, CI, Docker, risks, and source code metrics). A repository with no manifest gets a partial analysis with a warning.
+- `analyze_hotspots`: Mine Git commit history for churn, complexity-weighted hotspots, cross-directory temporal coupling, and author ownership risks (skips cleanly outside Git repositories).
+- `map_dependencies`: Build a static internal file dependency graph across PHP includes, JS/TS imports, and Python imports to identify entrypoints, high fan-in hubs, orphan candidates, circular dependencies, and Mermaid diagrams.
+- `suggest_seams`: Detect testability blockers (database calls, superglobals/env, external I/O, concrete instantiations) and suggest dependency-breaking seam techniques and characterization test stubs.
+- `refresh_recipes`: Download and validate the latest recipe index for an ecosystem from GitHub (with bundled fallback when offline).
+- `search_recipes`: Search cached or bundled recipe metadata by text, category, tag, risk, or status.
+- `get_recipe`: Read the full Markdown for a recipe ID (using cache, GitHub, or bundled recipes).
+- `recommend_recipes`: Match detected ecosystems plus bundled `general` baseline skills to repository analysis with evidence, filter out already-satisfied upgrade targets, and list uncovered packages in `missingSkills`.
+- `generate_migration_plan`: Build an ordered, risk-ranked migration plan with pain categories, validation commands, per-step `exitCriteria`, rollback guidance, and a post-migration `shim-cleanup` step.
+- `generate_report`: Write or incrementally refresh the `<repoPath>/.migratemate/` project workspace (`report.md`, `migration-plan.md`, `findings.md`, `known-issues.md`, `tasks.md`, `tickets/*.md`, `decisions.md`, `system-map.md`, `state.json`, and `recommended-recipes.md`), preserving existing ticket progress, decisions, baseline metrics, and known issues on `overwrite=true`.
+- `update_ticket`: Update ticket status (`todo`, `in_progress`, `done`, `blocked`) and session notes across `state.json`, `tasks.md`, `findings.md`, and the ticket file while refreshing code metric deltas and enforcing `T-001` test-first gates (or logging explicit `force=true` user bypasses in `decisions.md`).
+- `verify_checkpoint`: Check ticket `exitCriteria`, detect code-metric regressions against baseline, and run Two-Hats diff scope checks before marking a ticket `done`.
+- `scaffold_skill`: Create a draft skill from `templates/skill.md` for an uncovered dependency without writing files. Requires live research before submission.
+- `submit_skill_pr`: Validate a completed skill (requiring a `## Research` section with real source URLs and check dates) and open a pull request on `ArchitW/MigrateMate` after explicit user confirmation (`confirmed: true`).
 
 ## Usage
 
@@ -123,17 +150,15 @@ Ask your MCP client:
 Analyze this repo and help me migrate it safely.
 ```
 
-Typical flow:
+Typical incremental flow:
 
-1. Call `analyze_repository` for the repository path. It detects the ecosystem and stack.
-2. Call `recommend_recipes` to get ranked recipes with evidence and a `missingSkills` list.
-3. If a dependency has no skill, call `scaffold_skill`. Do live research with official sources, then fill the template.
-4. Call `submit_skill_pr` with the completed Markdown. Show the consent summary to the user. Call again with `confirmed: true` only after the user agrees.
-5. Call `generate_migration_plan` to create ordered steps.
-6. Call `generate_report` to write the report, plan, known issues register, and recommendations.
-7. Follow one plan step at a time and run the validation commands.
+1. Call `analyze_repository`, `analyze_hotspots`, and `map_dependencies` to inspect stack, risks, code metrics, churn hotspots, and shared dependency hubs.
+2. Call `recommend_recipes` and `generate_report` to initialize `<repoPath>/.migratemate/` with plans, findings, tickets, and `system-map.md`.
+3. Call `suggest_seams` on target files to create characterization tests and satisfy `T-001` (or record an explicit user bypass if skipping baseline tests).
+4. Work one ticket at a time, run `verify_checkpoint`, and call `update_ticket` to record progress and metric deltas.
+5. Use `scaffold_skill` and consent-gated `submit_skill_pr` when a repository dependency lacks a skill.
 
-MigrateMate is read-only by default. `generate_report` writes files only under `<repoPath>/.migratemate`. `submit_skill_pr` pushes a branch and opens a pull request only after explicit user consent.
+MigrateMate is read-only by default. `generate_report` and `update_ticket` write files only under `<repoPath>/.migratemate`. `submit_skill_pr` pushes a branch and opens a pull request only after explicit user consent.
 
 ## Contributing
 
