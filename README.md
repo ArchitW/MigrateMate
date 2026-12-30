@@ -155,6 +155,15 @@ MigrateMate is read-only by default. `generate_report` and `update_ticket` write
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for the recipe contribution guide and development setup.
 
+### Community
+
+Recipes are the easiest first contribution.
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — contribution workflow, dev setup, and checklists.
+- [SECURITY.md](SECURITY.md) — private vulnerability reporting and scope.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — community standards.
+- [Issue chooser](https://github.com/ArchitW/MigrateMate/issues/new/choose) — bug reports, feature requests, and recipe requests.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
