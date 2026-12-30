@@ -34,6 +34,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `branch-by-abstraction`: Safe dependency swaps behind a minimal shared interface.
 - `golden-master-approval-testing`: Characterization/approval testing for code with no spec (feeds `T-001`).
 - `feature-flag-cutover`: Temporary feature flags for reversible migration cutovers.
+- `java-8-to-17`: Upgrade Java 8 to Java 17 LTS (`8→11→17`, JPMS encapsulation, removed EE modules).
+- `java-17-to-21`: Upgrade Java 17 LTS to Java 21 LTS (tooling/plugin updates and separate feature adoption).
+- `javax-to-jakarta`: Migrate moved Java EE `javax.*` packages to `jakarta.*` without altering JDK `javax.*` APIs.
+- `spring-boot-2-to-3`: Upgrade Spring Boot 2.7 to 3.x (Spring Security 6, Jakarta EE, with EOL pointer to 4.1/4.2).
+- `junit-4-to-5`: Migrate JUnit 4 to JUnit 5 incrementally using `junit-vintage-engine`.
+- `log4j-1-to-2`: Replace EOL Log4j 1.x with Log4j 2 and `log4j-1.2-api` bridge.
 
 ## [0.1.0] - 2026-12-30
 
