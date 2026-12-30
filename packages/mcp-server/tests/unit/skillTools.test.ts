@@ -163,7 +163,7 @@ describe("missing skill detection", () => {
       { cache }
     );
     const names = node12.missingSkills.map((item) => item.dependency);
-    expect(names).toContain("express");
+    expect(names).not.toContain("express");
     expect(names).not.toContain("request");
   });
 });

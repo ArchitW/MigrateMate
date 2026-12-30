@@ -317,6 +317,78 @@
         "files": ["package.json"],
         "indicators": ["react", "nextjs", "vue", "angular", "svelte"]
       }
+    },
+    {
+      "id": "express-4-to-5",
+      "title": "Upgrade Express 4 to Express 5",
+      "description": "Safely upgrade a Node.js application from Express 4 to Express 5, handling path-to-regexp v8 route changes and async error propagation.",
+      "path": "recipes/javascript/frameworks/express-4-to-5.md",
+      "category": "framework",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["express", "framework", "upgrade", "path-to-regexp"],
+      "source": { "name": "express", "versionRange": "4.x" },
+      "target": { "name": "express", "versionRange": "5.x" },
+      "applicability": {
+        "files": ["package.json"],
+        "packageDependencies": ["express"],
+        "indicators": ["express", "express-async-errors"]
+      }
+    },
+    {
+      "id": "request-to-undici",
+      "title": "Migrate request to undici",
+      "description": "Replace the deprecated request HTTP client with undici (noting native fetch, got, and axios alternatives).",
+      "path": "recipes/javascript/libraries/request-to-undici.md",
+      "category": "library",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["request", "undici", "http", "deprecated"],
+      "source": { "name": "request", "versionRange": "*" },
+      "target": { "name": "undici", "versionRange": "*" },
+      "applicability": {
+        "files": ["package.json"],
+        "packageDependencies": ["request"],
+        "indicators": ["require('request')", "require(\"request\")", "from 'request'", "from \"request\""]
+      }
+    },
+    {
+      "id": "moment-to-temporal",
+      "title": "Migrate moment.js to Temporal",
+      "description": "Replace maintenance-mode moment.js with TC39 Temporal, using date-fns or native Date as fallbacks for older browsers and runtimes.",
+      "path": "recipes/javascript/libraries/moment-to-temporal.md",
+      "category": "library",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["moment", "temporal", "dates", "date-fns", "migration"],
+      "source": { "name": "moment", "versionRange": "*" },
+      "target": { "name": "temporal", "versionRange": "stage-4" },
+      "applicability": {
+        "files": ["package.json"],
+        "packageDependencies": ["moment", "moment-timezone"],
+        "indicators": ["moment(", "require('moment')", "from \"moment\""]
+      }
+    },
+    {
+      "id": "enzyme-to-testing-library",
+      "title": "Migrate Enzyme to React Testing Library",
+      "description": "Replace Enzyme with React Testing Library to test user behavior and unblock React 18+ upgrades and T-001 characterization tests.",
+      "path": "recipes/javascript/testing/enzyme-to-testing-library.md",
+      "category": "testing",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["enzyme", "react-testing-library", "react", "testing", "characterization"],
+      "source": { "name": "enzyme", "versionRange": "*" },
+      "target": { "name": "@testing-library/react", "versionRange": "*" },
+      "applicability": {
+        "files": ["package.json"],
+        "packageDevDependencies": ["enzyme"],
+        "indicators": ["enzyme", "shallow(", "mount(", "enzyme-adapter"]
+      }
     }
   ]
 }
