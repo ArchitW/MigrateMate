@@ -16,7 +16,7 @@ It analyzes repositories across ecosystems, measures code risks and metric delta
 - **Dependency & System Comprehension Maps:** Traces static internal edges across PHP includes, JavaScript/TypeScript imports, and Python imports to surface entrypoints, shared hubs, orphan candidates, cycles, and Mermaid flow diagrams (`system-map.md`).
 - **Seam Finder & Characterization Stubs:** Detects testability blockers (direct database queries, global/superglobal state, external I/O, concrete instantiations) and emits dependency-breaking techniques and characterization test skeletons.
 - **Incremental Workspace & Test-First Gates:** Persists `.migratemate/` project folders (`report.md`, `migration-plan.md`, `findings.md`, `known-issues.md`, `tasks.md`, `tickets/T-XXX-*.md`, `decisions.md`, `system-map.md`, `state.json`) and enforces test-first ticket gates with audited user bypass support and Two-Hats checkpoint verification.
-- **44 Bundled Skills Out of the Box:** Ships 22 `general`, 17 `javascript`, and 5 `php` skills locally with offline fallback, plus `scaffold_skill` and consent-gated `submit_skill_pr` for missing dependencies.
+- **101 Bundled Skills Out of the Box:** Ships recipes across all 11 ecosystems (`javascript`: 29, `general`: 26, `php`: 11, `python`: 8, `java`: 6, `dotnet`: 4, `go`: 4, `rust`: 4, `database`: 3, `ruby`: 3, `typescript`: 3) locally with offline fallback, plus `scaffold_skill` and consent-gated `submit_skill_pr` for missing dependencies.
 
 ## Supported Ecosystems, Manifests & Frameworks
 
