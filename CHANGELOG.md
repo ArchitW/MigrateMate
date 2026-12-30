@@ -47,6 +47,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `expand-and-contract-schema-migration`: Zero-downtime expand, dual-write/backfill, cutover, and contract schema workflow.
 - `mysql-5-7-to-8-4`: Upgrade EOL MySQL `5.7`/`8.0` to `8.4` LTS (via `8.0`) with Upgrade Checker and auth-plugin checks.
 - `postgresql-major-upgrade`: Major-version PostgreSQL upgrade toward `17+` with `pg_upgrade --check` and post-upgrade `ANALYZE`.
+- `gopath-dep-to-go-modules`: Migrate `GOPATH` / `dep` / `glide` projects to Go Modules (`go.mod`, `go.sum`).
+- `io-ioutil-to-os-io`: Replace deprecated Go `1.16+` `io/ioutil` calls with `os` and `io`.
+- `go-legacy-to-supported`: Upgrade EOL Go (`<=1.25`) to supported Go `1.26`/`1.27`.
+- `gorilla-mux-to-stdlib-or-chi`: Replace `gorilla/mux` with Go `1.22+` `net/http.ServeMux` or `chi`.
+- `rust-edition-2018-to-2021`: Upgrade Rust crates from edition `2018` to `2021` with `cargo fix --edition`.
+- `rust-edition-2021-to-2024`: Upgrade Rust crates from edition `2021` to `2024` with `cargo fix --edition`.
+- `async-std-to-tokio`: Migrate `async-std` runtime and async primitives to `Tokio`.
+- `failure-to-thiserror-anyhow`: Replace deprecated `failure`/`error-chain` crates with `thiserror` and `anyhow`.
 
 ## [0.1.0] - 2026-12-30
 
