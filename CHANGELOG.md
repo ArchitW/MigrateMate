@@ -44,6 +44,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ef6-to-ef-core`: Migrate Entity Framework 6 to EF Core with query-parity and migration baselining.
 - `aspnet-mvc-to-core`: Strangler-fig migration from classic `System.Web` ASP.NET MVC/Web API to ASP.NET Core.
 - `newtonsoft-json-to-system-text-json`: Replace `Newtonsoft.Json` with `System.Text.Json` behind golden JSON snapshots.
+- `expand-and-contract-schema-migration`: Zero-downtime expand, dual-write/backfill, cutover, and contract schema workflow.
+- `mysql-5-7-to-8-4`: Upgrade EOL MySQL `5.7`/`8.0` to `8.4` LTS (via `8.0`) with Upgrade Checker and auth-plugin checks.
+- `postgresql-major-upgrade`: Major-version PostgreSQL upgrade toward `17+` with `pg_upgrade --check` and post-upgrade `ANALYZE`.
 
 ## [0.1.0] - 2026-12-30
 

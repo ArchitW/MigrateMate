@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "0.1",
+  "ecosystem": "database",
+  "generatedAt": "2026-12-30T00:00:00.000Z",
+  "source": {
+    "name": "official",
+    "repo": "ArchitW/MigrateMate",
+    "branch": "main",
+    "basePath": "recipes"
+  },
+  "recipes": [
+    {
+      "id": "expand-and-contract-schema-migration",
+      "title": "Zero-Downtime Expand-and-Contract Schema Migrations",
+      "description": "Apply breaking database schema changes safely across rolling deploys using expand, dual-write/backfill, cutover, and contract phases.",
+      "path": "recipes/database/database/expand-and-contract-schema-migration.md",
+      "category": "database",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["database", "sql", "schema", "migration", "zero-downtime"],
+      "applicability": { "indicators": ["migrations", "ALTER TABLE"] }
+    },
+    {
+      "id": "mysql-5-7-to-8-4",
+      "title": "Upgrade MySQL 5.7 / 8.0 to MySQL 8.4 LTS",
+      "description": "Upgrade EOL MySQL 5.7 (via 8.0) or EOL MySQL 8.0 to MySQL 8.4 LTS with Upgrade Checker validation, auth-plugin checks, and replication ordering.",
+      "path": "recipes/database/database/mysql-5-7-to-8-4.md",
+      "category": "database",
+      "risk": "critical",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["database", "mysql", "sql", "lts", "upgrade"],
+      "source": { "name": "mysql", "versionRange": "5.7" },
+      "target": { "name": "mysql", "versionRange": "8.4" },
+      "applicability": { "indicators": ["mysql", "mysqld"] }
+    },
+    {
+      "id": "postgresql-major-upgrade",
+      "title": "Upgrade PostgreSQL Major Version",
+      "description": "Perform safe PostgreSQL major-version upgrades toward PostgreSQL 17+ using pg_upgrade --check, extension audits, and post-upgrade ANALYZE.",
+      "path": "recipes/database/database/postgresql-major-upgrade.md",
+      "category": "database",
+      "risk": "critical",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["database", "postgresql", "sql", "upgrade"],
+      "source": { "name": "postgresql", "versionRange": "<=16" },
+      "target": { "name": "postgresql", "versionRange": "17" },
+      "applicability": { "indicators": ["postgres", "postgresql", "pg_"] }
+    }
+  ]
+}
