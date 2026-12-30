@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "0.1",
+  "ecosystem": "go",
+  "generatedAt": "2026-12-30T00:00:00.000Z",
+  "source": {
+    "name": "official",
+    "repo": "ArchitW/MigrateMate",
+    "branch": "main",
+    "basePath": "recipes"
+  },
+  "recipes": [
+    {
+      "id": "gopath-dep-to-go-modules",
+      "title": "Migrate GOPATH / dep / glide to Go Modules",
+      "description": "Replace legacy GOPATH, dep (Gopkg.toml), or glide dependency management with go.mod and go.sum reproducible builds.",
+      "path": "recipes/go/build-tool/gopath-dep-to-go-modules.md",
+      "category": "build-tool",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["go", "go-modules", "build", "migration"],
+      "source": { "name": "gopath", "versionRange": "*" },
+      "target": { "name": "go-modules", "versionRange": "*" },
+      "applicability": {
+        "files": ["Gopkg.toml", "glide.yaml", "vendor/vendor.json"],
+        "indicators": ["Gopkg.toml", "glide.yaml", "GOPATH"]
+      }
+    },
+    {
+      "id": "io-ioutil-to-os-io",
+      "title": "Replace Deprecated io/ioutil with os and io Packages",
+      "description": "Replace deprecated Go 1.16+ io/ioutil calls with equivalent functions in os and io using mechanical, low-risk edits.",
+      "path": "recipes/go/library/io-ioutil-to-os-io.md",
+      "category": "library",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["go", "ioutil", "refactoring", "cleanup"],
+      "source": { "name": "io/ioutil", "versionRange": "<1.16" },
+      "target": { "name": "os-io", "versionRange": ">=1.16" },
+      "applicability": { "files": ["go.mod"], "indicators": ["io/ioutil", "ioutil."] }
+    },
+    {
+      "id": "go-legacy-to-supported",
+      "title": "Upgrade Legacy Go to Supported Go 1.26+",
+      "description": "Upgrade EOL Go toolchains (<=1.25) to supported Go 1.26/1.27, auditing loop-variable semantics (1.22+), toolchain pins, and vet warnings.",
+      "path": "recipes/go/runtime/go-legacy-to-supported.md",
+      "category": "runtime",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["go", "runtime", "upgrade"],
+      "source": { "name": "go", "versionRange": "<=1.25" },
+      "target": { "name": "go", "versionRange": "1.26" },
+      "applicability": {
+        "files": ["go.mod", "Dockerfile"],
+        "indicators": ["go 1.1", "go 1.20", "go 1.21", "go 1.22", "go 1.23", "go 1.24", "go 1.25"]
+      }
+    },
+    {
+      "id": "gorilla-mux-to-stdlib-or-chi",
+      "title": "Migrate gorilla/mux to net/http ServeMux (Go 1.22+) or chi",
+      "description": "Replace gorilla/mux routers with Go 1.22+ enhanced net/http ServeMux or lightweight chi behind HTTP handler tests.",
+      "path": "recipes/go/library/gorilla-mux-to-stdlib-or-chi.md",
+      "category": "library",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["go", "http", "routing", "migration"],
+      "source": { "name": "github.com/gorilla/mux", "versionRange": "*" },
+      "target": { "name": "net/http-or-chi", "versionRange": ">=1.22" },
+      "applicability": {
+        "files": ["go.mod"],
+        "indicators": ["github.com/gorilla/mux", "mux.NewRouter"]
+      }
+    }
+  ]
+}

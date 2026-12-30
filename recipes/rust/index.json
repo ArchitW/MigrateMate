@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "0.1",
+  "ecosystem": "rust",
+  "generatedAt": "2026-12-30T00:00:00.000Z",
+  "source": {
+    "name": "official",
+    "repo": "ArchitW/MigrateMate",
+    "branch": "main",
+    "basePath": "recipes"
+  },
+  "recipes": [
+    {
+      "id": "rust-edition-2018-to-2021",
+      "title": "Migrate Rust Edition 2018 to Edition 2021",
+      "description": "Upgrade Cargo crates from Rust 2018 edition to 2021 using cargo fix --edition, handling disjoint closure captures and prelude changes.",
+      "path": "recipes/rust/language/rust-edition-2018-to-2021.md",
+      "category": "language",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["rust", "edition", "cargo", "upgrade"],
+      "source": { "name": "rust-edition", "versionRange": "2018" },
+      "target": { "name": "rust-edition", "versionRange": "2021" },
+      "applicability": { "files": ["Cargo.toml"], "indicators": ["edition = \"2018\""] }
+    },
+    {
+      "id": "rust-edition-2021-to-2024",
+      "title": "Migrate Rust Edition 2021 to Edition 2024",
+      "description": "Upgrade Cargo crates from Rust 2021 edition to 2024 using cargo fix --edition, reviewing unsafe_op_in_unsafe_fn, gen keyword, and lifetime capture changes.",
+      "path": "recipes/rust/language/rust-edition-2021-to-2024.md",
+      "category": "language",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["rust", "edition", "cargo", "upgrade"],
+      "source": { "name": "rust-edition", "versionRange": "2021" },
+      "target": { "name": "rust-edition", "versionRange": "2024" },
+      "applicability": { "files": ["Cargo.toml"], "indicators": ["edition = \"2021\""] }
+    },
+    {
+      "id": "async-std-to-tokio",
+      "title": "Migrate async-std to Tokio",
+      "description": "Replace unmaintained async-std runtime, tasks, channels, and async I/O primitives with Tokio incrementally behind integration tests.",
+      "path": "recipes/rust/library/async-std-to-tokio.md",
+      "category": "library",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["rust", "async", "tokio", "migration"],
+      "source": { "name": "async-std", "versionRange": "*" },
+      "target": { "name": "tokio", "versionRange": "1.x" },
+      "applicability": { "files": ["Cargo.toml"], "indicators": ["async-std", "async_std::"] }
+    },
+    {
+      "id": "failure-to-thiserror-anyhow",
+      "title": "Migrate deprecated failure/error-chain to thiserror and anyhow",
+      "description": "Replace deprecated Rust error crates (failure, error-chain) with thiserror for libraries and anyhow for applications.",
+      "path": "recipes/rust/library/failure-to-thiserror-anyhow.md",
+      "category": "library",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["rust", "errors", "thiserror", "anyhow", "migration"],
+      "source": { "name": "failure", "versionRange": "*" },
+      "target": { "name": "thiserror-anyhow", "versionRange": "*" },
+      "applicability": { "files": ["Cargo.toml"], "indicators": ["failure", "error-chain", "error_chain!"] }
+    }
+  ]
+}
