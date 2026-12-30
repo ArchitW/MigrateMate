@@ -70,6 +70,37 @@
       "requiresTests": false,
       "tags": ["php", "composer", "cleanup"],
       "applicability": { "files": ["composer.json"], "indicators": ["php", "composer"] }
+    },
+    {
+      "id": "php-7-4-to-8-3",
+      "title": "Staged Upgrade PHP 7.4 to PHP 8.3",
+      "description": "Upgrade a legacy PHP 7.4 codebase to PHP 8.3 in four reversible phases (7.4→8.0, 8.0→8.1, 8.1→8.2, 8.2→8.3) with Two-Hats separation.",
+      "path": "recipes/php/runtime/php-7-4-to-8-3.md",
+      "category": "runtime",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["php", "runtime", "upgrade", "rector", "phpcompatibility"],
+      "source": { "name": "php", "versionRange": "7.4" },
+      "target": { "name": "php", "versionRange": "8.3" },
+      "applicability": { "files": ["composer.json"], "indicators": ["\"php\":", "rector.php"] }
+    },
+    {
+      "id": "mysql-ext-to-pdo",
+      "title": "Migrate PHP mysql_* Extension to PDO",
+      "description": "Replace removed PHP ext/mysql calls with PDO on PHP 5.x as a pre-upgrade seam before running php-7-4-to-8-3.",
+      "path": "recipes/php/database/mysql-ext-to-pdo.md",
+      "category": "database",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["php", "mysql", "pdo", "database", "migration"],
+      "source": { "name": "ext-mysql", "versionRange": "<7.0" },
+      "target": { "name": "pdo", "versionRange": ">=5.1" },
+      "applicability": {
+        "files": ["composer.json"],
+        "indicators": ["mysql_connect(", "mysql_query(", "mysql_fetch_assoc(", "mysql_real_escape_string("]
+      }
     }
   ]
 }
