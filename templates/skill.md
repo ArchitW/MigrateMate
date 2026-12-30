@@ -7,6 +7,7 @@ category: {{category}}
 risk: {{risk}}
 status: draft
 requiresTests: true
+# verifiedAt: "<iso-date>" # Optional: quoted ISO date of last human verification of the Research section.
 tags:
   - {{dependencySlug}}
   - migration

@@ -14,7 +14,8 @@
     "lint": "pnpm --filter @migratemate/mcp-server run lint",
     "typecheck": "pnpm --filter @migratemate/mcp-server run typecheck",
     "validate:recipes": "pnpm --filter @migratemate/mcp-server run validate:recipes",
-    "validate:index": "pnpm --filter @migratemate/mcp-server run validate:index"
+    "validate:index": "pnpm --filter @migratemate/mcp-server run validate:index",
+    "check:freshness": "pnpm --filter @migratemate/mcp-server run check:freshness"
   },
   "devDependencies": {
     "typescript": "7.1.2",

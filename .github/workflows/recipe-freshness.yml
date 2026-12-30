@@ -1,0 +1,33 @@
+name: Recipe Freshness Guard
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "recipes/**"
+      - "schemas/**"
+      - "packages/mcp-server/src/recipes/freshness.ts"
+      - "packages/mcp-server/scripts/checkRecipeFreshness.ts"
+      - ".github/workflows/recipe-freshness.yml"
+
+jobs:
+  freshness:
+    name: Recipe freshness check (warn-only)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.30.1
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check recipe freshness
+        run: pnpm check:freshness

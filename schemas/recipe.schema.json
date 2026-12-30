@@ -210,6 +210,29 @@
       "items": {
         "type": "string"
       }
+    },
+    "verifiedAt": {
+      "type": "string",
+      "format": "date",
+      "description": "ISO date (YYYY-MM-DD) when the ## Research section was last verified by a human."
+    },
+    "freshness": {
+      "type": "object",
+      "description": "endoflife.date mapping for the recipe target runtime.",
+      "required": ["product", "cycle"],
+      "additionalProperties": false,
+      "properties": {
+        "product": {
+          "type": "string",
+          "minLength": 1,
+          "examples": ["nodejs", "php"]
+        },
+        "cycle": {
+          "type": "string",
+          "minLength": 1,
+          "examples": ["24", "8.3"]
+        }
+      }
     }
   }
 }
