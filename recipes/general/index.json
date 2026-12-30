@@ -272,6 +272,54 @@
       "requiresTests": false,
       "tags": ["migration", "planning", "verification"],
       "applicability": { "indicators": ["ecosystems"] }
+    },
+    {
+      "id": "strangler-fig-migration",
+      "title": "Strangler Fig Migration Pattern",
+      "description": "Replace legacy systems incrementally around stable boundaries when an in-place upgrade is unsafe or impossible.",
+      "path": "recipes/general/practice/strangler-fig-migration.md",
+      "category": "practice",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["migration", "strangler-fig", "architecture", "legacy"],
+      "applicability": { "indicators": ["ecosystems"] }
+    },
+    {
+      "id": "branch-by-abstraction",
+      "title": "Branch by Abstraction for Safe Dependency Swaps",
+      "description": "Replace a deeply coupled library, client, or data layer incrementally behind a shared interface without long-lived feature branches.",
+      "path": "recipes/general/practice/branch-by-abstraction.md",
+      "category": "practice",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["refactoring", "migration", "abstraction", "legacy"],
+      "applicability": { "indicators": ["ecosystems"] }
+    },
+    {
+      "id": "golden-master-approval-testing",
+      "title": "Golden Master and Approval Testing for Legacy Code",
+      "description": "Capture observable outputs as baseline approval artifacts to satisfy T-001 characterization tests when no specification exists.",
+      "path": "recipes/general/practice/golden-master-approval-testing.md",
+      "category": "practice",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": false,
+      "tags": ["testing", "characterization", "golden-master", "legacy"],
+      "applicability": { "indicators": ["no-tests-detected", "low-test-confidence", "ecosystems"] }
+    },
+    {
+      "id": "feature-flag-cutover",
+      "title": "Feature-Flag Cutover and Fast Rollback",
+      "description": "Decouple risky migration deployments from release cutovers using temporary flags, shadow checks, and explicit flag retirement.",
+      "path": "recipes/general/practice/feature-flag-cutover.md",
+      "category": "practice",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["feature-flags", "rollout", "rollback", "migration"],
+      "applicability": { "indicators": ["ecosystems"] }
     }
   ]
 }

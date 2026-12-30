@@ -7,6 +7,7 @@ category: module-system
 risk: high
 status: stable
 requiresTests: true
+verifiedAt: "2026-12-30"
 tags:
   - commonjs
   - esm
@@ -61,6 +62,8 @@ keeping behavior stable and easy to roll back.
 ## Risks
 
 - Mixed CommonJS and ESM packages can fail with `ERR_REQUIRE_ESM`.
+- **Dual-package hazard:** publishing or consuming both CJS and ESM entrypoints for the same stateful package can load two separate module instances in one process, breaking `instanceof` checks, singletons, React contexts, and internal registries.
+- Conditional `exports` ordering (`import` vs `require` vs `default`) can route tools or Node.js to the wrong entrypoint.
 - `__dirname` and `__filename` do not exist in ES Modules.
 - JSON imports need an import attribute or file system read.
 - Bundlers, test runners, and linters can need configuration changes.
@@ -95,3 +98,8 @@ keeping behavior stable and easy to roll back.
 Revert the commit that changes `package.json`, file extensions, and module
 syntax. Remove `"type": "module"` or restore `.js` files, then run tests to
 confirm the CommonJS build is restored.
+
+## Research
+
+- [Node.js Documentation — ECMAScript Modules](https://nodejs.org/api/esm.html) - checked 2026-12-30 (official ESM resolution, file extensions, and `import.meta.url`)
+- [Node.js Documentation — Packages & Dual Package Hazard](https://nodejs.org/api/packages.html) - checked 2026-12-30 (conditional `exports` and dual CJS/ESM package hazard guidance)

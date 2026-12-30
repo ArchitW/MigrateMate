@@ -22,6 +22,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `python-2-to-3`: Port a legacy Python 2.7 codebase to Python 3.13 using characterization tests, dual-compatible `tox`, cutover, and a separate modernization pass.
 - `python-3-10-to-3-13`: Upgrade an EOL Python 3.10 codebase to Python 3.13 in three reversible minor hops (`3.10→3.11→3.12→3.13`), handling `distutils` and PEP 594 removals.
 - `django-2-2-to-5-2`: Upgrade a Django 2.2 LTS application across LTS lines (`2.2→3.2→4.2→5.2`) with deprecation clearing before each bump.
+- `vue-2-to-3`: Migrate an EOL Vue 2.x application to Vue 3 using `@vue/compat`.
+- `jquery-to-vanilla`: Incrementally replace jQuery selectors, events, and `$.ajax` with DOM and Fetch APIs behind characterization-test seams.
+- `webpack-to-vite`: Replace webpack dev server and bundling with Vite.
+- `commonjs-to-esm` (updated): Add dual-package hazard warnings, `verifiedAt`, and official Node.js ESM Research sources.
+- `react-class-to-hooks`: Convert React class components to function components and hooks incrementally behind RTL tests.
+- `angularjs-to-angular`: Strangler-fig rewrite guidance from EOL AngularJS 1.x to modern Angular.
+- `sqlalchemy-1-to-2`: Upgrade SQLAlchemy 1.x to 2.0 via 1.4 `future=True` and `SQLALCHEMY_WARN_20=1`.
+- `laravel-legacy-to-11`: Step-by-step legacy Laravel upgrade toward 11 (noting Laravel 11 EOL and continuation to 12/13).
+- `strangler-fig-migration`: Strangler Fig migration practice for non-in-place replacements.
+- `branch-by-abstraction`: Safe dependency swaps behind a minimal shared interface.
+- `golden-master-approval-testing`: Characterization/approval testing for code with no spec (feeds `T-001`).
+- `feature-flag-cutover`: Temporary feature flags for reversible migration cutovers.
 
 ## [0.1.0] - 2026-12-30
 
