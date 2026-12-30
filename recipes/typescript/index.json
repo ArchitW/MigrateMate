@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "0.1",
+  "ecosystem": "typescript",
+  "generatedAt": "2026-12-30T00:00:00.000Z",
+  "source": {
+    "name": "official",
+    "repo": "ArchitW/MigrateMate",
+    "branch": "main",
+    "basePath": "recipes"
+  },
+  "recipes": [
+    {
+      "id": "javascript-to-typescript",
+      "title": "Migrate JavaScript to TypeScript Incrementally",
+      "description": "Adopt TypeScript in an existing JavaScript codebase file by file using allowJs, gradual type checking, and leaf-first conversion.",
+      "path": "recipes/typescript/language/javascript-to-typescript.md",
+      "category": "language",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["typescript", "javascript", "typing", "migration"],
+      "source": { "name": "javascript", "versionRange": "*" },
+      "target": { "name": "typescript", "versionRange": ">=5" },
+      "applicability": { "files": ["package.json"], "indicators": [".js", ".jsx"] }
+    },
+    {
+      "id": "tslint-to-eslint",
+      "title": "Migrate Deprecated TSLint to typescript-eslint",
+      "description": "Replace deprecated TSLint with ESLint and typescript-eslint flat config using rule-by-rule mapping and baseline verification.",
+      "path": "recipes/typescript/build-tool/tslint-to-eslint.md",
+      "category": "build-tool",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["typescript", "eslint", "tslint", "linting", "migration"],
+      "source": { "name": "tslint", "versionRange": "*" },
+      "target": { "name": "typescript-eslint", "versionRange": "*" },
+      "applicability": { "files": ["tslint.json", "package.json"], "indicators": ["tslint"] }
+    },
+    {
+      "id": "tsconfig-strict-mode",
+      "title": "Enable TypeScript strict Mode Incrementally",
+      "description": "Turn on strictNullChecks, noImplicitAny, and remaining strict TypeScript compiler flags one flag at a time without stalling delivery.",
+      "path": "recipes/typescript/language/tsconfig-strict-mode.md",
+      "category": "language",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["typescript", "tsconfig", "strict", "quality"],
+      "source": { "name": "tsconfig-loose", "versionRange": "*" },
+      "target": { "name": "tsconfig-strict", "versionRange": "*" },
+      "applicability": {
+        "files": ["tsconfig.json"],
+        "indicators": ["\"strict\": false", "\"noImplicitAny\": false", "\"strictNullChecks\": false"]
+      }
+    }
+  ]
+}

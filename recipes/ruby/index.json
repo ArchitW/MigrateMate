@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "0.1",
+  "ecosystem": "ruby",
+  "generatedAt": "2026-12-30T00:00:00.000Z",
+  "source": {
+    "name": "official",
+    "repo": "ArchitW/MigrateMate",
+    "branch": "main",
+    "basePath": "recipes"
+  },
+  "recipes": [
+    {
+      "id": "ruby-2-7-to-3-4",
+      "title": "Upgrade Ruby 2.7 to Ruby 3.4",
+      "description": "Upgrade EOL Ruby 2.7 (and 3.x) codebases incrementally to supported Ruby 3.4, resolving keyword-argument separation and removed stdlib gems.",
+      "path": "recipes/ruby/runtime/ruby-2-7-to-3-4.md",
+      "category": "runtime",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["ruby", "runtime", "upgrade"],
+      "source": { "name": "ruby", "versionRange": "2.7" },
+      "target": { "name": "ruby", "versionRange": "3.4" },
+      "applicability": { "files": ["Gemfile", ".ruby-version"], "indicators": ["ruby "] }
+    },
+    {
+      "id": "rails-6-to-7",
+      "title": "Upgrade Ruby on Rails 6.x to Rails 7.x",
+      "description": "Upgrade Rails 6.1 to Rails 7.x using app:update incrementally, resolving Zeitwerk autoloading, asset pipeline, and load_defaults changes.",
+      "path": "recipes/ruby/frameworks/rails-6-to-7.md",
+      "category": "framework",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["ruby", "rails", "framework", "upgrade"],
+      "source": { "name": "rails", "versionRange": "6.x" },
+      "target": { "name": "rails", "versionRange": "7.x" },
+      "applicability": {
+        "files": ["Gemfile", "config/application.rb"],
+        "indicators": ["gem 'rails'", "gem \"rails\""]
+      }
+    },
+    {
+      "id": "rails-7-to-8",
+      "title": "Upgrade Ruby on Rails 7.x to Rails 8.1",
+      "description": "Upgrade Rails 7.2 to supported Rails 8.1 by clearing deprecations, reviewing load_defaults 8.0/8.1, and keeping optional Solid adapters separate.",
+      "path": "recipes/ruby/frameworks/rails-7-to-8.md",
+      "category": "framework",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["ruby", "rails", "framework", "upgrade"],
+      "source": { "name": "rails", "versionRange": "7.x" },
+      "target": { "name": "rails", "versionRange": "8.1" },
+      "applicability": {
+        "files": ["Gemfile", "config/application.rb"],
+        "indicators": ["gem 'rails'", "gem \"rails\""]
+      }
+    }
+  ]
+}
