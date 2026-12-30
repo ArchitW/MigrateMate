@@ -145,18 +145,29 @@ afterAll(async () => {
 describe("missing skill detection", () => {
   it("reports dependencies without a covering skill and skips covered ones", async () => {
     const cache = await seedCache();
+    const uncoveredRepo = await mkdtemp(path.join(tempRoot, "uncovered-"));
+    await writeFile(
+      path.join(uncoveredRepo, "package.json"),
+      JSON.stringify({ name: "legacy-uncovered", dependencies: { backbone: "1.4.0" } })
+    );
+    const uncovered = await handleRecommendRecipes(
+      recommendRecipesInputSchema.parse({ repoPath: uncoveredRepo }),
+      { cache }
+    );
+    expect(uncovered.missingSkills).toContainEqual(
+      expect.objectContaining({
+        dependency: "backbone",
+        version: "1.4.0",
+        dependencyType: "dependencies"
+      })
+    );
+
     const repoPath = await createJqueryRepo();
     const jquery = await handleRecommendRecipes(
       recommendRecipesInputSchema.parse({ repoPath }),
       { cache }
     );
-    expect(jquery.missingSkills).toContainEqual(
-      expect.objectContaining({
-        dependency: "jquery",
-        version: "1.12.4",
-        dependencyType: "dependencies"
-      })
-    );
+    expect(jquery.missingSkills.map((item) => item.dependency)).not.toContain("jquery");
 
     const node12 = await handleRecommendRecipes(
       recommendRecipesInputSchema.parse({ repoPath: fixturePath("node12-express-no-tests") }),

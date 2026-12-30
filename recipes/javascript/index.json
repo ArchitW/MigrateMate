@@ -389,6 +389,96 @@
         "packageDevDependencies": ["enzyme"],
         "indicators": ["enzyme", "shallow(", "mount(", "enzyme-adapter"]
       }
+    },
+    {
+      "id": "vue-2-to-3",
+      "title": "Upgrade Vue 2 to Vue 3",
+      "description": "Migrate an EOL Vue 2.x application to Vue 3 using the official Migration Build (@vue/compat), handling breaking API and ecosystem changes.",
+      "path": "recipes/javascript/frameworks/vue-2-to-3.md",
+      "category": "framework",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["vue", "framework", "upgrade", "migration"],
+      "source": { "name": "vue", "versionRange": "2.x" },
+      "target": { "name": "vue", "versionRange": "3.x" },
+      "applicability": {
+        "files": ["package.json"],
+        "packageDependencies": ["vue"],
+        "indicators": ["\"vue\":", "new Vue("]
+      }
+    },
+    {
+      "id": "jquery-to-vanilla",
+      "title": "Migrate jQuery to Vanilla DOM and Fetch APIs",
+      "description": "Incrementally replace jQuery selectors, events, classes, and AJAX calls with standard DOM and Fetch APIs behind characterization-test seams.",
+      "path": "recipes/javascript/libraries/jquery-to-vanilla.md",
+      "category": "library",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["jquery", "dom", "fetch", "migration", "characterization"],
+      "source": { "name": "jquery", "versionRange": "*" },
+      "target": { "name": "web-platform", "versionRange": "modern-browsers" },
+      "applicability": {
+        "files": ["package.json"],
+        "packageDependencies": ["jquery"],
+        "indicators": ["$(", "jQuery(", "$.ajax"]
+      }
+    },
+    {
+      "id": "webpack-to-vite",
+      "title": "Migrate webpack to Vite",
+      "description": "Replace webpack dev server and bundling with Vite for faster development and simpler Rollup-based production builds.",
+      "path": "recipes/javascript/build-tools/webpack-to-vite.md",
+      "category": "build-tool",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["webpack", "vite", "build", "migration"],
+      "source": { "name": "webpack", "versionRange": "*" },
+      "target": { "name": "vite", "versionRange": "*" },
+      "applicability": {
+        "files": ["package.json", "webpack.config.js", "webpack.config.ts"],
+        "packageDevDependencies": ["webpack"],
+        "indicators": ["webpack.config", "webpack-dev-server"]
+      }
+    },
+    {
+      "id": "react-class-to-hooks",
+      "title": "Refactor React Class Components to Function Components and Hooks",
+      "description": "Convert React class components to function components with hooks incrementally, keeping behavior identical behind React Testing Library tests.",
+      "path": "recipes/javascript/frameworks/react-class-to-hooks.md",
+      "category": "framework",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["react", "hooks", "refactoring", "migration"],
+      "source": { "name": "react-class-components", "versionRange": "*" },
+      "target": { "name": "react-hooks", "versionRange": ">=16.8" },
+      "applicability": {
+        "files": ["package.json"],
+        "packageDependencies": ["react"],
+        "indicators": ["extends Component", "extends React.Component", "componentDidMount"]
+      }
+    },
+    {
+      "id": "angularjs-to-angular",
+      "title": "Migrate AngularJS 1.x to Modern Angular (Strangler Fig Rewrite)",
+      "description": "Replace EOL AngularJS 1.x incrementally with modern Angular using a strangler-fig hybrid rewrite — not an in-place upgrade.",
+      "path": "recipes/javascript/frameworks/angularjs-to-angular.md",
+      "category": "framework",
+      "risk": "critical",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["angularjs", "angular", "strangler-fig", "rewrite", "migration"],
+      "source": { "name": "angular", "versionRange": "1.x" },
+      "target": { "name": "@angular/core", "versionRange": ">=19" },
+      "applicability": {
+        "files": ["package.json"],
+        "packageDependencies": ["angular"],
+        "indicators": ["angular.module(", "$scope", "ng-app"]
+      }
     }
   ]
 }

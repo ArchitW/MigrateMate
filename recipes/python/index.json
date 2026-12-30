@@ -60,6 +60,24 @@
         "packageDependencies": ["django", "Django"],
         "indicators": ["django", "DJANGO_SETTINGS_MODULE"]
       }
+    },
+    {
+      "id": "sqlalchemy-1-to-2",
+      "title": "Migrate SQLAlchemy 1.4 to SQLAlchemy 2.0",
+      "description": "Upgrade SQLAlchemy 1.x applications to SQLAlchemy 2.0 style using 1.4 future mode, deprecation warnings, and typed ORM mappings.",
+      "path": "recipes/python/libraries/sqlalchemy-1-to-2.md",
+      "category": "library",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["python", "sqlalchemy", "orm", "database", "upgrade"],
+      "source": { "name": "sqlalchemy", "versionRange": "1.x" },
+      "target": { "name": "sqlalchemy", "versionRange": "2.0" },
+      "applicability": {
+        "files": ["requirements.txt", "pyproject.toml", "setup.py"],
+        "packageDependencies": ["sqlalchemy", "SQLAlchemy"],
+        "indicators": ["sqlalchemy", "declarative_base", "session.query("]
+      }
     }
   ]
 }

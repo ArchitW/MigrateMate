@@ -101,6 +101,24 @@
         "files": ["composer.json"],
         "indicators": ["mysql_connect(", "mysql_query(", "mysql_fetch_assoc(", "mysql_real_escape_string("]
       }
+    },
+    {
+      "id": "laravel-legacy-to-11",
+      "title": "Upgrade Legacy Laravel Toward Laravel 11",
+      "description": "Upgrade a legacy Laravel application step by step toward Laravel 11 (noting Laravel 11 EOL and continuation to 12/13).",
+      "path": "recipes/php/frameworks/laravel-legacy-to-11.md",
+      "category": "framework",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["php", "laravel", "framework", "upgrade"],
+      "source": { "name": "laravel/framework", "versionRange": "<11.0" },
+      "target": { "name": "laravel/framework", "versionRange": "11.x" },
+      "applicability": {
+        "files": ["composer.json", "artisan"],
+        "packageDependencies": ["laravel/framework"],
+        "indicators": ["laravel/framework", "artisan"]
+      }
     }
   ]
 }
