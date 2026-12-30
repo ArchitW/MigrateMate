@@ -39,6 +39,9 @@ relatedRecipes:
 
 # Upgrade Node.js 12 to Node.js 18
 
+> **EOL Warning:** Node.js 18 (the target of this hop recipe) is end of life (EOL) and no longer receives security updates. Node.js 20 reached EOL on 2026-04-30, and Node.js 22 reaches EOL on 2027-04-30. After completing this hop, continue upgrading with [`node-20-to-24`](node-20-to-24.md) (Node.js 24 receives security support until 2028-04-30; Node.js 26 has been Active LTS since 2026-10-28).
+> Sources (checked 2026-12-30): [Node.js Previous Releases](https://nodejs.org/en/about/previous-releases), [endoflife.date — Node.js](https://endoflife.date/nodejs).
+
 ## Summary
 
 Node.js 12 is out of support. Node.js 18 is an LTS release with newer V8,
