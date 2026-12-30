@@ -19,7 +19,7 @@ Report suspected vulnerabilities privately through GitHub private vulnerability 
 
 Do not open a public issue for security reports.
 
-If private vulnerability reporting is unavailable, use the fallback contact: [MAINTAINER CONTACT — fill before merge].
+If private vulnerability reporting is unavailable, open a minimal issue at https://github.com/ArchitW/MigrateMate/issues asking the maintainer to establish a private channel. Do not post exploit details, secrets, or private source code in a public issue.
 
 Include:
 
