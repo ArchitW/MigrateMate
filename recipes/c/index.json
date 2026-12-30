@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "0.1",
+  "ecosystem": "c",
+  "generatedAt": "2026-12-30T00:00:00.000Z",
+  "source": {
+    "name": "official",
+    "repo": "ArchitW/MigrateMate",
+    "branch": "main",
+    "basePath": "recipes"
+  },
+  "recipes": [
+    {
+      "id": "autotools-make-to-cmake",
+      "title": "Migrate Autotools / Handwritten Makefile Builds to CMake",
+      "description": "Move legacy C Makefile/Autotools builds to CMake incrementally while preserving compiler flags, install targets, and test runs.",
+      "path": "recipes/c/build-tool/autotools-make-to-cmake.md",
+      "category": "build-tool",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["c", "cmake", "makefile", "build", "migration"],
+      "source": { "name": "autotools-make", "versionRange": "*" },
+      "target": { "name": "cmake", "versionRange": ">=3.20" },
+      "applicability": {
+        "files": ["Makefile", "configure.ac", "CMakeLists.txt"],
+        "indicators": ["Makefile", "configure.ac", "AM_INIT_AUTOMAKE"]
+      }
+    }
+  ]
+}

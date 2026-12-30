@@ -76,6 +76,23 @@
         "files": ["*.csproj"],
         "indicators": ["Newtonsoft.Json", "JsonConvert.", "JObject"]
       }
+    },
+    {
+      "id": "vbnet-framework-to-dotnet-10",
+      "title": "Port VB.NET (.NET Framework 4.x) to .NET 10 LTS",
+      "description": "Move legacy VB.NET .vbproj projects to SDK-style .NET 10 LTS builds, separating VB-only legacy namespaces and Windows UI dependencies.",
+      "path": "recipes/dotnet/runtime/vbnet-framework-to-dotnet-10.md",
+      "category": "runtime",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["dotnet", "vb", "vbnet", "runtime", "upgrade"],
+      "source": { "name": "vbnet-framework", "versionRange": "4.x" },
+      "target": { "name": "dotnet", "versionRange": "10" },
+      "applicability": {
+        "files": ["*.vbproj", "packages.config"],
+        "indicators": ["<TargetFrameworkVersion>v4", "Microsoft.VisualBasic"]
+      }
     }
   ]
 }

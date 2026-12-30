@@ -22,6 +22,11 @@ const LANGUAGE_FOR_ECOSYSTEM: Record<Ecosystem, string[]> = {
   ruby: ["ruby"],
   go: ["go"],
   rust: ["rust"],
+  c: ["c"],
+  cpp: ["cpp"],
+  perl: ["perl"],
+  swift: ["swift", "objc"],
+  dart: ["dart"],
   database: ["sql"],
   general: []
 };
@@ -40,6 +45,12 @@ const ECOSYSTEM_FOR_LANGUAGE: Record<string, Ecosystem> = {
   ruby: "ruby",
   go: "go",
   rust: "rust",
+  c: "c",
+  cpp: "cpp",
+  perl: "perl",
+  swift: "swift",
+  objc: "swift",
+  dart: "dart",
   sql: "database"
 };
 

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "0.1",
+  "ecosystem": "swift",
+  "generatedAt": "2026-12-30T00:00:00.000Z",
+  "source": {
+    "name": "official",
+    "repo": "ArchitW/MigrateMate",
+    "branch": "main",
+    "basePath": "recipes"
+  },
+  "recipes": [
+    {
+      "id": "objc-to-swift-interop",
+      "title": "Migrate Objective-C to Swift Incrementally via Interop",
+      "description": "Convert Objective-C classes to Swift one module/class at a time using bridging headers, nullability annotations, and XCTest guards.",
+      "path": "recipes/swift/language/objc-to-swift-interop.md",
+      "category": "language",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["swift", "objc", "ios", "migration"],
+      "source": { "name": "objc", "versionRange": "*" },
+      "target": { "name": "swift", "versionRange": "*" },
+      "applicability": {
+        "files": ["Package.swift", "Podfile"],
+        "indicators": ["@interface", "@implementation", ".xcodeproj"]
+      }
+    }
+  ]
+}

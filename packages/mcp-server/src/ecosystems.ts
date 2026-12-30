@@ -12,6 +12,11 @@ export const ECOSYSTEMS = [
   "ruby",
   "go",
   "rust",
+  "c",
+  "cpp",
+  "perl",
+  "swift",
+  "dart",
   "database",
   "general"
 ] as const;

@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Read-only `doctor` MCP tool (15 tools total) reporting Node.js version, git availability, server package version, bundled assets, recipe indexes, recipe cache integrity, optional `.migratemate/` workspace health, and opt-in network reachability.
+- Priority 3 ecosystems added to `ECOSYSTEMS`, `recipe.schema.json`, and the generic analyzer: `c`, `cpp`, `perl`, `swift`, and `dart` (VB.NET stays under `dotnet`).
 
 ### Recipes
 
@@ -70,6 +71,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `laravel-11-to-13`: Continue from EOL Laravel `11` through `12` to supported Laravel `13`.
 - `eslint-8-to-9-flat-config`: Migrate ESLint `8` `.eslintrc` configs to ESLint `9` flat config.
 - `jest-to-vitest`: Move Jest test suites to Vitest incrementally with test-count parity checks.
+- `autotools-make-to-cmake`: Move legacy C `Makefile`/Autotools builds to CMake incrementally while preserving compiler flags and tests.
+- `cpp11-to-cpp17`: Upgrade C++11/C++14 codebases to C++17 cleanly by auditing removed legacy constructs.
+- `perl-modernization-strict-warnings`: Stabilize legacy Perl 5 scripts with `strict`, `warnings`, lexical filehandles, and CPAN hygiene.
+- `objc-to-swift-interop`: Migrate Objective-C classes to Swift incrementally via bridging headers and nullability annotations.
+- `dart-2-to-3-null-safety`: Upgrade legacy Dart/Flutter 2 projects to Dart 3 sound null safety.
+- `vbnet-framework-to-dotnet-10`: Port legacy VB.NET (`.NET Framework 4.x`) `.vbproj` projects to SDK-style `.NET 10` LTS.
 
 ## [0.1.0] - 2026-12-30
 

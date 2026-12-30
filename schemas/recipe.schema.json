@@ -44,6 +44,11 @@
         "ruby",
         "go",
         "rust",
+        "c",
+        "cpp",
+        "perl",
+        "swift",
+        "dart",
         "database",
         "general"
       ]
