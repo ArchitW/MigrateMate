@@ -6,6 +6,7 @@ coverage
 /.context
 /artpro-col
 /conversation.md
+/packages/mcp-server/bundled/
 AGENTS.md
 CONTRIBUTING.md
 doc.md

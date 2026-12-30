@@ -1,0 +1,83 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
+
+const installedDir = process.argv[2];
+if (!installedDir) {
+  console.error("Usage: node scripts/smokeInstalledPackage.mjs <installed-temp-dir>");
+  process.exit(1);
+}
+
+const resolvedInstallDir = path.resolve(installedDir);
+const require = createRequire(import.meta.url);
+const sdkClientPath = require.resolve("@modelcontextprotocol/sdk/client/index.js", {
+  paths: [resolvedInstallDir]
+});
+const sdkStdioPath = require.resolve("@modelcontextprotocol/sdk/client/stdio.js", {
+  paths: [resolvedInstallDir]
+});
+
+const { Client } = await import(pathToFileURL(sdkClientPath).href);
+const { StdioClientTransport } = await import(pathToFileURL(sdkStdioPath).href);
+
+const binPath = path.join(resolvedInstallDir, "node_modules", ".bin", "migratemate-mcp");
+const emptyCacheDir = mkdtempSync(path.join(os.tmpdir(), "migratemate-smoke-cache-"));
+
+const transport = new StdioClientTransport({
+  command: binPath,
+  args: [],
+  env: {
+    ...process.env,
+    MIGRATEMATE_CACHE_DIR: emptyCacheDir,
+    HTTP_PROXY: "http://127.0.0.1:9",
+    HTTPS_PROXY: "http://127.0.0.1:9",
+    NO_PROXY: ""
+  }
+});
+
+const client = new Client({ name: "smoke-test", version: "0.1.0" }, { capabilities: {} });
+
+try {
+  await client.connect(transport);
+  const toolsResult = await client.listTools();
+  const toolNames = toolsResult.tools.map((t) => t.name).sort();
+  assert.equal(toolNames.length, 14, `Expected 14 tools, got ${toolNames.length}: ${toolNames.join(", ")}`);
+
+  const searchResult = await client.callTool({
+    name: "search_recipes",
+    arguments: { ecosystem: "javascript", category: "runtime" }
+  });
+  const searchPayload = JSON.parse(searchResult.content[0].text);
+  const runtimeIds = searchPayload.matches.map((entry) => entry.id);
+  assert.ok(runtimeIds.includes("node-20-to-24"), `Expected node-20-to-24 in ${JSON.stringify(runtimeIds)}`);
+
+  const getResult = await client.callTool({
+    name: "get_recipe",
+    arguments: { ecosystem: "javascript", id: "node-20-to-24" }
+  });
+  const recipePayload = JSON.parse(getResult.content[0].text);
+  assert.equal(recipePayload.id, "node-20-to-24");
+  assert.ok(recipePayload.content.includes("OpenSSL 3.5"), "Expected bundled markdown content for node-20-to-24");
+
+  console.log(
+    JSON.stringify(
+      {
+        status: "ok",
+        binPath,
+        toolCount: toolNames.length,
+        runtimeRecipeIds: runtimeIds,
+        fetchedRecipeId: recipePayload.id,
+        contentLength: recipePayload.content.length,
+        cached: recipePayload.cached
+      },
+      null,
+      2
+    )
+  );
+} finally {
+  await client.close();
+  rmSync(emptyCacheDir, { recursive: true, force: true });
+}

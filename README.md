@@ -51,48 +51,39 @@ MigrateMate does not blindly rewrite your application. It helps you understand d
 
 ## Installation
 
-Run MigrateMate directly with `npx`:
-
-```json
-{
-  "mcpServers": {
-    "migratemate": {
-      "command": "npx",
-      "args": ["-y", "@migratemate/mcp-server"]
-    }
-  }
-}
-```
-
-Or build it locally from source:
+Build and run MigrateMate locally from source (recommended today):
 
 ```bash
 pnpm install
 pnpm --filter @migratemate/mcp-server build
 ```
 
-Then point your MCP client at `packages/mcp-server/dist/index.js` with `node`.
+Then point your MCP client at the absolute path to `packages/mcp-server/dist/index.js` using `node`.
+
+Once published (npm release pending, `v0.1.0`), you will also be able to run MigrateMate directly with `npx`:
+
+```bash
+npx -y @migratemate/mcp-server
+```
 
 ## MCP Client Configuration
 
-### Claude Desktop
+### Claude Desktop / Cursor (Local Build)
 
-Add this server to `claude_desktop_config.json`:
+Add this server to `claude_desktop_config.json` or `.cursor/mcp.json`:
 
 ```json
 {
   "mcpServers": {
     "migratemate": {
-      "command": "npx",
-      "args": ["-y", "@migratemate/mcp-server"]
+      "command": "node",
+      "args": ["/absolute/path/to/MigrateMate/packages/mcp-server/dist/index.js"]
     }
   }
 }
 ```
 
-### Cursor
-
-Add this server to `.cursor/mcp.json`:
+### Claude Desktop / Cursor (`npx` — npm release pending `v0.1.0`)
 
 ```json
 {
@@ -114,14 +105,14 @@ Add this server to `.vscode/mcp.json`:
   "servers": {
     "migratemate": {
       "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "@migratemate/mcp-server"]
+      "command": "node",
+      "args": ["/absolute/path/to/MigrateMate/packages/mcp-server/dist/index.js"]
     }
   }
 }
 ```
 
-For a local build, replace `command` with `node` and `args` with the absolute path to `packages/mcp-server/dist/index.js`.
+Once published (`v0.1.0`), replace `command` with `npx` and `args` with `["-y", "@migratemate/mcp-server"]`.
 
 ## Tools
 

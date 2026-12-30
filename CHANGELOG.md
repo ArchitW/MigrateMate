@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-12-30
+
+### Added
+
+- Publishable `@migratemate/mcp-server` package metadata (`version`, `engines`, `files`, `license`, `repository`, `publishConfig`), executable shebang in `dist/index.js`, package `README.md`, `LICENSE`, and `bundled/` asset packaging (`recipes`, `schemas`, `templates`) via `prepack`.
+- Asset path resolution checking `bundled/` first inside installed packages, falling back to repo-root assets during local development.
+- GitHub Actions provenance release workflow (`.github/workflows/release.yml`) for `v*.*.*` tags.
+- 14 MCP tools: `analyze_repository`, `analyze_hotspots`, `map_dependencies`, `suggest_seams`, `refresh_recipes`, `search_recipes`, `get_recipe`, `recommend_recipes`, `generate_migration_plan`, `generate_report`, `update_ticket`, `verify_checkpoint`, `scaffold_skill`, and `submit_skill_pr`.
+- Polyglot repository detection across 11 ecosystems, 40+ file languages, manifests, frameworks, test runners, CI providers, and Docker/Compose setups.
+- Source code metric engine (`sqlConcatenation`, `unguardedRedirects`, redacted `hardcodedSecrets`, `xssSinks`, `deprecatedRuntimeApis`, `errorSuppression`, `webrootClutter`) and baseline-vs-current delta tracking in `.migratemate/`.
+- Incremental `.migratemate/` project workspace (`report.md`, `migration-plan.md`, `findings.md`, `known-issues.md`, `tasks.md`, `tickets/`, `decisions.md`, `system-map.md`, `state.json`) with `T-001` test-first gates and audited user bypass recording.
+- 45 bundled recipes/skills (`22` `general`, `18` `javascript` including `node-20-to-24` and EOL warnings on `node-12-to-18`/`node-14-to-20`, and `5` `php` including EOL warning for PHP 8.1/8.2).
+- Warn-only recipe freshness guard (`pnpm check:freshness`, `verifiedAt` and `freshness` optional schema fields, `.github/workflows/recipe-freshness.yml`).

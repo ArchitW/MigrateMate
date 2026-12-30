@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import type { ValidateFunction } from "ajv";
+import { resolveAssetPath } from "../utils/assets.js";
 import { ERROR_CODES, MigrateMateError } from "../utils/errors.js";
 import { RecipeCache } from "./recipeCache.js";
 import type { Ecosystem, RecipeIndex, RecipeIndexEntry } from "./recipeTypes.js";
 
-const SCHEMA_PATH = fileURLToPath(new URL("../../../../schemas/recipe-index.schema.json", import.meta.url));
+const SCHEMA_PATH = resolveAssetPath("schemas/recipe-index.schema.json");
 
 let cachedValidator: ValidateFunction | undefined;
 
