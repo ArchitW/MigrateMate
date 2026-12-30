@@ -55,6 +55,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `rust-edition-2021-to-2024`: Upgrade Rust crates from edition `2021` to `2024` with `cargo fix --edition`.
 - `async-std-to-tokio`: Migrate `async-std` runtime and async primitives to `Tokio`.
 - `failure-to-thiserror-anyhow`: Replace deprecated `failure`/`error-chain` crates with `thiserror` and `anyhow`.
+- `ruby-2-7-to-3-4`: Upgrade EOL Ruby `2.7`/`3.x` to supported Ruby `3.4` (keyword args and extracted gems).
+- `rails-6-to-7`: Upgrade Rails `6.x` to `7.x` (Zeitwerk check and separate `load_defaults`).
+- `rails-7-to-8`: Upgrade Rails `7.2` to supported Rails `8.1` (separate from Solid/Propshaft changes).
+- `javascript-to-typescript`: Incremental JS→TS adoption via `allowJs` and leaf-first conversion.
+- `tslint-to-eslint`: Replace deprecated TSLint with ESLint and `typescript-eslint`.
+- `tsconfig-strict-mode`: Enable TypeScript `strict` flags one PR at a time.
 
 ## [0.1.0] - 2026-12-30
 
