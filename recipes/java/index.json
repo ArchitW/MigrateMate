@@ -1,0 +1,115 @@
+{
+  "schemaVersion": "0.1",
+  "ecosystem": "java",
+  "generatedAt": "2026-12-30T00:00:00.000Z",
+  "source": {
+    "name": "official",
+    "repo": "ArchitW/MigrateMate",
+    "branch": "main",
+    "basePath": "recipes"
+  },
+  "recipes": [
+    {
+      "id": "java-8-to-17",
+      "title": "Upgrade Java 8 to Java 17 LTS",
+      "description": "Upgrade a legacy Java 8 codebase to Java 17 LTS in two hops (8→11→17), addressing JPMS encapsulation, removed JAXB/EE modules, and build plugins.",
+      "path": "recipes/java/runtime/java-8-to-17.md",
+      "category": "runtime",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["java", "jdk", "runtime", "lts", "upgrade"],
+      "source": { "name": "java", "versionRange": "8" },
+      "target": { "name": "java", "versionRange": "17" },
+      "applicability": {
+        "files": ["pom.xml", "build.gradle", "build.gradle.kts"],
+        "indicators": ["<maven.compiler.source>1.8", "<java.version>8", "JavaVersion.VERSION_1_8"]
+      }
+    },
+    {
+      "id": "java-17-to-21",
+      "title": "Upgrade Java 17 LTS to Java 21 LTS",
+      "description": "Upgrade a Java 17 LTS project to Java 21 LTS, handling updated compiler/plugin requirements, deprecation removals, and optional virtual thread readiness.",
+      "path": "recipes/java/runtime/java-17-to-21.md",
+      "category": "runtime",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["java", "jdk", "runtime", "lts", "upgrade"],
+      "source": { "name": "java", "versionRange": "17" },
+      "target": { "name": "java", "versionRange": "21" },
+      "applicability": {
+        "files": ["pom.xml", "build.gradle", "build.gradle.kts"],
+        "indicators": ["<maven.compiler.source>17", "<java.version>17", "JavaVersion.VERSION_17"]
+      }
+    },
+    {
+      "id": "javax-to-jakarta",
+      "title": "Migrate javax.* to jakarta.* Namespace",
+      "description": "Transition Java EE javax.* APIs and dependencies to Jakarta EE jakarta.* packages cleanly ahead of Spring Boot 3 and modern servlet containers.",
+      "path": "recipes/java/library/javax-to-jakarta.md",
+      "category": "library",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["java", "jakarta", "javax", "migration"],
+      "source": { "name": "javax", "versionRange": "ee8" },
+      "target": { "name": "jakarta", "versionRange": "ee9-ee10" },
+      "applicability": {
+        "files": ["pom.xml", "build.gradle", "build.gradle.kts"],
+        "indicators": ["import javax.servlet.", "import javax.persistence.", "import javax.validation."]
+      }
+    },
+    {
+      "id": "spring-boot-2-to-3",
+      "title": "Upgrade Spring Boot 2.7 to Spring Boot 3.x",
+      "description": "Upgrade Spring Boot 2.x to Spring Boot 3.x (Java 17+ baseline, Jakarta EE namespace, Spring Security 6), with EOL notice to continue to 4.1+.",
+      "path": "recipes/java/frameworks/spring-boot-2-to-3.md",
+      "category": "framework",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["java", "spring-boot", "framework", "upgrade"],
+      "source": { "name": "spring-boot", "versionRange": "2.x" },
+      "target": { "name": "spring-boot", "versionRange": "3.x" },
+      "applicability": {
+        "files": ["pom.xml", "build.gradle", "build.gradle.kts"],
+        "indicators": ["spring-boot-starter", "org.springframework.boot"]
+      }
+    },
+    {
+      "id": "junit-4-to-5",
+      "title": "Migrate JUnit 4 to JUnit 5 (Jupiter)",
+      "description": "Migrate JUnit 4 test suites incrementally to JUnit 5 using junit-vintage-engine so old and new tests run side by side.",
+      "path": "recipes/java/testing/junit-4-to-5.md",
+      "category": "testing",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["java", "junit", "testing", "migration"],
+      "source": { "name": "junit", "versionRange": "4.x" },
+      "target": { "name": "junit-jupiter", "versionRange": "5.x" },
+      "applicability": {
+        "files": ["pom.xml", "build.gradle", "build.gradle.kts"],
+        "indicators": ["org.junit.Test", "org.junit.runner.RunWith"]
+      }
+    },
+    {
+      "id": "log4j-1-to-2",
+      "title": "Migrate Apache Log4j 1.x to Log4j 2",
+      "description": "Replace EOL Apache Log4j 1.x with Log4j 2 using the official bridge or native API and updated configuration.",
+      "path": "recipes/java/security/log4j-1-to-2.md",
+      "category": "security",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["java", "log4j", "logging", "security", "migration"],
+      "source": { "name": "log4j", "versionRange": "1.x" },
+      "target": { "name": "log4j2", "versionRange": "2.x" },
+      "applicability": {
+        "files": ["pom.xml", "build.gradle", "build.gradle.kts"],
+        "indicators": ["log4j:log4j", "org.apache.log4j.", "log4j.properties"]
+      }
+    }
+  ]
+}
