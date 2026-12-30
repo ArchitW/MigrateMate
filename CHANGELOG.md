@@ -40,6 +40,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `spring-boot-2-to-3`: Upgrade Spring Boot 2.7 to 3.x (Spring Security 6, Jakarta EE, with EOL pointer to 4.1/4.2).
 - `junit-4-to-5`: Migrate JUnit 4 to JUnit 5 incrementally using `junit-vintage-engine`.
 - `log4j-1-to-2`: Replace EOL Log4j 1.x with Log4j 2 and `log4j-1.2-api` bridge.
+- `dotnet-framework-to-dotnet-10`: Port `.NET Framework 4.x` to `.NET 10` LTS (noting `.NET 8`/`9` EOL `2026-11-10`).
+- `ef6-to-ef-core`: Migrate Entity Framework 6 to EF Core with query-parity and migration baselining.
+- `aspnet-mvc-to-core`: Strangler-fig migration from classic `System.Web` ASP.NET MVC/Web API to ASP.NET Core.
+- `newtonsoft-json-to-system-text-json`: Replace `Newtonsoft.Json` with `System.Text.Json` behind golden JSON snapshots.
 
 ## [0.1.0] - 2026-12-30
 

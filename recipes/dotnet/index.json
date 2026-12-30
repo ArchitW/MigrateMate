@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "0.1",
+  "ecosystem": "dotnet",
+  "generatedAt": "2026-12-30T00:00:00.000Z",
+  "source": {
+    "name": "official",
+    "repo": "ArchitW/MigrateMate",
+    "branch": "main",
+    "basePath": "recipes"
+  },
+  "recipes": [
+    {
+      "id": "dotnet-framework-to-dotnet-10",
+      "title": "Port .NET Framework 4.x to .NET 10 LTS",
+      "description": "Port legacy Windows-only .NET Framework 4.x projects to cross-platform .NET 10 LTS using SDK-style .csproj conversion and .NET Upgrade Assistant.",
+      "path": "recipes/dotnet/runtime/dotnet-framework-to-dotnet-10.md",
+      "category": "runtime",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["dotnet", "csharp", "runtime", "lts", "upgrade"],
+      "source": { "name": "dotnet-framework", "versionRange": "4.x" },
+      "target": { "name": "dotnet", "versionRange": "10" },
+      "applicability": {
+        "files": ["*.csproj", "packages.config"],
+        "indicators": ["TargetFrameworkVersion", "packages.config", "<TargetFramework>net4"]
+      }
+    },
+    {
+      "id": "ef6-to-ef-core",
+      "title": "Port Entity Framework 6 to Entity Framework Core",
+      "description": "Migrate EF6 DbContext, model mappings, lazy loading, and raw SQL queries to Entity Framework Core safely with query-parity tests.",
+      "path": "recipes/dotnet/library/ef6-to-ef-core.md",
+      "category": "library",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["dotnet", "entity-framework", "ef-core", "orm", "migration"],
+      "source": { "name": "EntityFramework", "versionRange": "6.x" },
+      "target": { "name": "Microsoft.EntityFrameworkCore", "versionRange": "10.x" },
+      "applicability": {
+        "files": ["*.csproj", "packages.config"],
+        "indicators": ["EntityFramework", "System.Data.Entity", "DbModelBuilder"]
+      }
+    },
+    {
+      "id": "aspnet-mvc-to-core",
+      "title": "Migrate ASP.NET MVC 5 / Web API to ASP.NET Core",
+      "description": "Replace classic System.Web ASP.NET MVC/Web API applications with ASP.NET Core incrementally using strangler-fig routing and YARP/adapters.",
+      "path": "recipes/dotnet/frameworks/aspnet-mvc-to-core.md",
+      "category": "framework",
+      "risk": "critical",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["dotnet", "aspnet", "aspnet-core", "strangler-fig", "migration"],
+      "source": { "name": "aspnet-mvc", "versionRange": "5.x" },
+      "target": { "name": "aspnet-core", "versionRange": "10.x" },
+      "applicability": {
+        "files": ["*.csproj", "Web.config", "Global.asax"],
+        "indicators": ["System.Web.Mvc", "System.Web.Http", "Global.asax"]
+      }
+    },
+    {
+      "id": "newtonsoft-json-to-system-text-json",
+      "title": "Migrate Newtonsoft.Json to System.Text.Json",
+      "description": "Replace Newtonsoft.Json with built-in System.Text.Json incrementally, validating serialization casing, nulls, enums, and polymorphism.",
+      "path": "recipes/dotnet/library/newtonsoft-json-to-system-text-json.md",
+      "category": "library",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["dotnet", "json", "system-text-json", "newtonsoft", "migration"],
+      "source": { "name": "Newtonsoft.Json", "versionRange": "*" },
+      "target": { "name": "System.Text.Json", "versionRange": "*" },
+      "applicability": {
+        "files": ["*.csproj"],
+        "indicators": ["Newtonsoft.Json", "JsonConvert.", "JObject"]
+      }
+    }
+  ]
+}
