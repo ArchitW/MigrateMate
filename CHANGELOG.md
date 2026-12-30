@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Read-only `doctor` MCP tool (15 tools total) reporting Node.js version, git availability, server package version, bundled assets, recipe indexes, recipe cache integrity, optional `.migratemate/` workspace health, and opt-in network reachability.
 
+### Recipes
+
+- `express-4-to-5`: Safely upgrade a Node.js application from Express 4 to Express 5, handling `path-to-regexp` v8 route changes and async error propagation.
+- `request-to-undici`: Replace the deprecated `request` HTTP client with `undici` (noting native `fetch`, `got`, and `axios` alternatives).
+- `moment-to-temporal`: Replace maintenance-mode `moment.js` with TC39 `Temporal`, using `date-fns` or native `Date` as fallbacks for older browsers and runtimes.
+- `enzyme-to-testing-library`: Replace Enzyme with React Testing Library to test user behavior and unblock React 18+ upgrades and `T-001` characterization tests.
+
 ## [0.1.0] - 2026-12-30
 
 ### Added
