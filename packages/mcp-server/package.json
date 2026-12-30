@@ -1,12 +1,43 @@
 {
   "name": "@migratemate/mcp-server",
-  "private": true,
+  "version": "0.1.0",
+  "private": false,
+  "description": "Open-source MCP server for incremental, evidence-driven legacy codebase modernization.",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "legacy-code",
+    "migration"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ArchitW/MigrateMate.git",
+    "directory": "packages/mcp-server"
+  },
+  "bugs": {
+    "url": "https://github.com/ArchitW/MigrateMate/issues"
+  },
+  "homepage": "https://github.com/ArchitW/MigrateMate#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist",
+    "bundled",
+    "README.md",
+    "LICENSE"
+  ],
   "type": "module",
   "bin": {
     "migratemate-mcp": "dist/index.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "prepack": "pnpm run build && node scripts/preparePackageAssets.mjs",
     "test": "vitest run --passWithNoTests",
     "test:unit": "vitest run --passWithNoTests tests/unit",
     "test:integration": "vitest run --passWithNoTests tests/integration",

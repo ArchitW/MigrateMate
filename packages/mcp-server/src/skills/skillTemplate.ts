@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { resolveAssetPath } from "../utils/assets.js";
 import { ERROR_CODES, MigrateMateError } from "../utils/errors.js";
 import { parseMajorVersion } from "../utils/version.js";
 import type { Ecosystem, RecipeRisk } from "./skillTypes.js";
 
-const TEMPLATE_PATH = fileURLToPath(new URL("../../../../templates/skill.md", import.meta.url));
+const TEMPLATE_PATH = resolveAssetPath("templates/skill.md");
 
 export const SKILL_CATEGORIES = [
   "runtime",

@@ -1,12 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import type { Ecosystem } from "../ecosystems.js";
 import { validateRecipeIndex } from "./recipeIndex.js";
 import type { RecipeIndex } from "./recipeTypes.js";
+import { resolveAssetPath } from "../utils/assets.js";
 import { isPathSafe } from "../utils/paths.js";
 
-const BUNDLED_RECIPES_ROOT = fileURLToPath(new URL("../../../../recipes", import.meta.url));
+const BUNDLED_RECIPES_ROOT = resolveAssetPath("recipes");
 
 /**
  * Loads the bundled recipe index from the local repository/package when
