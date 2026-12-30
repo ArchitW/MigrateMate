@@ -44,7 +44,8 @@ try {
   await client.connect(transport);
   const toolsResult = await client.listTools();
   const toolNames = toolsResult.tools.map((t) => t.name).sort();
-  assert.equal(toolNames.length, 14, `Expected 14 tools, got ${toolNames.length}: ${toolNames.join(", ")}`);
+  assert.equal(toolNames.length, 15, `Expected 15 tools, got ${toolNames.length}: ${toolNames.join(", ")}`);
+  assert.ok(toolNames.includes("doctor"), `Expected doctor in ${toolNames.join(", ")}`);
 
   const searchResult = await client.callTool({
     name: "search_recipes",
@@ -62,6 +63,17 @@ try {
   assert.equal(recipePayload.id, "node-20-to-24");
   assert.ok(recipePayload.content.includes("OpenSSL 3.5"), "Expected bundled markdown content for node-20-to-24");
 
+  const doctorResult = await client.callTool({
+    name: "doctor",
+    arguments: {}
+  });
+  const doctorPayload = JSON.parse(doctorResult.content[0].text);
+  assert.ok(["ok", "warn"].includes(doctorPayload.status), `Expected doctor ok|warn, got ${doctorPayload.status}`);
+  const serverVersionCheck = doctorPayload.checks.find((c) => c.id === "server-version");
+  const bundledAssetsCheck = doctorPayload.checks.find((c) => c.id === "bundled-assets");
+  assert.equal(serverVersionCheck?.status, "ok", JSON.stringify(serverVersionCheck));
+  assert.equal(bundledAssetsCheck?.status, "ok", JSON.stringify(bundledAssetsCheck));
+
   console.log(
     JSON.stringify(
       {
@@ -71,7 +83,9 @@ try {
         runtimeRecipeIds: runtimeIds,
         fetchedRecipeId: recipePayload.id,
         contentLength: recipePayload.content.length,
-        cached: recipePayload.cached
+        cached: recipePayload.cached,
+        doctorStatus: doctorPayload.status,
+        doctorSummary: doctorPayload.summary
       },
       null,
       2

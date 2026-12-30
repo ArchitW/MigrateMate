@@ -136,6 +136,11 @@ export const submitSkillPrInputSchema = z.strictObject({
   confirmed: z.boolean().default(false)
 });
 
+export const doctorInputSchema = z.strictObject({
+  repoPath: z.string().min(1).optional(),
+  includeNetwork: z.boolean().default(false)
+});
+
 export const toolInputSchemas = {
   analyze_repository: analyzeRepositoryInputSchema,
   refresh_recipes: refreshRecipesInputSchema,
@@ -150,7 +155,8 @@ export const toolInputSchemas = {
   suggest_seams: suggestSeamsInputSchema,
   verify_checkpoint: verifyCheckpointInputSchema,
   scaffold_skill: scaffoldSkillInputSchema,
-  submit_skill_pr: submitSkillPrInputSchema
+  submit_skill_pr: submitSkillPrInputSchema,
+  doctor: doctorInputSchema
 } as const;
 
 export type ToolName = keyof typeof toolInputSchemas;
@@ -169,3 +175,4 @@ export type SuggestSeamsInput = z.infer<typeof suggestSeamsInputSchema>;
 export type VerifyCheckpointInput = z.infer<typeof verifyCheckpointInputSchema>;
 export type ScaffoldSkillInput = z.infer<typeof scaffoldSkillInputSchema>;
 export type SubmitSkillPrInput = z.infer<typeof submitSkillPrInputSchema>;
+export type DoctorInput = z.infer<typeof doctorInputSchema>;
