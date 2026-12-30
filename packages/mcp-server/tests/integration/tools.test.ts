@@ -126,7 +126,7 @@ describe("refresh_recipes integration", () => {
     const fetchMock = mockFetch((url) => (url.endsWith("/javascript/index.json") ? { body: indexJson } : { status: 404 }));
     const first = await handleRefreshRecipes(refreshRecipesInputSchema.parse({ ecosystem: "javascript" }));
     expect(first.updated).toBe(true);
-    expect(first.recipeCount).toBe(17);
+    expect(first.recipeCount).toBe(18);
     expect(JSON.parse(await readFile(first.cachePath, "utf8"))).toEqual(exampleIndex);
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
@@ -141,7 +141,7 @@ describe("refresh_recipes integration", () => {
     mockFetch(() => new Error("offline"));
     const fallback = await handleRefreshRecipes(refreshRecipesInputSchema.parse({ ecosystem: "javascript", force: true }));
     expect(fallback.updated).toBe(false);
-    expect(fallback.recipeCount).toBe(17);
+    expect(fallback.recipeCount).toBe(18);
     expect(fallback.warning).toBeTruthy();
   });
 });
@@ -153,7 +153,7 @@ describe("search_recipes integration", () => {
     expect(query.matches.map((entry) => entry.id)).toContain("replace-request-with-fetch");
 
     const category = await handleSearchRecipes(searchRecipesInputSchema.parse({ ecosystem: "javascript", category: "runtime" }), { cache });
-    expect(category.matches.map((entry) => entry.id).sort()).toEqual(["node-12-to-18", "node-14-to-20"]);
+    expect(category.matches.map((entry) => entry.id).sort()).toEqual(["node-12-to-18", "node-14-to-20", "node-20-to-24"]);
 
     const tags = await handleSearchRecipes(searchRecipesInputSchema.parse({ ecosystem: "javascript", tags: ["jest"] }), { cache });
     expect(tags.matches.map((entry) => entry.id)).toContain("jest-26-to-29");
@@ -163,7 +163,7 @@ describe("search_recipes integration", () => {
     expect(risk.matches.length).toBeGreaterThan(0);
 
     const status = await handleSearchRecipes(searchRecipesInputSchema.parse({ ecosystem: "javascript", status: "stable" }), { cache });
-    expect(status.matches.length).toBe(17);
+    expect(status.matches.length).toBe(18);
   });
 });
 

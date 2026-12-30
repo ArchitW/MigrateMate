@@ -44,6 +44,23 @@
       }
     },
     {
+      "id": "node-20-to-24",
+      "title": "Upgrade Node.js 20 to Node.js 24",
+      "description": "Safely upgrade a JavaScript or Node.js project from EOL Node.js 20 to Node.js 24 LTS.",
+      "path": "recipes/javascript/runtime/node-20-to-24.md",
+      "category": "runtime",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["node", "runtime", "lts"],
+      "source": { "name": "node", "versionRange": "20.x" },
+      "target": { "name": "node", "versionRange": "24.x" },
+      "applicability": {
+        "files": ["package.json", "Dockerfile", ".github/workflows/*"],
+        "indicators": ["node:20", "\"node\": \"20", "\"node\": \">=20"]
+      }
+    },
+    {
       "id": "add-characterization-tests",
       "title": "Add Characterization Tests to Legacy JavaScript Code",
       "description": "Capture current behavior of legacy code with characterization tests before migration.",

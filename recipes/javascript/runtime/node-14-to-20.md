@@ -39,6 +39,9 @@ relatedRecipes:
 
 # Upgrade Node.js 14 to Node.js 20
 
+> **EOL Warning:** Node.js 20 (the target of this hop recipe) reached end of life (EOL) on 2026-04-30 and no longer receives security updates. Node.js 22 reaches EOL on 2027-04-30. After completing this hop, continue immediately with [`node-20-to-24`](node-20-to-24.md) (Node.js 24 receives security support until 2028-04-30; Node.js 26 has been Active LTS since 2026-10-28).
+> Sources (checked 2026-12-30): [Node.js Previous Releases](https://nodejs.org/en/about/previous-releases), [endoflife.date — Node.js](https://endoflife.date/nodejs).
+
 ## Summary
 
 Node.js 14 is out of support. Node.js 20 is an LTS release with OpenSSL 3,
