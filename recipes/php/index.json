@@ -119,6 +119,56 @@
         "packageDependencies": ["laravel/framework"],
         "indicators": ["laravel/framework", "artisan"]
       }
+    },
+    {
+      "id": "phpunit-9-to-11",
+      "title": "Upgrade PHPUnit 9 to PHPUnit 11",
+      "description": "Upgrade PHPUnit 9 test suites through PHPUnit 10 to PHPUnit 11, updating XML config, PHP 8 attributes, and strict metadata.",
+      "path": "recipes/php/testing/phpunit-9-to-11.md",
+      "category": "testing",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["php", "phpunit", "testing", "upgrade"],
+      "source": { "name": "phpunit/phpunit", "versionRange": "9.x" },
+      "target": { "name": "phpunit/phpunit", "versionRange": "11.x" },
+      "applicability": {
+        "files": ["composer.json", "phpunit.xml", "phpunit.xml.dist"],
+        "packageDevDependencies": ["phpunit/phpunit"],
+        "indicators": ["phpunit/phpunit"]
+      }
+    },
+    {
+      "id": "php-8-3-to-8-4",
+      "title": "Upgrade PHP 8.3 to PHP 8.4",
+      "description": "Upgrade a PHP 8.3 codebase to PHP 8.4, focusing on the implicitly nullable parameter deprecation and Composer platform pin updates.",
+      "path": "recipes/php/runtime/php-8-3-to-8-4.md",
+      "category": "runtime",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["php", "runtime", "upgrade"],
+      "source": { "name": "php", "versionRange": "8.3" },
+      "target": { "name": "php", "versionRange": "8.4" },
+      "applicability": { "files": ["composer.json"], "indicators": ["\"php\":"] }
+    },
+    {
+      "id": "laravel-11-to-13",
+      "title": "Upgrade Laravel 11 to Laravel 13",
+      "description": "Continue from EOL Laravel 11 through Laravel 12 (EOL 2027-02-24) to supported Laravel 13 (EOL 2028-03-17), one major hop at a time.",
+      "path": "recipes/php/frameworks/laravel-11-to-13.md",
+      "category": "framework",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["php", "laravel", "framework", "upgrade"],
+      "source": { "name": "laravel/framework", "versionRange": "11.x" },
+      "target": { "name": "laravel/framework", "versionRange": "13.x" },
+      "applicability": {
+        "files": ["composer.json", "artisan"],
+        "packageDependencies": ["laravel/framework"],
+        "indicators": ["laravel/framework", "artisan"]
+      }
     }
   ]
 }

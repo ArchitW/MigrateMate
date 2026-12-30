@@ -78,6 +78,76 @@
         "packageDependencies": ["sqlalchemy", "SQLAlchemy"],
         "indicators": ["sqlalchemy", "declarative_base", "session.query("]
       }
+    },
+    {
+      "id": "pydantic-1-to-2",
+      "title": "Migrate Pydantic v1 to Pydantic v2",
+      "description": "Upgrade Pydantic v1 models, validators, and config classes to Pydantic v2 using bump-pydantic and compatibility checks.",
+      "path": "recipes/python/libraries/pydantic-1-to-2.md",
+      "category": "library",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["python", "pydantic", "validation", "upgrade"],
+      "source": { "name": "pydantic", "versionRange": "1.x" },
+      "target": { "name": "pydantic", "versionRange": "2.x" },
+      "applicability": {
+        "files": ["pyproject.toml", "requirements.txt"],
+        "packageDependencies": ["pydantic"],
+        "indicators": ["from pydantic import", "BaseModel", "@validator("]
+      }
+    },
+    {
+      "id": "setup-py-to-pyproject-toml",
+      "title": "Migrate setup.py / setup.cfg to pyproject.toml",
+      "description": "Move legacy Python packaging metadata from setup.py/setup.cfg to PEP 621 pyproject.toml to survive Python 3.12+ distutils removal.",
+      "path": "recipes/python/build-tool/setup-py-to-pyproject-toml.md",
+      "category": "build-tool",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["python", "packaging", "pyproject", "migration"],
+      "source": { "name": "setup.py", "versionRange": "*" },
+      "target": { "name": "pyproject.toml", "versionRange": "pep-621" },
+      "applicability": {
+        "files": ["setup.py", "setup.cfg"],
+        "indicators": ["from distutils.core import setup", "from setuptools import setup"]
+      }
+    },
+    {
+      "id": "flask-1-to-3",
+      "title": "Upgrade Flask 1.x / 2.x to Flask 3.x",
+      "description": "Upgrade legacy Flask applications to Flask 3.x by clearing Werkzeug/Flask 2 deprecations and updating removed hooks and CLI flags.",
+      "path": "recipes/python/frameworks/flask-1-to-3.md",
+      "category": "framework",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["python", "flask", "framework", "upgrade"],
+      "source": { "name": "flask", "versionRange": "<3.0" },
+      "target": { "name": "flask", "versionRange": "3.x" },
+      "applicability": {
+        "files": ["requirements.txt", "pyproject.toml"],
+        "packageDependencies": ["flask", "Flask"],
+        "indicators": ["from flask import", "before_first_request"]
+      }
+    },
+    {
+      "id": "unittest-to-pytest",
+      "title": "Migrate Python unittest to pytest",
+      "description": "Adopt pytest incrementally on existing unittest suites, converting assertions, fixtures, and parameterized tests safely.",
+      "path": "recipes/python/testing/unittest-to-pytest.md",
+      "category": "testing",
+      "risk": "low",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["python", "pytest", "unittest", "testing", "migration"],
+      "source": { "name": "unittest", "versionRange": "*" },
+      "target": { "name": "pytest", "versionRange": "*" },
+      "applicability": {
+        "files": ["pyproject.toml", "requirements.txt"],
+        "indicators": ["import unittest", "unittest.TestCase"]
+      }
     }
   ]
 }
