@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `request-to-undici`: Replace the deprecated `request` HTTP client with `undici` (noting native `fetch`, `got`, and `axios` alternatives).
 - `moment-to-temporal`: Replace maintenance-mode `moment.js` with TC39 `Temporal`, using `date-fns` or native `Date` as fallbacks for older browsers and runtimes.
 - `enzyme-to-testing-library`: Replace Enzyme with React Testing Library to test user behavior and unblock React 18+ upgrades and `T-001` characterization tests.
+- `php-7-4-to-8-3`: Upgrade a legacy PHP 7.4 codebase to PHP 8.3 in four reversible phases (`7.4→8.0`, `8.0→8.1`, `8.1→8.2`, `8.2→8.3`) with Two-Hats separation.
+- `mysql-ext-to-pdo`: Replace removed PHP `ext/mysql` calls with PDO on PHP 5.x as a pre-upgrade seam before running `php-7-4-to-8-3`.
 
 ## [0.1.0] - 2026-12-30
 
