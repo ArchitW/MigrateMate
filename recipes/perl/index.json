@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "0.1",
+  "ecosystem": "perl",
+  "generatedAt": "2026-12-30T00:00:00.000Z",
+  "source": {
+    "name": "official",
+    "repo": "ArchitW/MigrateMate",
+    "branch": "main",
+    "basePath": "recipes"
+  },
+  "recipes": [
+    {
+      "id": "perl-modernization-strict-warnings",
+      "title": "Modernize Legacy Perl with strict, warnings, and Modern CPAN Modules",
+      "description": "Stabilize legacy Perl 5 scripts by introducing strict/warnings, lexical filehandles, and modern dependency hygiene behind characterization tests.",
+      "path": "recipes/perl/practice/perl-modernization-strict-warnings.md",
+      "category": "practice",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["perl", "modernization", "legacy", "safety"],
+      "source": { "name": "perl-legacy", "versionRange": "5.x" },
+      "target": { "name": "perl-modern", "versionRange": "5.x" },
+      "applicability": {
+        "files": ["cpanfile", "Makefile.PL"],
+        "indicators": ["#!/usr/bin/perl", "use strict"]
+      }
+    }
+  ]
+}

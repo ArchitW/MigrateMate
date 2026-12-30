@@ -43,6 +43,11 @@ const ECOSYSTEM_MANIFESTS: Record<Ecosystem, string[]> = {
   ruby: ["Gemfile"],
   go: ["go.mod"],
   rust: ["Cargo.toml"],
+  c: ["CMakeLists.txt", "Makefile", "configure.ac"],
+  cpp: ["CMakeLists.txt", "Makefile", "conanfile.txt"],
+  perl: ["cpanfile", "Makefile.PL", "Build.PL"],
+  swift: ["Package.swift", "Podfile"],
+  dart: ["pubspec.yaml"],
   database: ["package.json"],
   general: ["package.json"]
 };
@@ -57,6 +62,11 @@ const ECOSYSTEM_TEST_COMMANDS: Record<Ecosystem, string> = {
   ruby: "bundle exec rspec",
   go: "go test ./...",
   rust: "cargo test",
+  c: "ctest --test-dir build",
+  cpp: "ctest --test-dir build",
+  perl: "prove -l t",
+  swift: "swift test",
+  dart: "dart test",
   database: "sqlfluff lint",
   general: "npm test"
 };

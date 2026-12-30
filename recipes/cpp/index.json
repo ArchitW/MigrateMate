@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "0.1",
+  "ecosystem": "cpp",
+  "generatedAt": "2026-12-30T00:00:00.000Z",
+  "source": {
+    "name": "official",
+    "repo": "ArchitW/MigrateMate",
+    "branch": "main",
+    "basePath": "recipes"
+  },
+  "recipes": [
+    {
+      "id": "cpp11-to-cpp17",
+      "title": "Upgrade C++11 / C++14 Codebase to C++17",
+      "description": "Move a C++11/14 project to C++17 cleanly by auditing removed legacy features (auto_ptr, register, dynamic exception specs) and enabling sanitizers.",
+      "path": "recipes/cpp/language/cpp11-to-cpp17.md",
+      "category": "language",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["cpp", "cpp17", "upgrade", "migration"],
+      "source": { "name": "cpp", "versionRange": "11-14" },
+      "target": { "name": "cpp", "versionRange": "17" },
+      "applicability": {
+        "files": ["CMakeLists.txt", "Makefile"],
+        "indicators": ["CMAKE_CXX_STANDARD 11", "CMAKE_CXX_STANDARD 14", "-std=c++11", "-std=c++14"]
+      }
+    }
+  ]
+}

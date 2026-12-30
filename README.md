@@ -10,19 +10,19 @@ It analyzes repositories across ecosystems, measures code risks and metric delta
 
 ## Features
 
-- **Polyglot Stack Detection:** Detects 11 ecosystems, 40+ file languages, manifests, workspaces, lockfiles, package managers, frameworks, test frameworks, CI providers, and Docker/Compose setups.
+- **Polyglot Stack Detection:** Detects 16 ecosystems, 40+ file languages, manifests, workspaces, lockfiles, package managers, frameworks, test frameworks, CI providers, and Docker/Compose setups.
 - **Source Code Metric Engine & Delta Tracking:** Quantifies SQL concatenation, unguarded redirects, hardcoded credentials (redacted), XSS output sinks, deprecated runtime APIs, silent error suppressions, webroot clutter, and test counts, tracking baseline-vs-current deltas in `state.json` and `findings.md`.
 - **Behavioral VCS Hotspots:** Mines Git churn, complexity-weighted hotspots, temporal change coupling across commits, and code ownership risks.
 - **Dependency & System Comprehension Maps:** Traces static internal edges across PHP includes, JavaScript/TypeScript imports, and Python imports to surface entrypoints, shared hubs, orphan candidates, cycles, and Mermaid flow diagrams (`system-map.md`).
 - **Seam Finder & Characterization Stubs:** Detects testability blockers (direct database queries, global/superglobal state, external I/O, concrete instantiations) and emits dependency-breaking techniques and characterization test skeletons.
 - **Incremental Workspace & Test-First Gates:** Persists `.migratemate/` project folders (`report.md`, `migration-plan.md`, `findings.md`, `known-issues.md`, `tasks.md`, `tickets/T-XXX-*.md`, `decisions.md`, `system-map.md`, `state.json`) and enforces test-first ticket gates with audited user bypass support and Two-Hats checkpoint verification.
-- **101 Bundled Skills Out of the Box:** Ships recipes across all 11 ecosystems (`javascript`: 29, `general`: 26, `php`: 11, `python`: 8, `java`: 6, `dotnet`: 4, `go`: 4, `rust`: 4, `database`: 3, `ruby`: 3, `typescript`: 3) locally with offline fallback, plus `scaffold_skill` and consent-gated `submit_skill_pr` for missing dependencies.
+- **107 Bundled Skills Out of the Box:** Ships recipes across all 16 ecosystems (`javascript`: 29, `general`: 26, `php`: 11, `python`: 8, `java`: 6, `dotnet`: 5, `go`: 4, `rust`: 4, `database`: 3, `ruby`: 3, `typescript`: 3, `c`: 1, `cpp`: 1, `perl`: 1, `swift`: 1, `dart`: 1) locally with offline fallback, plus `scaffold_skill` and consent-gated `submit_skill_pr` for missing dependencies.
 
 ## Supported Ecosystems, Manifests & Frameworks
 
 MigrateMate supports the following ecosystem identifiers (`ecosystem` enum):
 
-`javascript`, `typescript`, `python`, `java`, `php`, `dotnet`, `ruby`, `go`, `rust`, `database`, `general`.
+`javascript`, `typescript`, `python`, `java`, `php`, `dotnet`, `ruby`, `go`, `rust`, `c`, `cpp`, `perl`, `swift`, `dart`, `database`, `general`.
 
 ### Stack & Framework Coverage
 
