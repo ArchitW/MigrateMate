@@ -61,6 +61,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `javascript-to-typescript`: Incremental JS→TS adoption via `allowJs` and leaf-first conversion.
 - `tslint-to-eslint`: Replace deprecated TSLint with ESLint and `typescript-eslint`.
 - `tsconfig-strict-mode`: Enable TypeScript `strict` flags one PR at a time.
+- `pydantic-1-to-2`: Upgrade Pydantic v1 models, validators, and config to v2.
+- `setup-py-to-pyproject-toml`: Move legacy `setup.py`/`setup.cfg` packaging metadata to PEP 621 `pyproject.toml`.
+- `flask-1-to-3`: Upgrade Flask `1.x`/`2.x` to `3.x` via `2.3.x` deprecation cleanup.
+- `unittest-to-pytest`: Adopt `pytest` incrementally on existing `unittest.TestCase` suites.
+- `phpunit-9-to-11`: Upgrade PHPUnit `9` → `10` → `11` with XML migration and PHP 8 attributes.
+- `php-8-3-to-8-4`: Upgrade PHP `8.3` to `8.4`, clearing implicitly nullable parameter deprecations.
+- `laravel-11-to-13`: Continue from EOL Laravel `11` through `12` to supported Laravel `13`.
+- `eslint-8-to-9-flat-config`: Migrate ESLint `8` `.eslintrc` configs to ESLint `9` flat config.
+- `jest-to-vitest`: Move Jest test suites to Vitest incrementally with test-count parity checks.
 
 ## [0.1.0] - 2026-12-30
 
