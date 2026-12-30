@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `enzyme-to-testing-library`: Replace Enzyme with React Testing Library to test user behavior and unblock React 18+ upgrades and `T-001` characterization tests.
 - `php-7-4-to-8-3`: Upgrade a legacy PHP 7.4 codebase to PHP 8.3 in four reversible phases (`7.4→8.0`, `8.0→8.1`, `8.1→8.2`, `8.2→8.3`) with Two-Hats separation.
 - `mysql-ext-to-pdo`: Replace removed PHP `ext/mysql` calls with PDO on PHP 5.x as a pre-upgrade seam before running `php-7-4-to-8-3`.
+- `python-2-to-3`: Port a legacy Python 2.7 codebase to Python 3.13 using characterization tests, dual-compatible `tox`, cutover, and a separate modernization pass.
+- `python-3-10-to-3-13`: Upgrade an EOL Python 3.10 codebase to Python 3.13 in three reversible minor hops (`3.10→3.11→3.12→3.13`), handling `distutils` and PEP 594 removals.
+- `django-2-2-to-5-2`: Upgrade a Django 2.2 LTS application across LTS lines (`2.2→3.2→4.2→5.2`) with deprecation clearing before each bump.
 
 ## [0.1.0] - 2026-12-30
 

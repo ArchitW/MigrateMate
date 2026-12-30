@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "0.1",
+  "ecosystem": "python",
+  "generatedAt": "2026-12-30T00:00:00.000Z",
+  "source": {
+    "name": "official",
+    "repo": "ArchitW/MigrateMate",
+    "branch": "main",
+    "basePath": "recipes"
+  },
+  "recipes": [
+    {
+      "id": "python-2-to-3",
+      "title": "Port Python 2.7 to Python 3.13",
+      "description": "Port a legacy Python 2.7 codebase to Python 3.13 using characterization tests, a dual-compatible tox phase, cutover, and a separate modernization pass.",
+      "path": "recipes/python/runtime/python-2-to-3.md",
+      "category": "runtime",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["python", "runtime", "python2", "python3", "upgrade"],
+      "source": { "name": "python", "versionRange": "2.7" },
+      "target": { "name": "python", "versionRange": "3.13" },
+      "applicability": {
+        "files": ["requirements.txt", "pyproject.toml", "setup.py", "Pipfile"],
+        "indicators": ["python_requires", "from __future__ import", "six"]
+      }
+    },
+    {
+      "id": "python-3-10-to-3-13",
+      "title": "Staged Upgrade Python 3.10 to Python 3.13",
+      "description": "Upgrade an EOL Python 3.10 codebase to Python 3.13 in three reversible minor hops (3.10→3.11→3.12→3.13), handling distutils and PEP 594 removals.",
+      "path": "recipes/python/runtime/python-3-10-to-3-13.md",
+      "category": "runtime",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["python", "runtime", "upgrade", "pep-594", "pep-632"],
+      "source": { "name": "python", "versionRange": "3.10" },
+      "target": { "name": "python", "versionRange": "3.13" },
+      "applicability": {
+        "files": ["pyproject.toml", "requirements.txt", ".python-version", "Dockerfile"],
+        "indicators": ["3.10", "python:3.10"]
+      }
+    },
+    {
+      "id": "django-2-2-to-5-2",
+      "title": "Upgrade Django 2.2 LTS to Django 5.2 LTS",
+      "description": "Upgrade a Django 2.2 LTS application step by step across LTS lines (2.2→3.2→4.2→5.2) with deprecation clearing before each bump.",
+      "path": "recipes/python/frameworks/django-2-2-to-5-2.md",
+      "category": "framework",
+      "risk": "high",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["django", "python", "framework", "lts", "upgrade"],
+      "source": { "name": "django", "versionRange": "2.2" },
+      "target": { "name": "django", "versionRange": "5.2" },
+      "applicability": {
+        "files": ["manage.py", "requirements.txt", "pyproject.toml"],
+        "packageDependencies": ["django", "Django"],
+        "indicators": ["django", "DJANGO_SETTINGS_MODULE"]
+      }
+    }
+  ]
+}
