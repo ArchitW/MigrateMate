@@ -16,8 +16,8 @@ Open an issue first for large changes so the design can be discussed before you 
 
 ## Recipe Contribution Workflow
 
-1. Contributor adds a Markdown recipe under `recipes/javascript/<category>/`.
-2. Contributor updates `recipes/javascript/index.json` with the recipe metadata.
+1. Contributor adds a Markdown recipe under `recipes/<ecosystem>/<category>/`.
+2. Contributor updates `recipes/<ecosystem>/index.json` with the recipe metadata.
 3. CI validates the frontmatter against `schemas/recipe.schema.json` and checks the index schema.
 4. Maintainer reviews the recipe for migration safety and clarity.
 5. Maintainer merges the pull request.
@@ -55,7 +55,43 @@ Also confirm:
 - [ ] The frontmatter passes schema validation.
 - [ ] The recipe explains risks and does not promise unsafe automatic rewrites.
 
+### Recipe Freshness
+
+Runtime recipes use the optional `verifiedAt` and `freshness` frontmatter fields documented in [recipes/README.md](recipes/README.md).
+
+When you refresh a stale or EOL-targeting recipe:
+
+1. Verify current release dates, EOL dates, and breaking changes against official sources.
+2. Update the `## Research` section check dates and frontmatter `verifiedAt` together (quoted as `"YYYY-MM-DD"`).
+3. Run `pnpm validate:recipes && pnpm validate:index && pnpm check:freshness`.
+
+### Good First Recipe
+
+1. Pick an open recipe-request issue.
+2. Copy [templates/skill.md](templates/skill.md) into `recipes/<ecosystem>/<category>/`.
+3. Keep each recipe to a single version hop.
+4. Add real official source URLs and check dates under `## Research`.
+5. Run `pnpm validate:recipes`, `pnpm validate:index`, and `pnpm check:freshness`.
+
 ## Code Contributions
+
+### Dev Setup
+
+- Node.js `>= 22` (matches `engines.node` in `packages/mcp-server/package.json`).
+- `pnpm` (`12.30.1` in CI).
+
+```bash
+git clone https://github.com/ArchitW/MigrateMate.git
+cd MigrateMate
+pnpm install
+pnpm build
+pnpm test
+pnpm validate:recipes
+pnpm validate:index
+pnpm check:freshness
+```
+
+Maintainer commits sometimes use internal `T-xxx` ticket prefixes. Contributors must not invent ticket IDs; reference the GitHub issue number instead.
 
 - Use TypeScript with strict settings.
 - Keep changes small and focused, with one pull request per logical change.
@@ -82,3 +118,8 @@ Include these details in a bug report:
 - The operating system, Node.js version, and MigrateMate version.
 
 For recipe issues, include the recipe ID and the repository signals that should match it.
+
+## Security and Conduct
+
+- Report security vulnerabilities according to [SECURITY.md](SECURITY.md). Do not open public issues for security bugs.
+- All participation is governed by [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).

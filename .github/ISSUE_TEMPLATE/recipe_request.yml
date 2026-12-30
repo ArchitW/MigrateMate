@@ -1,0 +1,43 @@
+name: Recipe Request
+description: Request or volunteer to write a new migration recipe.
+labels: ["good first issue"]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Source ecosystem and version
+      description: Technology and starting version range (one hop per recipe).
+      placeholder: nodejs 20.x
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Target ecosystem and version
+      description: Supported target technology and version.
+      placeholder: nodejs 24.x
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Official migration guide or changelog URLs
+      description: Link official documentation, release notes, or migration guides.
+      placeholder: |
+        - https://...
+    validations:
+      required: true
+  - type: textarea
+    id: breaking_changes
+    attributes:
+      label: Key breaking changes
+      description: Notable breaking changes, deprecated APIs, or validation steps.
+    validations:
+      required: false
+  - type: checkboxes
+    id: author
+    attributes:
+      label: Authorship
+      options:
+        - label: I want to author this recipe.
+          required: false
