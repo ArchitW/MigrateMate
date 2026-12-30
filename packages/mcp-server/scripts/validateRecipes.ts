@@ -20,7 +20,9 @@ function compileSchema(schemaPath: string) {
 
 async function validateRecipes(): Promise<void> {
   const validate = compileSchema(recipeSchemaPath);
-  const files = await glob("**/*.md", { cwd: recipesRoot });
+  const files = (await glob("**/*.md", { cwd: recipesRoot })).filter(
+    (file) => path.basename(file).toLowerCase() !== "readme.md"
+  );
   const failures: string[] = [];
   for (const file of files) {
     const parsed = matter(await readFile(file));

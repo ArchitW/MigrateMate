@@ -7,6 +7,10 @@ category: runtime
 risk: high
 status: stable
 requiresTests: true
+verifiedAt: "2026-12-30"
+freshness:
+  product: nodejs
+  cycle: "24"
 tags:
   - node
   - runtime

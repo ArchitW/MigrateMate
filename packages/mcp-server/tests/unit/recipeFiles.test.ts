@@ -17,7 +17,9 @@ describe("official recipe files", () => {
     addFormats(ajv);
     const schema = JSON.parse(readFileSync(schemaPath, "utf8")) as object;
     const validate = ajv.compile(schema);
-    const files = await glob("**/*.md", { cwd: recipesRoot });
+    const files = (await glob("**/*.md", { cwd: recipesRoot })).filter(
+      (file) => path.basename(file).toLowerCase() !== "readme.md"
+    );
     expect(files.length).toBeGreaterThan(0);
     for (const file of files) {
       const parsed = matter(await readFile(file));

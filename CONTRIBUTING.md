@@ -23,7 +23,7 @@ Open an issue first for large changes so the design can be discussed before you 
 5. Maintainer merges the pull request.
 6. MCP users refresh recipes with `refresh_recipes` to get the new file.
 
-Recipe frontmatter must match `schemas/recipe.schema.json`. Required fields are `id`, `title`, `description`, `ecosystem`, `category`, `risk`, `status`, `requiresTests`, and `tags`.
+Recipe frontmatter must match `schemas/recipe.schema.json`. Required fields are `id`, `title`, `description`, `ecosystem`, `category`, `risk`, `status`, `requiresTests`, and `tags`. See [recipes/README.md](recipes/README.md) for the optional `verifiedAt`/`freshness` convention and local freshness check.
 
 Recipe body sections should include:
 
