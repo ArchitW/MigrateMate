@@ -6,6 +6,7 @@ import {
   toolInputSchemas,
   type AnalyzeHotspotsInput,
   type AnalyzeRepositoryInput,
+  type DoctorInput,
   type GenerateMigrationPlanInput,
   type GenerateReportInput,
   type GetRecipeInput,
@@ -22,6 +23,7 @@ import {
 } from "./tools/schemas.js";
 import { handleAnalyzeHotspots } from "./tools/analyzeHotspots.js";
 import { handleAnalyzeRepository } from "./tools/analyzeRepository.js";
+import { handleDoctor } from "./tools/doctor.js";
 import { handleGenerateMigrationPlan } from "./tools/generateMigrationPlan.js";
 import { handleGenerateReport } from "./tools/generateReport.js";
 import { handleGetRecipe } from "./tools/getRecipe.js";
@@ -299,6 +301,19 @@ const TOOLS: ToolDefinition[] = [
         confirmed: { type: "boolean", default: false, description: "Set true only after the user gives consent." }
       }
     }
+  },
+  {
+    name: "doctor",
+    description:
+      "Runs read-only setup, bundled asset, recipe index, recipe cache, and optional workspace/network diagnostics. Writes no files and skips network checks unless includeNetwork is true.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        repoPath: { type: "string", description: "Optional repository path to enable .migratemate workspace checks." },
+        includeNetwork: { type: "boolean", default: false, description: "When true, checks reachability of the default GitHub raw recipe index." }
+      }
+    }
   }
 ];
 
@@ -365,6 +380,8 @@ export function createServer(): Server {
           return toToolResult(await handleScaffoldSkill(parsed.data as ScaffoldSkillInput));
         case "submit_skill_pr":
           return toToolResult(await handleSubmitSkillPr(parsed.data as SubmitSkillPrInput));
+        case "doctor":
+          return toToolResult(await handleDoctor(parsed.data as DoctorInput));
         default:
           return toolNotImplemented(name);
       }

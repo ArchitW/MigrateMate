@@ -116,7 +116,9 @@ Once published (`v0.1.0`), replace `command` with `npx` and `args` with `["-y", 
 
 ## Tools
 
-MigrateMate exposes 14 MCP tools:
+MigrateMate exposes 15 MCP tools:
+
+- `doctor`: Run read-only setup, bundled asset, recipe index, recipe cache, and optional workspace/network diagnostics without writing files.
 
 - `analyze_repository`: Analyze a local repository of any language (stack, manifests, runtime versions, tests, CI, Docker, risks, and source code metrics). A repository with no manifest gets a partial analysis with a warning.
 - `analyze_hotspots`: Mine Git commit history for churn, complexity-weighted hotspots, cross-directory temporal coupling, and author ownership risks (skips cleanly outside Git repositories).
@@ -139,6 +141,12 @@ Ask your MCP client:
 
 ```text
 Analyze this repo and help me migrate it safely.
+```
+
+To verify your setup first:
+
+```text
+Run doctor to verify my setup.
 ```
 
 Typical incremental flow:

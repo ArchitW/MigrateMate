@@ -1,8 +1,11 @@
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { copyFile, mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { createServer } from "../../src/server.js";
 import { RecipeCache } from "../../src/recipes/recipeCache.js";
 import type { RecipeIndex } from "../../src/recipes/recipeTypes.js";
 import { handleAnalyzeRepository } from "../../src/tools/analyzeRepository.js";
@@ -282,5 +285,49 @@ describe("generate_report integration", () => {
     await expect(
       handleGenerateReport(generateReportInputSchema.parse({ repoPath, outputPath: "../outside" }), { cache })
     ).rejects.toMatchObject({ code: ERROR_CODES.REPORT_PATH_UNSAFE });
+  });
+});
+
+describe("MCP server integration (tools/list and doctor)", () => {
+  it("lists exactly 15 tools including doctor and runs doctor on a fresh temp dir", async () => {
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    const server = createServer();
+    const client = new Client({ name: "integration-test", version: "0.1.0" }, { capabilities: {} });
+    const freshRepo = await mkdtemp(path.join(tempRoot, "doctor-fresh-"));
+
+    await server.connect(serverTransport);
+    await client.connect(clientTransport);
+    try {
+      const listResult = await client.listTools();
+      const names = listResult.tools.map((t) => t.name);
+      expect(names).toHaveLength(15);
+      expect(names).toContain("doctor");
+
+      const doctorResult = await client.callTool({
+        name: "doctor",
+        arguments: { repoPath: freshRepo }
+      });
+      const content = doctorResult.content as Array<{ type: string; text: string }>;
+      const payload = JSON.parse(content[0]!.text) as {
+        status: string;
+        checks: Array<{ id: string; status: string }>;
+        summary: string;
+      };
+      expect(["ok", "warn"]).toContain(payload.status);
+      expect(payload.checks.map((c) => c.id)).toEqual([
+        "node-version",
+        "git",
+        "server-version",
+        "bundled-assets",
+        "recipe-indexes",
+        "recipe-cache",
+        "workspace"
+      ]);
+      expect(payload.checks.find((c) => c.id === "workspace")?.status).toBe("ok");
+      expect(payload.summary).toContain("doctor:");
+    } finally {
+      await client.close();
+      await server.close();
+    }
   });
 });
