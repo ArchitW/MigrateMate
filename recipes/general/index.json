@@ -312,13 +312,25 @@
     {
       "id": "feature-flag-cutover",
       "title": "Feature-Flag Cutover and Fast Rollback",
-      "description": "Decouple risky migration deployments from release cutovers using temporary flags, shadow checks, and explicit flag retirement.",
+      "description": "Decouple risky migration deployments from release cutovers using temporary flags, progressive rollout, kill switches, and explicit flag retirement.",
       "path": "recipes/general/practice/feature-flag-cutover.md",
       "category": "practice",
       "risk": "low",
       "status": "stable",
       "requiresTests": true,
       "tags": ["feature-flags", "rollout", "rollback", "migration"],
+      "applicability": { "indicators": ["ecosystems"] }
+    },
+    {
+      "id": "dual-run-verification",
+      "title": "Dual-Run Side-by-Side Verification",
+      "description": "Run old and new implementations side by side on identical inputs and diff outputs using explicit nondeterminism tolerance rules.",
+      "path": "recipes/general/practice/dual-run-verification.md",
+      "category": "practice",
+      "risk": "medium",
+      "status": "stable",
+      "requiresTests": true,
+      "tags": ["testing", "verification", "dual-run", "migration"],
       "applicability": { "indicators": ["ecosystems"] }
     }
   ]
