@@ -112,6 +112,19 @@
             "items": {
               "type": "string"
             }
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["upgrade", "port"]
+          },
+          "port": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "strategy": { "type": "string", "minLength": 1 },
+              "boundary": { "type": "string", "minLength": 1 },
+              "oracle": { "type": "string", "minLength": 1 }
+            }
           }
         }
       }

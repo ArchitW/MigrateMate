@@ -238,6 +238,33 @@
           "examples": ["24", "8.3"]
         }
       }
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["upgrade", "port"],
+      "description": "Migration kind. Absent defaults to 'upgrade'."
+    },
+    "port": {
+      "type": "object",
+      "description": "Metadata for cross-language or rewrite port recipes.",
+      "additionalProperties": false,
+      "properties": {
+        "strategy": {
+          "type": "string",
+          "minLength": 1,
+          "examples": ["strangler-fig-ffi"]
+        },
+        "boundary": {
+          "type": "string",
+          "minLength": 1,
+          "examples": ["ffi"]
+        },
+        "oracle": {
+          "type": "string",
+          "minLength": 1,
+          "examples": ["cli-golden-master"]
+        }
+      }
     }
   }
 }
