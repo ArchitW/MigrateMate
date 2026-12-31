@@ -52,6 +52,7 @@ import { ECOSYSTEMS } from "./ecosystems.js";
 import { buildSupportMatrix, SUPPORT_MATRIX_URI } from "./resources/supportMatrix.js";
 import { toToolResult } from "./tools/toolResult.js";
 import { ERROR_CODES, MigrateMateError, toToolError } from "./utils/errors.js";
+import { getServerVersion } from "./utils/serverVersion.js";
 
 const ECOSYSTEM_ENUM = [...ECOSYSTEMS];
 
@@ -546,7 +547,7 @@ function toolNotImplemented(toolName: string) {
 
 export function createServer(): Server {
   const server = new Server(
-    { name: "migratemate", version: "0.1.0" },
+    { name: "migratemate", version: getServerVersion() },
     { capabilities: { tools: {}, resources: {} } }
   );
 

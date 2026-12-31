@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -38,10 +38,20 @@ const transport = new StdioClientTransport({
   }
 });
 
-const client = new Client({ name: "smoke-test", version: "0.1.0" }, { capabilities: {} });
+const client = new Client({ name: "smoke-test", version: "0.0.0-smoke" }, { capabilities: {} });
 
 try {
   await client.connect(transport);
+  const installedPkg = JSON.parse(
+    readFileSync(path.join(resolvedInstallDir, "node_modules", "@migratemate", "mcp-server", "package.json"), "utf8")
+  );
+  const serverInfo = client.getServerVersion();
+  assert.equal(
+    serverInfo?.version,
+    installedPkg.version,
+    `Expected initialize serverInfo.version (${serverInfo?.version}) === package.json version (${installedPkg.version})`
+  );
+
   const toolsResult = await client.listTools();
   const toolNames = toolsResult.tools.map((t) => t.name).sort();
   assert.equal(toolNames.length, 18, `Expected 18 tools, got ${toolNames.length}: ${toolNames.join(", ")}`);
@@ -88,6 +98,10 @@ try {
   const serverVersionCheck = doctorPayload.checks.find((c) => c.id === "server-version");
   const bundledAssetsCheck = doctorPayload.checks.find((c) => c.id === "bundled-assets");
   assert.equal(serverVersionCheck?.status, "ok", JSON.stringify(serverVersionCheck));
+  assert.ok(
+    serverVersionCheck?.detail.includes(`${installedPkg.name}@${installedPkg.version}`),
+    `Expected doctor server-version (${serverVersionCheck?.detail}) to match ${installedPkg.name}@${installedPkg.version}`
+  );
   assert.equal(bundledAssetsCheck?.status, "ok", JSON.stringify(bundledAssetsCheck));
 
   console.log(
@@ -95,6 +109,9 @@ try {
       {
         status: "ok",
         binPath,
+        version: installedPkg.version,
+        serverInfoVersion: serverInfo?.version,
+        doctorVersionDetail: serverVersionCheck?.detail,
         toolCount: toolNames.length,
         runtimeRecipeIds: runtimeIds,
         fetchedRecipeId: recipePayload.id,

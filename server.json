@@ -1,0 +1,32 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ArchitW/migratemate",
+  "title": "MigrateMate",
+  "description": "Incremental, evidence-driven legacy codebase modernization over stdio (18 tools, 1 resource).",
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/ArchitW/MigrateMate#readme",
+  "repository": {
+    "url": "https://github.com/ArchitW/MigrateMate",
+    "source": "github",
+    "subfolder": "packages/mcp-server"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@migratemate/mcp-server",
+      "version": "0.1.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "GITHUB_TOKEN",
+          "description": "Optional GitHub token used only by consent-gated submit_skill_pr to open pull requests.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

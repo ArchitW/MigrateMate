@@ -45,6 +45,15 @@ jobs:
         run: pnpm test
       - name: Validate recipes and index
         run: pnpm validate:recipes && pnpm validate:index
+      - name: Smoke test packed tarball
+        run: |
+          TARBALL_DIR=$(mktemp -d)
+          SMOKE_DIR=$(mktemp -d)
+          trap 'rm -rf "$TARBALL_DIR" "$SMOKE_DIR"' EXIT
+          TARBALL=$(cd packages/mcp-server && npm pack --pack-destination "$TARBALL_DIR" | tail -n 1)
+          npm --prefix "$SMOKE_DIR" init -y >/dev/null 2>&1
+          npm --prefix "$SMOKE_DIR" install --no-audit --no-fund "$TARBALL_DIR/$TARBALL"
+          node scripts/smokeInstalledPackage.mjs "$SMOKE_DIR"
       - name: Publish @migratemate/mcp-server
         working-directory: packages/mcp-server
         env:
