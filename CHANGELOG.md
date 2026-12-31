@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Read-only `doctor` MCP tool (15 tools total) reporting Node.js version, git availability, server package version, bundled assets, recipe indexes, recipe cache integrity, optional `.migratemate/` workspace health, and opt-in network reachability.
+- Consent-gated `capture_golden_master` and `verify_equivalence` MCP tools (17 tools total): no-shell argv execution (`cwd` constrained to `repoPath`, process-group timeout kill, per-stream byte caps, allowlisted env keys), frozen manifest normalizers, three-state verdicts (`equivalent` | `divergent` | `inconclusive`), stability runs, `decisions.md` overwrite logging, and standing caveat (does not satisfy `T-001`).
 - Priority 3 ecosystems added to `ECOSYSTEMS`, `recipe.schema.json`, and the generic analyzer: `c`, `cpp`, `perl`, `swift`, and `dart` (VB.NET stays under `dotnet`).
 - C ecosystem profile enhancements (`src/profiles/c.ts`, `src/analyzers/c/cIncludeExtractor.ts`): static `#include` dependency extraction in `map_dependencies` (build-system TU entrypoints, low-confidence unlisted `.c` orphans, guarded vs unguarded header cycle severity, `#if 0`/comment filtering, unresolved macro/missing includes, edge confidence, header/source pairing, and C++ stdlib exclusion) plus `-std` / `CMAKE_C_STANDARD` / `compile_commands.json` language-standard detection in `analyze_repository`.
 

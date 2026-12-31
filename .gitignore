@@ -7,6 +7,7 @@ coverage
 /artpro-col
 /conversation.md
 /packages/mcp-server/bundled/
+.migratemate/oracles/
 AGENTS.md
 CONTRIBUTING.md
 doc.md
