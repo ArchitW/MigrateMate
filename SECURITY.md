@@ -48,3 +48,7 @@ Note: Captured oracle artifacts under `<repoPath>/.migratemate/oracles/` may con
 
 - Vulnerabilities inside a user's own analyzed repository.
 - The documented `force=true` bypass on test-first ticket gates, which is intentional behavior logged to `<repoPath>/.migratemate/decisions.md`.
+
+## Tool Annotations
+
+MCP `ToolAnnotations` (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) declared by MigrateMate are advisory hints for clients, not a security boundary. Consent gates (`confirmed: true`), the `<repoPath>/.migratemate` write sandbox, no-shell argv execution, and recipe/input schema validation remain the enforcement mechanisms.
