@@ -13,7 +13,9 @@ export type ReportFileType =
   | "decisions"
   | "system-map"
   | "state"
-  | "recipes";
+  | "recipes"
+  | "port-map"
+  | "contracts";
 
 export interface ReportFileInput {
   /** Path relative to the report output directory. */

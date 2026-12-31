@@ -44,10 +44,11 @@ try {
   await client.connect(transport);
   const toolsResult = await client.listTools();
   const toolNames = toolsResult.tools.map((t) => t.name).sort();
-  assert.equal(toolNames.length, 17, `Expected 17 tools, got ${toolNames.length}: ${toolNames.join(", ")}`);
+  assert.equal(toolNames.length, 18, `Expected 18 tools, got ${toolNames.length}: ${toolNames.join(", ")}`);
   assert.ok(toolNames.includes("doctor"), `Expected doctor in ${toolNames.join(", ")}`);
   assert.ok(toolNames.includes("capture_golden_master"), `Expected capture_golden_master in ${toolNames.join(", ")}`);
   assert.ok(toolNames.includes("verify_equivalence"), `Expected verify_equivalence in ${toolNames.join(", ")}`);
+  assert.ok(toolNames.includes("generate_port_plan"), `Expected generate_port_plan in ${toolNames.join(", ")}`);
 
   const searchResult = await client.callTool({
     name: "search_recipes",

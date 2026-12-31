@@ -9,6 +9,7 @@ import {
   type CaptureGoldenMasterInput,
   type DoctorInput,
   type GenerateMigrationPlanInput,
+  type GeneratePortPlanInput,
   type GenerateReportInput,
   type GetRecipeInput,
   type MapDependenciesInput,
@@ -27,6 +28,7 @@ import { handleAnalyzeHotspots } from "./tools/analyzeHotspots.js";
 import { handleAnalyzeRepository } from "./tools/analyzeRepository.js";
 import { handleCaptureGoldenMaster } from "./tools/captureGoldenMaster.js";
 import { handleDoctor } from "./tools/doctor.js";
+import { handleGeneratePortPlan } from "./tools/generatePortPlan.js";
 import { handleVerifyEquivalence } from "./tools/verifyEquivalence.js";
 import { handleGenerateMigrationPlan } from "./tools/generateMigrationPlan.js";
 import { handleGenerateReport } from "./tools/generateReport.js";
@@ -370,6 +372,23 @@ const TOOLS: ToolDefinition[] = [
         confirmed: { type: "boolean", default: false, description: "Set true only after the user consents to command execution." }
       }
     }
+  },
+  {
+    name: "generate_port_plan",
+    description:
+      "Generates a deterministic port-map plan (port-map.md, draft boundary contracts, and oracle-based P-XXX port tickets) under <repoPath>/.migratemate/. Executes no commands and never fabricates target build/test invocations.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["repoPath", "targetEcosystem"],
+      properties: {
+        repoPath: { type: "string" },
+        targetEcosystem: { type: "string", description: "Target ecosystem identifier (unsupported targets still yield a process-only plan)." },
+        sourceEcosystem: { type: "string", description: "Optional source ecosystem override." },
+        strategy: { type: "string", enum: ["strangler-fig", "branch-by-abstraction"], default: "strangler-fig" },
+        unitGranularity: { type: "string", enum: ["module", "coarse"], default: "module" }
+      }
+    }
   }
 ];
 
@@ -442,6 +461,8 @@ export function createServer(): Server {
           return toToolResult(await handleCaptureGoldenMaster(parsed.data as CaptureGoldenMasterInput));
         case "verify_equivalence":
           return toToolResult(await handleVerifyEquivalence(parsed.data as VerifyEquivalenceInput));
+        case "generate_port_plan":
+          return toToolResult(await handleGeneratePortPlan(parsed.data as GeneratePortPlanInput));
         default:
           return toolNotImplemented(name);
       }
