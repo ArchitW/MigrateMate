@@ -116,9 +116,11 @@ Once published (`v0.1.0`), replace `command` with `npx` and `args` with `["-y", 
 
 ## Tools
 
-MigrateMate exposes 15 MCP tools:
+MigrateMate exposes 17 MCP tools:
 
 - `doctor`: Run read-only setup, bundled asset, recipe index, recipe cache, and optional workspace/network diagnostics without writing files.
+- `capture_golden_master`: Consent-gated (`confirmed: true`) capture of stdout, stderr, and exit code from the current implementation into `<repoPath>/.migratemate/oracles/<id>/` without a shell (records explicit frozen normalizers, git state, and standing defect caveat; does not satisfy `T-001`).
+- `verify_equivalence`: Consent-gated (`confirmed: true`) comparison of a candidate command against a frozen golden-master oracle using only manifest normalizers, returning `equivalent`, `divergent`, or `inconclusive` (writes reports only under `.migratemate/oracles/`).
 
 - `analyze_repository`: Analyze a local repository of any language (stack, manifests, runtime versions including C `-std` flags from `Makefile`/`CMakeLists.txt`/`compile_commands.json`, tests, CI, Docker, risks, and source code metrics). A repository with no manifest gets a partial analysis with a warning.
 - `analyze_hotspots`: Mine Git commit history for churn, complexity-weighted hotspots, cross-directory temporal coupling, and author ownership risks (skips cleanly outside Git repositories).

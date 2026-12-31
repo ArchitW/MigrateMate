@@ -6,6 +6,7 @@ import {
   toolInputSchemas,
   type AnalyzeHotspotsInput,
   type AnalyzeRepositoryInput,
+  type CaptureGoldenMasterInput,
   type DoctorInput,
   type GenerateMigrationPlanInput,
   type GenerateReportInput,
@@ -19,11 +20,14 @@ import {
   type SuggestSeamsInput,
   type ToolName,
   type UpdateTicketInput,
-  type VerifyCheckpointInput
+  type VerifyCheckpointInput,
+  type VerifyEquivalenceInput
 } from "./tools/schemas.js";
 import { handleAnalyzeHotspots } from "./tools/analyzeHotspots.js";
 import { handleAnalyzeRepository } from "./tools/analyzeRepository.js";
+import { handleCaptureGoldenMaster } from "./tools/captureGoldenMaster.js";
 import { handleDoctor } from "./tools/doctor.js";
+import { handleVerifyEquivalence } from "./tools/verifyEquivalence.js";
 import { handleGenerateMigrationPlan } from "./tools/generateMigrationPlan.js";
 import { handleGenerateReport } from "./tools/generateReport.js";
 import { handleGetRecipe } from "./tools/getRecipe.js";
@@ -314,6 +318,58 @@ const TOOLS: ToolDefinition[] = [
         includeNetwork: { type: "boolean", default: false, description: "When true, checks reachability of the default GitHub raw recipe index." }
       }
     }
+  },
+  {
+    name: "capture_golden_master",
+    description:
+      "Consent-gated capture of stdout, stderr, and exit code from the current implementation into <repoPath>/.migratemate/oracles/<id>/ (no shell; requires confirmed:true). Encodes current behavior including defects and does not satisfy T-001.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["repoPath", "id", "command"],
+      properties: {
+        repoPath: { type: "string" },
+        id: { type: "string", pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        command: { type: "array", minItems: 1, items: { type: "string" }, description: "Argv array executed without a shell." },
+        cwd: { type: "string", description: "Optional working directory constrained inside repoPath." },
+        normalizers: {
+          type: "array",
+          description: "Explicit normalization rules frozen into the oracle manifest.",
+          items: {
+            type: "object",
+            required: ["kind"],
+            properties: {
+              kind: { type: "string", enum: ["iso-timestamp", "uuid", "repo-path", "sort-lines", "regex"] },
+              pattern: { type: "string" },
+              replacement: { type: "string" },
+              flags: { type: "string" }
+            }
+          }
+        },
+        timeoutMs: { type: "integer", minimum: 100, maximum: 300000, default: 30000 },
+        maxOutputBytes: { type: "integer", minimum: 64, maximum: 10485760, default: 1048576 },
+        stabilityRuns: { type: "integer", minimum: 1, maximum: 3, default: 1 },
+        overwrite: { type: "boolean", default: false },
+        confirmed: { type: "boolean", default: false, description: "Set true only after the user consents to command execution." }
+      }
+    }
+  },
+  {
+    name: "verify_equivalence",
+    description:
+      "Consent-gated comparison of a candidate command against a frozen golden-master oracle (no shell; requires confirmed:true). Normalizers come strictly from the manifest. Returns equivalent, divergent, or inconclusive.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["repoPath", "oracleId", "command"],
+      properties: {
+        repoPath: { type: "string" },
+        oracleId: { type: "string", pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        command: { type: "array", minItems: 1, items: { type: "string" }, description: "Argv array executed without a shell." },
+        cwd: { type: "string", description: "Optional working directory constrained inside repoPath." },
+        confirmed: { type: "boolean", default: false, description: "Set true only after the user consents to command execution." }
+      }
+    }
   }
 ];
 
@@ -382,6 +438,10 @@ export function createServer(): Server {
           return toToolResult(await handleSubmitSkillPr(parsed.data as SubmitSkillPrInput));
         case "doctor":
           return toToolResult(await handleDoctor(parsed.data as DoctorInput));
+        case "capture_golden_master":
+          return toToolResult(await handleCaptureGoldenMaster(parsed.data as CaptureGoldenMasterInput));
+        case "verify_equivalence":
+          return toToolResult(await handleVerifyEquivalence(parsed.data as VerifyEquivalenceInput));
         default:
           return toolNotImplemented(name);
       }

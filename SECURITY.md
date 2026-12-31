@@ -35,11 +35,14 @@ MigrateMate is maintained by a solo maintainer. Reports are reviewed and fixed o
 
 ### In Scope
 
-- Bypassing the `submit_skill_pr` `confirmed: true` consent gate.
-- Any write outside `<repoPath>/.migratemate` by analysis, planning, reporting, or ticket tools.
+- Bypassing the `submit_skill_pr`, `capture_golden_master`, or `verify_equivalence` `confirmed: true` consent gate.
+- Command injection or shell invocation via `capture_golden_master` or `verify_equivalence` (execution must use argv arrays with no shell and `cwd` constrained inside `<repoPath>`).
+- Any write outside `<repoPath>/.migratemate` by analysis, planning, reporting, ticket, or oracle tools.
 - Path traversal via tool inputs.
 - Bypassing recipe schema validation to inject malicious recipes.
 - Prompt injection in analyzed repository content that causes unconsented tool calls.
+
+Note: Captured oracle artifacts under `<repoPath>/.migratemate/oracles/` may contain secrets or PII emitted by the analyzed command; review artifacts before sharing and never commit them.
 
 ### Out of Scope
 

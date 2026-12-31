@@ -136,6 +136,43 @@ export const submitSkillPrInputSchema = z.strictObject({
   confirmed: z.boolean().default(false)
 });
 
+const ORACLE_ID_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export const normalizerRuleSchema = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("iso-timestamp") }),
+  z.strictObject({ kind: z.literal("uuid") }),
+  z.strictObject({ kind: z.literal("repo-path") }),
+  z.strictObject({ kind: z.literal("sort-lines") }),
+  z.strictObject({
+    kind: z.literal("regex"),
+    pattern: z.string().min(1),
+    replacement: z.string(),
+    flags: z.string().optional()
+  })
+]);
+
+export const captureGoldenMasterInputSchema = z.strictObject({
+  repoPath: z.string().min(1),
+  id: z.string().regex(ORACLE_ID_REGEX, "Use lowercase letters, digits, and hyphens."),
+  command: z.array(z.string().min(1)).min(1),
+  cwd: z.string().min(1).optional(),
+  normalizers: z.array(normalizerRuleSchema).default([]),
+  timeoutMs: z.number().int().min(100).max(300_000).default(30_000),
+  maxOutputBytes: z.number().int().min(64).max(10_485_760).default(1_048_576),
+  stabilityRuns: z.number().int().min(1).max(3).default(1),
+  overwrite: z.boolean().default(false),
+  confirmed: z.boolean().default(false)
+});
+
+// Normalizers are intentionally NOT accepted here: they are frozen in the capture manifest.
+export const verifyEquivalenceInputSchema = z.strictObject({
+  repoPath: z.string().min(1),
+  oracleId: z.string().regex(ORACLE_ID_REGEX, "Use lowercase letters, digits, and hyphens."),
+  command: z.array(z.string().min(1)).min(1),
+  cwd: z.string().min(1).optional(),
+  confirmed: z.boolean().default(false)
+});
+
 export const doctorInputSchema = z.strictObject({
   repoPath: z.string().min(1).optional(),
   includeNetwork: z.boolean().default(false)
@@ -156,7 +193,9 @@ export const toolInputSchemas = {
   verify_checkpoint: verifyCheckpointInputSchema,
   scaffold_skill: scaffoldSkillInputSchema,
   submit_skill_pr: submitSkillPrInputSchema,
-  doctor: doctorInputSchema
+  doctor: doctorInputSchema,
+  capture_golden_master: captureGoldenMasterInputSchema,
+  verify_equivalence: verifyEquivalenceInputSchema
 } as const;
 
 export type ToolName = keyof typeof toolInputSchemas;
@@ -176,3 +215,5 @@ export type VerifyCheckpointInput = z.infer<typeof verifyCheckpointInputSchema>;
 export type ScaffoldSkillInput = z.infer<typeof scaffoldSkillInputSchema>;
 export type SubmitSkillPrInput = z.infer<typeof submitSkillPrInputSchema>;
 export type DoctorInput = z.infer<typeof doctorInputSchema>;
+export type CaptureGoldenMasterInput = z.infer<typeof captureGoldenMasterInputSchema>;
+export type VerifyEquivalenceInput = z.infer<typeof verifyEquivalenceInputSchema>;
