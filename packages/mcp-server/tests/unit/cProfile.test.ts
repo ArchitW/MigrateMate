@@ -194,34 +194,45 @@ describe("C ecosystem profile and #include dependency graph", () => {
     expect(recIds).toContain("autotools-make-to-cmake");
     expect(recIds).toContain("golden-master-approval-testing");
 
-    const cache = new RecipeCache(path.join(tempRoot, "refresh-cache"));
-    await expect(
-      handleRefreshRecipes(refreshRecipesInputSchema.parse({ ecosystem: "c" }), {
+    const emptyCacheDir = path.join(tempRoot, "refresh-cache");
+    const prevCacheDir = process.env.MIGRATEMATE_CACHE_DIR;
+    process.env.MIGRATEMATE_CACHE_DIR = emptyCacheDir;
+    try {
+      const cache = new RecipeCache();
+      await expect(
+        handleRefreshRecipes(refreshRecipesInputSchema.parse({ ecosystem: "c" }), {
+          cache,
+          source: {
+            name: "offline-test",
+            getIndex: async () => {
+              throw new Error("offline");
+            },
+            getRecipe: async () => {
+              throw new Error("offline");
+            }
+          }
+        })
+      ).rejects.toThrow(/No cached recipe index exists for c/);
+
+      const bundledC = loadBundledRecipeIndex("c");
+      expect(bundledC).not.toBeNull();
+      const refreshed = await handleRefreshRecipes(refreshRecipesInputSchema.parse({ ecosystem: "c" }), {
         cache,
         source: {
-          name: "offline-test",
-          getIndex: async () => {
-            throw new Error("offline");
-          },
-          getRecipe: async () => {
-            throw new Error("offline");
-          }
+          name: "bundled-mock",
+          getIndex: async () => bundledC!,
+          getRecipe: async () => "# stub"
         }
-      })
-    ).rejects.toThrow(/No cached recipe index exists for c/);
-
-    const bundledC = loadBundledRecipeIndex("c");
-    expect(bundledC).not.toBeNull();
-    const refreshed = await handleRefreshRecipes(refreshRecipesInputSchema.parse({ ecosystem: "c" }), {
-      cache,
-      source: {
-        name: "bundled-mock",
-        getIndex: async () => bundledC!,
-        getRecipe: async () => "# stub"
+      });
+      expect(refreshed.ecosystem).toBe("c");
+      expect(refreshed.updated).toBe(true);
+      expect(refreshed.recipeCount).toBe(bundledC!.recipes.length);
+    } finally {
+      if (prevCacheDir === undefined) {
+        delete process.env.MIGRATEMATE_CACHE_DIR;
+      } else {
+        process.env.MIGRATEMATE_CACHE_DIR = prevCacheDir;
       }
-    });
-    expect(refreshed.ecosystem).toBe("c");
-    expect(refreshed.updated).toBe(true);
-    expect(refreshed.recipeCount).toBe(bundledC!.recipes.length);
+    }
   });
 });
