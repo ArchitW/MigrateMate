@@ -45,7 +45,9 @@ export const SOURCE_EXTENSIONS = new Set([
   ".java",
   ".kt",
   ".cs",
-  ".rs"
+  ".rs",
+  ".c",
+  ".h"
 ]);
 
 export const TEST_PATH_HINT =

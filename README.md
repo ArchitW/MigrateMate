@@ -120,9 +120,9 @@ MigrateMate exposes 15 MCP tools:
 
 - `doctor`: Run read-only setup, bundled asset, recipe index, recipe cache, and optional workspace/network diagnostics without writing files.
 
-- `analyze_repository`: Analyze a local repository of any language (stack, manifests, runtime versions, tests, CI, Docker, risks, and source code metrics). A repository with no manifest gets a partial analysis with a warning.
+- `analyze_repository`: Analyze a local repository of any language (stack, manifests, runtime versions including C `-std` flags from `Makefile`/`CMakeLists.txt`/`compile_commands.json`, tests, CI, Docker, risks, and source code metrics). A repository with no manifest gets a partial analysis with a warning.
 - `analyze_hotspots`: Mine Git commit history for churn, complexity-weighted hotspots, cross-directory temporal coupling, and author ownership risks (skips cleanly outside Git repositories).
-- `map_dependencies`: Build a static internal file dependency graph across PHP includes, JS/TS imports, and Python imports to identify entrypoints, high fan-in hubs, orphan candidates, circular dependencies, and Mermaid diagrams.
+- `map_dependencies`: Build a static internal file dependency graph across PHP includes, JS/TS imports, Python imports, and C `#include` directives to identify entrypoints, high fan-in hubs, orphan candidates, circular dependencies, and Mermaid diagrams. For C, reports edge confidence (`resolved` / `include-path`), unresolved macro/missing includes, guarded vs unguarded header cycles, and build-system TU membership (full C++ semantics such as namespaces, templates, and `using` are out of scope).
 - `suggest_seams`: Detect testability blockers (database calls, superglobals/env, external I/O, concrete instantiations) and suggest dependency-breaking seam techniques and characterization test stubs.
 - `refresh_recipes`: Download and validate the latest recipe index for an ecosystem from GitHub (with bundled fallback when offline).
 - `search_recipes`: Search cached or bundled recipe metadata by text, category, tag, risk, or status.
