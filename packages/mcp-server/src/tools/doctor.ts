@@ -2,7 +2,6 @@ import { execFile as nodeExecFile } from "node:child_process";
 import { constants as fsConstants, existsSync } from "node:fs";
 import { access, readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import semver from "semver";
 import { ECOSYSTEMS } from "../ecosystems.js";
@@ -12,10 +11,10 @@ import { validateRecipeIndex } from "../recipes/recipeIndex.js";
 import { DEFAULT_RECIPE_SOURCE } from "../recipes/recipeSource.js";
 import { resolveAssetPath } from "../utils/assets.js";
 import { normalizePath } from "../utils/paths.js";
+import { readOwnPackageJson, type OwnPackageJson } from "../utils/serverVersion.js";
 import type { DoctorInput } from "./schemas.js";
 
 const execFileAsync = promisify(nodeExecFile);
-const OWN_PACKAGE_JSON_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../package.json");
 const GIT_TIMEOUT_MS = 5000;
 const NETWORK_TIMEOUT_MS = 10_000;
 const ASSET_NAMES = ["recipes", "schemas", "templates"] as const;
@@ -35,13 +34,7 @@ export interface DoctorOutput {
   summary: string;
 }
 
-export interface OwnPackageJson {
-  name?: string;
-  version?: string;
-  engines?: {
-    node?: string;
-  };
-}
+export type { OwnPackageJson };
 
 export type ExecFileFn = (
   file: string,
@@ -77,11 +70,6 @@ function worstStatus(checks: DoctorCheck[]): DoctorStatus {
   return worst;
 }
 
-async function readDefaultPackageJson(): Promise<OwnPackageJson> {
-  const raw = await readFile(OWN_PACKAGE_JSON_PATH, "utf8");
-  return JSON.parse(raw) as OwnPackageJson;
-}
-
 async function defaultExecFile(
   file: string,
   args: string[],
@@ -108,7 +96,7 @@ async function runCheck(id: string, fn: () => Promise<DoctorCheck>): Promise<Doc
 
 async function checkNodeVersion(deps: DoctorDeps): Promise<DoctorCheck> {
   const nodeVersion = deps.nodeVersion ?? process.version;
-  const readPkg = deps.readOwnPackageJson ?? readDefaultPackageJson;
+  const readPkg = deps.readOwnPackageJson ?? readOwnPackageJson;
   let floor: string | undefined;
   try {
     const pkg = await readPkg();
@@ -178,7 +166,7 @@ async function checkGit(deps: DoctorDeps): Promise<DoctorCheck> {
 }
 
 async function checkServerVersion(deps: DoctorDeps): Promise<DoctorCheck> {
-  const readPkg = deps.readOwnPackageJson ?? readDefaultPackageJson;
+  const readPkg = deps.readOwnPackageJson ?? readOwnPackageJson;
   try {
     const pkg = await readPkg();
     if (!pkg.version) {

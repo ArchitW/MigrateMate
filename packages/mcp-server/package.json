@@ -1,6 +1,7 @@
 {
   "name": "@migratemate/mcp-server",
   "version": "0.1.0",
+  "mcpName": "io.github.ArchitW/migratemate",
   "private": false,
   "description": "Open-source MCP server for incremental, evidence-driven legacy codebase modernization.",
   "license": "MIT",

@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { applyNormalizers, validateNormalizerRules, type NormalizerRule } from "../oracles/normalizers.js";
 import {
   defaultProcessRunner,
@@ -21,18 +19,8 @@ import {
 import { ERROR_CODES, MigrateMateError } from "../utils/errors.js";
 import { ensureDir, exists, readFile, writeFile } from "../utils/fs.js";
 import { resolveRepoPath } from "../utils/paths.js";
+import { getServerVersion } from "../utils/serverVersion.js";
 import type { CaptureGoldenMasterInput } from "./schemas.js";
-
-const OWN_PACKAGE_JSON_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../package.json");
-
-function readServerVersion(): string {
-  try {
-    const parsed = JSON.parse(readFileSync(OWN_PACKAGE_JSON_PATH, "utf8")) as { version?: string };
-    return typeof parsed.version === "string" && parsed.version.length > 0 ? parsed.version : "0.1.0";
-  } catch {
-    return "0.1.0";
-  }
-}
 
 export interface CaptureGoldenMasterDeps {
   runner?: ProcessRunner;
@@ -231,7 +219,7 @@ export async function handleCaptureGoldenMaster(
     envAllowlist: pickAllowlistedEnv(deps.env),
     git,
     capturedAt: new Date().toISOString(),
-    serverVersion: readServerVersion(),
+    serverVersion: getServerVersion(),
     exitCode: firstRun.exitCode,
     timedOut: firstRun.timedOut,
     stdoutTruncated: firstRun.stdoutTruncated,
