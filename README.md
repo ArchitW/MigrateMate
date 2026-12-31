@@ -154,7 +154,7 @@ Read the live, derived support matrix via the static MCP resource `migratemate:/
 | `dotnet` | `genericOnly` | `none` | `partial` | 5 | — |
 | `go` / `rust` | `genericOnly` | `none` | `partial` | 4 each | — |
 | `database` / `ruby` / `typescript` | `genericOnly` | `none` (`ts`: `supported`) | `none` (`ts`: `supported`, `ruby`: `partial`) | 3 each | — |
-| `c` | `genericOnly` | `supported` | `none` | 2 | `c99-to-rust` (`draft`) |
+| `c` | `genericOnly` | `supported` | `none` | 2 | `c99-to-rust` (`stable`) |
 | `cpp` / `perl` / `swift` / `dart` | `genericOnly` | `none` | `none` | 1 each | — |
 
 ## Usage
@@ -180,6 +180,10 @@ Typical incremental flow:
 5. Use `scaffold_skill` and consent-gated `submit_skill_pr` when a repository dependency lacks a skill.
 
 MigrateMate is read-only by default. `generate_report` and `update_ticket` write files only under `<repoPath>/.migratemate`. `submit_skill_pr` pushes a branch and opens a pull request only after explicit user consent.
+
+## Case Study (C99 → Rust, First Verified Pair)
+
+See [examples/c99-port-demo/CASE-STUDY.md](examples/c99-port-demo/CASE-STUDY.md) for committed end-to-end evidence (`4/4` zero-normalizer oracles verified `equivalent` with `git.dirty: false` and ASan/UBSan pre-check, negative phase-ordering gate failure, `P-001` dual-run and `P-002` cutover verified via `verify_checkpoint`, `P-003` decommission documented only). `c99-to-rust` is promoted to `status: stable`, and `generate_port_plan(c -> rust)` derives `supportTier: "verified pair"` dynamically.
 
 ## Contributing
 

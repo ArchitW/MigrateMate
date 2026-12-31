@@ -207,9 +207,14 @@ export async function readOracleGitState(repoPath: string): Promise<OracleGitSta
       timeout: 5000,
       windowsHide: true
     });
+    const dirtyLines = statusOut
+      .split(/\r?\n/)
+      .filter((line) => line.length > 0)
+      .map((line) => line.slice(3).trim().replace(/^"(.*)"$/, "$1"))
+      .filter((rel) => rel !== ".migratemate" && !rel.startsWith(".migratemate/"));
     return {
       sha: shaOut.trim() || null,
-      dirty: statusOut.trim().length > 0
+      dirty: dirtyLines.length > 0
     };
   } catch {
     return { sha: null, dirty: false };

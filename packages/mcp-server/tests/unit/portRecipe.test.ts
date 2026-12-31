@@ -31,7 +31,7 @@ describe("port recipe schema and c99-to-rust matching", () => {
     const parsed = matter(await readFile(path.join(repoRoot, "recipes", "c", "language", "c99-to-rust.md"), "utf8"));
     expect(validateRecipe(parsed.data), JSON.stringify(validateRecipe.errors)).toBe(true);
     expect(parsed.data.kind).toBe("port");
-    expect(parsed.data.status).toBe("draft");
+    expect(parsed.data.status).toBe("stable");
     expect(parsed.data.freshness).toBeUndefined();
 
     // Absent kind stays valid (legacy upgrade recipes)
@@ -51,7 +51,7 @@ describe("port recipe schema and c99-to-rust matching", () => {
     ).toBe(false);
   });
 
-  it("hides draft c99-to-rust by default, surfaces it with includeDrafts:true on C99 fixture, and rejects unrelated 'c'", async () => {
+  it("surfaces stable c99-to-rust on C99 fixture by default and rejects unrelated 'c'", async () => {
     const tmpCacheRoot = await mkdtemp(path.join(os.tmpdir(), "mm-c99-rec-cache-"));
     const prevCacheDir = process.env.MIGRATEMATE_CACHE_DIR;
     process.env.MIGRATEMATE_CACHE_DIR = tmpCacheRoot;
@@ -64,13 +64,7 @@ describe("port recipe schema and c99-to-rust matching", () => {
         recommendRecipesInputSchema.parse({ repoPath: cFixturePath, includeDrafts: false }),
         { cache }
       );
-      expect(defaultRecs.recommendations.map((r) => r.recipeId)).not.toContain("c99-to-rust");
-
-      const draftRecs = await handleRecommendRecipes(
-        recommendRecipesInputSchema.parse({ repoPath: cFixturePath, includeDrafts: true }),
-        { cache }
-      );
-      const c99Match = draftRecs.recommendations.find((r) => r.recipeId === "c99-to-rust");
+      const c99Match = defaultRecs.recommendations.find((r) => r.recipeId === "c99-to-rust");
       expect(c99Match).toBeDefined();
       expect(c99Match!.evidence.some((e) => e.toLowerCase().includes("c99"))).toBe(true);
 
@@ -115,15 +109,15 @@ describe("port recipe schema and c99-to-rust matching", () => {
     }
   });
 
-  it("keeps generate_port_plan support tier at profile-only heuristics while c99-to-rust is draft", async () => {
+  it("derives generate_port_plan support tier as verified pair once c99-to-rust is stable", async () => {
     const tmpRepo = await mkdtemp(path.join(os.tmpdir(), "mm-c99-tier-"));
     try {
       await cp(cFixturePath, tmpRepo, { recursive: true });
       const plan = await handleGeneratePortPlan(
         generatePortPlanInputSchema.parse({ repoPath: tmpRepo, targetEcosystem: "rust" })
       );
-      expect(plan.supportTier).toBe("profile-only heuristics");
-      expect(plan.supportTierReason).toContain("no verified stable port recipe");
+      expect(plan.supportTier).toBe("verified pair");
+      expect(plan.supportTierReason).toContain("Verified stable port recipe");
     } finally {
       await rm(tmpRepo, { recursive: true, force: true });
     }

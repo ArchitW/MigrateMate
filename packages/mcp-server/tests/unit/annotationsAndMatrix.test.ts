@@ -198,7 +198,7 @@ describe("tool annotations honesty and derived support-matrix resource", () => {
         id: "c99-to-rust",
         sourceEcosystem: "c",
         target: "rust",
-        status: "draft"
+        status: "stable"
       });
     } finally {
       await client.close();

@@ -1,0 +1,29 @@
+{
+  "status": "verified",
+  "verdict": "equivalent",
+  "oracleId": "demo-cli-punctuation",
+  "reasons": [
+    "Normalized stdout, normalized stderr, and exit code match the frozen oracle."
+  ],
+  "expectedExitCode": 0,
+  "actualExitCode": 0,
+  "stdoutDiff": {
+    "match": true,
+    "lineCountDelta": 0
+  },
+  "stderrDiff": {
+    "match": true,
+    "lineCountDelta": 0
+  },
+  "actualStdoutPreview": "lines=2 words=8 bytes=58 checksum=d0726083\n",
+  "actualStderrPreview": "",
+  "reportPath": "<REPO_ROOT>/.migratemate/oracles/demo-cli-punctuation/verifications/2026-12-31T05-28-00-336Z-2fc347e8.json",
+  "warnings": [
+    "Captured output may contain secrets or PII. Review artifacts before sharing and never auto-commit captures."
+  ],
+  "caveat": "Golden masters encode CURRENT behavior including defects; they are not a correctness specification. Oracles do not satisfy the T-001 test gate in this release.",
+  "command": [
+    "rust/target/release/textstats-rs",
+    "samples/punctuation.txt"
+  ]
+}

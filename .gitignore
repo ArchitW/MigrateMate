@@ -8,6 +8,8 @@ coverage
 /conversation.md
 /packages/mcp-server/bundled/
 .migratemate/oracles/
+!examples/c99-port-demo/.migratemate/oracles/
+!examples/c99-port-demo/.migratemate/oracles/**
 AGENTS.md
 CONTRIBUTING.md
 doc.md

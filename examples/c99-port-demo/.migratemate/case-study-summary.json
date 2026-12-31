@@ -1,0 +1,1077 @@
+{
+  "historyHead": "6eebe8648e96d6efe71ed4c3372111fa9c0e14a7",
+  "analysis": {
+    "ecosystem": "c",
+    "ecosystems": [
+      "c",
+      "rust"
+    ],
+    "languages": [
+      "c",
+      "javascript",
+      "rust"
+    ],
+    "runtime": {
+      "versions": {
+        "c": "c99"
+      },
+      "sources": [
+        "Makefile"
+      ]
+    },
+    "testing": {
+      "detected": true,
+      "frameworks": [
+        "cargo test"
+      ],
+      "testScripts": [],
+      "testFiles": 1,
+      "coverageDetected": false,
+      "confidence": "high"
+    },
+    "metrics": {
+      "scannedFiles": 8,
+      "testFiles": 1,
+      "sqlConcatenation": {
+        "count": 0,
+        "files": 0,
+        "samples": []
+      },
+      "unguardedRedirects": {
+        "count": 0,
+        "files": 0,
+        "samples": []
+      },
+      "hardcodedSecrets": {
+        "count": 0,
+        "files": 0,
+        "samples": []
+      },
+      "xssSinks": {
+        "count": 0,
+        "files": 0,
+        "samples": []
+      },
+      "deprecatedRuntimeApis": {
+        "count": 0,
+        "files": 0,
+        "samples": []
+      },
+      "errorSuppression": {
+        "count": 0,
+        "files": 0,
+        "samples": []
+      },
+      "webrootClutter": {
+        "count": 0,
+        "files": 0,
+        "samples": []
+      }
+    }
+  },
+  "hotspots": {
+    "repoPath": "<REPO_ROOT>",
+    "available": true,
+    "commitsAnalyzed": 5,
+    "hotspots": [
+      {
+        "file": "src/counter.c",
+        "commits": 4,
+        "linesAdded": 34,
+        "linesDeleted": 3,
+        "churn": 37,
+        "complexity": 17,
+        "hotspotScore": 11,
+        "authors": 1,
+        "primaryAuthorShare": 1
+      },
+      {
+        "file": "rust/src/lib.rs",
+        "commits": 1,
+        "linesAdded": 94,
+        "linesDeleted": 0,
+        "churn": 94,
+        "complexity": 15,
+        "hotspotScore": 3,
+        "authors": 1,
+        "primaryAuthorShare": 1
+      },
+      {
+        "file": "make-history.mjs",
+        "commits": 1,
+        "linesAdded": 82,
+        "linesDeleted": 0,
+        "churn": 82,
+        "complexity": 18,
+        "hotspotScore": 3,
+        "authors": 1,
+        "primaryAuthorShare": 1
+      },
+      {
+        "file": "src/main.c",
+        "commits": 1,
+        "linesAdded": 66,
+        "linesDeleted": 0,
+        "churn": 66,
+        "complexity": 17,
+        "hotspotScore": 3,
+        "authors": 1,
+        "primaryAuthorShare": 1
+      },
+      {
+        "file": "rust/src/main.rs",
+        "commits": 1,
+        "linesAdded": 57,
+        "linesDeleted": 0,
+        "churn": 57,
+        "complexity": 12,
+        "hotspotScore": 2,
+        "authors": 1,
+        "primaryAuthorShare": 1
+      },
+      {
+        "file": "run-stdin.mjs",
+        "commits": 1,
+        "linesAdded": 31,
+        "linesDeleted": 0,
+        "churn": 31,
+        "complexity": 9,
+        "hotspotScore": 2,
+        "authors": 1,
+        "primaryAuthorShare": 1
+      },
+      {
+        "file": "src/stats.h",
+        "commits": 1,
+        "linesAdded": 20,
+        "linesDeleted": 0,
+        "churn": 20,
+        "complexity": 1,
+        "hotspotScore": 1,
+        "authors": 1,
+        "primaryAuthorShare": 1
+      },
+      {
+        "file": "src/checksum.c",
+        "commits": 1,
+        "linesAdded": 17,
+        "linesDeleted": 0,
+        "churn": 17,
+        "complexity": 2,
+        "hotspotScore": 1,
+        "authors": 1,
+        "primaryAuthorShare": 1
+      }
+    ],
+    "coupledPairs": [],
+    "ownershipRisks": []
+  },
+  "dependencyGraph": {
+    "edgeCount": 3,
+    "entrypoints": [
+      "src/checksum.c",
+      "src/counter.c",
+      "src/main.c"
+    ],
+    "orphanCandidates": [
+      "make-history.mjs",
+      "run-stdin.mjs",
+      "rust/src/lib.rs",
+      "rust/src/main.rs"
+    ],
+    "cycles": [],
+    "cycleDetails": [],
+    "unresolvedCount": 0,
+    "cBuildInfo": {
+      "standards": [
+        "c99"
+      ],
+      "standardSources": [
+        "Makefile"
+      ],
+      "includeDirs": [],
+      "buildFiles": [
+        "Makefile"
+      ],
+      "compileCommandsPresent": false
+    },
+    "headerSourcePairs": []
+  },
+  "portPlanAutoDetectBug": {
+    "sourceEcosystem": "c",
+    "targetEcosystem": "rust",
+    "supportTier": "verified pair",
+    "supportTierReason": "Verified stable port recipe with committed end-to-end evidence exists for \"c\" -> \"rust\"."
+  },
+  "portPlan": {
+    "sourceEcosystem": "c",
+    "targetEcosystem": "rust",
+    "supportTier": "verified pair",
+    "supportTierReason": "Verified stable port recipe with committed end-to-end evidence exists for \"c\" -> \"rust\".",
+    "graphIncomplete": false,
+    "units": [
+      {
+        "rank": 1,
+        "id": "src-checksum-c",
+        "files": [
+          "src/checksum.c"
+        ],
+        "fanIn": 0,
+        "churn": 17,
+        "provisional": false,
+        "groupingReason": "Standalone file unit",
+        "boundaryContractPath": "contracts/src-checksum-c.md"
+      },
+      {
+        "rank": 2,
+        "id": "src-counter-c",
+        "files": [
+          "src/counter.c"
+        ],
+        "fanIn": 0,
+        "churn": 37,
+        "provisional": false,
+        "groupingReason": "Standalone file unit",
+        "boundaryContractPath": "contracts/src-counter-c.md"
+      },
+      {
+        "rank": 3,
+        "id": "src-main-c",
+        "files": [
+          "src/main.c"
+        ],
+        "fanIn": 0,
+        "churn": 66,
+        "provisional": false,
+        "groupingReason": "Standalone file unit",
+        "boundaryContractPath": "contracts/src-main-c.md"
+      },
+      {
+        "rank": 4,
+        "id": "src-stats-h",
+        "files": [
+          "src/stats.h"
+        ],
+        "fanIn": 3,
+        "churn": 20,
+        "provisional": false,
+        "groupingReason": "Standalone file unit",
+        "boundaryContractPath": "contracts/src-stats-h.md"
+      }
+    ],
+    "ticketCount": 12,
+    "ticketIds": [
+      "P-001",
+      "P-002",
+      "P-003",
+      "P-004",
+      "P-005",
+      "P-006",
+      "P-007",
+      "P-008",
+      "P-009",
+      "P-010",
+      "P-011",
+      "P-012"
+    ],
+    "knownLimitations": [
+      "Port tickets (P-XXX) use per-ticket qualifying-oracle test-first gates, oracle exit-criteria checks, and phase ordering via update_ticket and verify_checkpoint; metric regressions are warnings during a port.",
+      "Boundary contracts are draft and unverified. This tool cannot verify ABI compatibility, struct layout, ownership, or type equivalence.",
+      "This tool never executes commands and never fabricates target build/test commands. Replace every SUPPLY: placeholder manually."
+    ]
+  },
+  "recommendations": {
+    "defaultIncludesC99ToRust": true,
+    "draftsIncludesC99ToRust": true,
+    "c99ToRustMatch": {
+      "recipeId": "c99-to-rust",
+      "title": "Port C99 Codebase Incrementally to Rust via FFI Strangler Fig",
+      "priority": "high",
+      "confidence": "high",
+      "reason": "Matched signals: c 99 detected in Makefile; Indicator \"c99\" found in detected stack; Tag 'c' matches detected repository metadata",
+      "evidence": [
+        "c 99 detected in Makefile",
+        "Indicator \"c99\" found in detected stack",
+        "Tag 'c' matches detected repository metadata",
+        "Tag 'rust' matches detected repository metadata"
+      ],
+      "risk": "high",
+      "requiresTests": true
+    }
+  },
+  "seams": {
+    "keys": [
+      "repoPath",
+      "filesAnalyzed",
+      "blockerCount",
+      "seams",
+      "characterizationStubs"
+    ],
+    "totalFindings": 0,
+    "filesAnalyzed": 8,
+    "summary": null,
+    "suggestionsCount": 0,
+    "warnings": null
+  },
+  "sanitizerResults": [
+    {
+      "name": "hello.txt",
+      "argv": [
+        "build/textstats-san",
+        "samples/hello.txt"
+      ],
+      "exitCode": 0,
+      "stdout": "lines=3 words=12 bytes=85 checksum=58d108ae"
+    },
+    {
+      "name": "punctuation.txt",
+      "argv": [
+        "build/textstats-san",
+        "samples/punctuation.txt"
+      ],
+      "exitCode": 0,
+      "stdout": "lines=2 words=8 bytes=58 checksum=d0726083"
+    },
+    {
+      "name": "empty.txt",
+      "argv": [
+        "build/textstats-san",
+        "samples/empty.txt"
+      ],
+      "exitCode": 0,
+      "stdout": "lines=0 words=0 bytes=0 checksum=811c9dc5"
+    },
+    {
+      "name": "stdin(hello.txt)",
+      "argv": [
+        "node",
+        "run-stdin.mjs",
+        "build/textstats-san",
+        "samples/hello.txt"
+      ],
+      "exitCode": 0,
+      "stdout": "lines=3 words=12 bytes=85 checksum=58d108ae"
+    }
+  ],
+  "rustUnitTestsPassed": true,
+  "oracles": [
+    {
+      "id": "demo-cli-file",
+      "captureStatus": "captured",
+      "exitCode": 0,
+      "stable": true,
+      "stabilityRuns": 2,
+      "normalizers": [],
+      "gitDirty": false,
+      "stdoutPreview": "lines=3 words=12 bytes=85 checksum=58d108ae\n",
+      "verifyVerdict": "equivalent",
+      "verifyReasons": [
+        "Normalized stdout, normalized stderr, and exit code match the frozen oracle."
+      ],
+      "verifyExitCode": 0,
+      "stdoutMatch": true,
+      "stderrMatch": true
+    },
+    {
+      "id": "demo-cli-punctuation",
+      "captureStatus": "captured",
+      "exitCode": 0,
+      "stable": true,
+      "stabilityRuns": 2,
+      "normalizers": [],
+      "gitDirty": false,
+      "stdoutPreview": "lines=2 words=8 bytes=58 checksum=d0726083\n",
+      "verifyVerdict": "equivalent",
+      "verifyReasons": [
+        "Normalized stdout, normalized stderr, and exit code match the frozen oracle."
+      ],
+      "verifyExitCode": 0,
+      "stdoutMatch": true,
+      "stderrMatch": true
+    },
+    {
+      "id": "demo-cli-empty",
+      "captureStatus": "captured",
+      "exitCode": 0,
+      "stable": true,
+      "stabilityRuns": 2,
+      "normalizers": [],
+      "gitDirty": false,
+      "stdoutPreview": "lines=0 words=0 bytes=0 checksum=811c9dc5\n",
+      "verifyVerdict": "equivalent",
+      "verifyReasons": [
+        "Normalized stdout, normalized stderr, and exit code match the frozen oracle."
+      ],
+      "verifyExitCode": 0,
+      "stdoutMatch": true,
+      "stderrMatch": true
+    },
+    {
+      "id": "demo-cli-stdin",
+      "captureStatus": "captured",
+      "exitCode": 0,
+      "stable": true,
+      "stabilityRuns": 2,
+      "normalizers": [],
+      "gitDirty": false,
+      "stdoutPreview": "lines=3 words=12 bytes=85 checksum=58d108ae\n",
+      "verifyVerdict": "equivalent",
+      "verifyReasons": [
+        "Normalized stdout, normalized stderr, and exit code match the frozen oracle."
+      ],
+      "verifyExitCode": 0,
+      "stdoutMatch": true,
+      "stderrMatch": true
+    }
+  ],
+  "generateReportSurvival": {
+    "isError": false,
+    "survivedPortMap": true,
+    "survivedContracts": true,
+    "survivedPortTickets": true,
+    "survivedOracles": true,
+    "stateTicketIds": [
+      "T-001",
+      "T-002",
+      "T-003",
+      "T-004",
+      "P-001",
+      "P-002",
+      "P-003",
+      "P-004",
+      "P-005",
+      "P-006",
+      "P-007",
+      "P-008",
+      "P-009",
+      "P-010",
+      "P-011",
+      "P-012"
+    ]
+  },
+  "portGateAttempts": {
+    "negativeCutoverP002BeforeP001": {
+      "isError": true,
+      "data": {
+        "error": {
+          "code": "TEST_GATE_FAILED",
+          "message": "Phase ordering failed: cannot complete cutover ticket P-002 before dual-run ticket P-001 is 'done' (currently 'todo'). Complete the prerequisite phase first, or pass force=true with a note (>= 5 chars) recording your bypass decision.",
+          "details": {
+            "ticketId": "P-002",
+            "unitId": "src-checksum-c",
+            "phase": "cutover"
+          }
+        }
+      },
+      "raw": "{\"error\":{\"code\":\"TEST_GATE_FAILED\",\"message\":\"Phase ordering failed: cannot complete cutover ticket P-002 before dual-run ticket P-001 is 'done' (currently 'todo'). Complete the prerequisite phase first, or pass force=true with a note (>= 5 chars) recording your bypass decision.\",\"details\":{\"ticketId\":\"P-002\",\"unitId\":\"src-checksum-c\",\"phase\":\"cutover\"}}}"
+    },
+    "updateP001InProgress": {
+      "isError": false,
+      "data": {
+        "repoPath": "<REPO_ROOT>",
+        "outputPath": "<REPO_ROOT>/.migratemate",
+        "ticket": {
+          "id": "P-001",
+          "order": 1000,
+          "title": "Port src-checksum-c (dual-run)",
+          "type": "architecture",
+          "risk": "high",
+          "status": "in_progress",
+          "path": "tickets/P-001-src-checksum-c-dual-run.md",
+          "recipeIds": [],
+          "actions": [
+            "Port unit `src-checksum-c` (dual-run) following `tickets/P-001-src-checksum-c-dual-run.md`."
+          ],
+          "validation": [
+            "verify_equivalence(oracleId: \"<oracle-id-for-src-checksum-c>\")"
+          ],
+          "exitCriteria": [
+            "verify_equivalence returns `equivalent` for oracle `<oracle-id-for-src-checksum-c>` using frozen manifest normalizers.",
+            "Zero unexplained diffs across representative inputs."
+          ],
+          "rollback": "Switch back to the legacy `src-checksum-c` implementation.",
+          "notes": [
+            "[2026-12-31] (in_progress) Start dual-run parity check with demo-cli-file oracle."
+          ],
+          "updatedAt": "<TS>",
+          "kind": "port",
+          "unitId": "src-checksum-c",
+          "boundaryKind": "ffi",
+          "phase": "dual-run",
+          "oracleId": "demo-cli-file"
+        },
+        "metricDeltas": [
+          {
+            "metric": "testFiles",
+            "label": "Application test files",
+            "baseline": 1,
+            "current": 1,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "sqlConcatenation",
+            "label": "SQL concatenation sites",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "unguardedRedirects",
+            "label": "Unguarded redirects",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "hardcodedSecrets",
+            "label": "Hardcoded secrets",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "xssSinks",
+            "label": "XSS output sinks",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "deprecatedRuntimeApis",
+            "label": "Deprecated runtime APIs",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "errorSuppression",
+            "label": "Silent error suppressions",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "webrootClutter",
+            "label": "Webroot clutter / backup files",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          }
+        ],
+        "updatedFiles": [
+          "<REPO_ROOT>/.migratemate/state.json",
+          "<REPO_ROOT>/.migratemate/tasks.md",
+          "<REPO_ROOT>/.migratemate/findings.md",
+          "<REPO_ROOT>/.migratemate/tickets/P-001-src-checksum-c-dual-run.md"
+        ]
+      },
+      "raw": "{\"repoPath\":\"<REPO_ROOT>\",\"outputPath\":\"<REPO_ROOT>/.migratemate\",\"ticket\":{\"id\":\"P-001\",\"order\":1000,\"title\":\"Port src-checksum-c (dual-run)\",\"type\":\"architecture\",\"risk\":\"high\",\"status\":\"in_progress\",\"path\":\"tickets/P-001-src-checksum-c-dual-run.md\",\"recipeIds\":[],\"actions\":[\"Port unit `src-checksum-c` (dual-run) following `tickets/P-001-src-checksum-c-dual-run.md`.\"],\"validation\":[\"verify_equivalence(oracleId: \\\"<oracle-id-for-src-checksum-c>\\\")\"],\"exitCriteria\":[\"verify_equivalence returns `equivalent` for oracle `<oracle-id-for-src-checksum-c>` using frozen manifest normalizers.\",\"Zero unexplained diffs across representative inputs.\"],\"rollback\":\"Switch back to the legacy `src-checksum-c` implementation.\",\"notes\":[\"[2026-12-31] (in_progress) Start dual-run parity check with demo-cli-file oracle.\"],\"updatedAt\":\"<TS>\",\"kind\":\"port\",\"unitId\":\"src-checksum-c\",\"boundaryKind\":\"ffi\",\"phase\":\"dual-run\",\"oracleId\":\"demo-cli-file\"},\"metricDeltas\":[{\"metric\":\"testFiles\",\"label\":\"Application test files\",\"baseline\":1,\"current\":1,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"sqlConcatenation\",\"label\":\"SQL concatenation sites\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"unguardedRedirects\",\"label\":\"Unguarded redirects\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"hardcodedSecrets\",\"label\":\"Hardcoded secrets\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"xssSinks\",\"label\":\"XSS output sinks\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"deprecatedRuntimeApis\",\"label\":\"Deprecated runtime APIs\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"errorSuppression\",\"label\":\"Silent error suppressions\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"webrootClutter\",\"label\":\"Webroot clutter / backup files\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"}],\"updatedFiles\":[\"<REPO_ROOT>/.migratemate/state.json\",\"<REPO_ROOT>/.migratemate/tasks.md\",\"<REPO_ROOT>/.migratemate/findings.md\",\"<REPO_ROOT>/.migratemate/tickets/P-001-src-checksum-c-dual-run.md\"]}"
+    },
+    "verifyP001": {
+      "isError": false,
+      "data": {
+        "repoPath": "<REPO_ROOT>",
+        "ticketId": "P-001",
+        "passed": true,
+        "failures": [],
+        "warnings": [],
+        "exitCriteria": [
+          "verify_equivalence returns `equivalent` for oracle `<oracle-id-for-src-checksum-c>` using frozen manifest normalizers.",
+          "Zero unexplained diffs across representative inputs."
+        ],
+        "regressions": [],
+        "metricDeltas": [
+          {
+            "metric": "testFiles",
+            "label": "Application test files",
+            "baseline": 1,
+            "current": 1,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "sqlConcatenation",
+            "label": "SQL concatenation sites",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "unguardedRedirects",
+            "label": "Unguarded redirects",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "hardcodedSecrets",
+            "label": "Hardcoded secrets",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "xssSinks",
+            "label": "XSS output sinks",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "deprecatedRuntimeApis",
+            "label": "Deprecated runtime APIs",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "errorSuppression",
+            "label": "Silent error suppressions",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "webrootClutter",
+            "label": "Webroot clutter / backup files",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          }
+        ],
+        "changedFiles": []
+      },
+      "raw": "{\"repoPath\":\"<REPO_ROOT>\",\"ticketId\":\"P-001\",\"passed\":true,\"failures\":[],\"warnings\":[],\"exitCriteria\":[\"verify_equivalence returns `equivalent` for oracle `<oracle-id-for-src-checksum-c>` using frozen manifest normalizers.\",\"Zero unexplained diffs across representative inputs.\"],\"regressions\":[],\"metricDeltas\":[{\"metric\":\"testFiles\",\"label\":\"Application test files\",\"baseline\":1,\"current\":1,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"sqlConcatenation\",\"label\":\"SQL concatenation sites\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"unguardedRedirects\",\"label\":\"Unguarded redirects\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"hardcodedSecrets\",\"label\":\"Hardcoded secrets\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"xssSinks\",\"label\":\"XSS output sinks\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"deprecatedRuntimeApis\",\"label\":\"Deprecated runtime APIs\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"errorSuppression\",\"label\":\"Silent error suppressions\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"webrootClutter\",\"label\":\"Webroot clutter / backup files\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"}],\"changedFiles\":[]}"
+    },
+    "updateP001Done": {
+      "isError": false,
+      "data": {
+        "repoPath": "<REPO_ROOT>",
+        "outputPath": "<REPO_ROOT>/.migratemate",
+        "ticket": {
+          "id": "P-001",
+          "order": 1000,
+          "title": "Port src-checksum-c (dual-run)",
+          "type": "architecture",
+          "risk": "high",
+          "status": "done",
+          "path": "tickets/P-001-src-checksum-c-dual-run.md",
+          "recipeIds": [],
+          "actions": [
+            "Port unit `src-checksum-c` (dual-run) following `tickets/P-001-src-checksum-c-dual-run.md`."
+          ],
+          "validation": [
+            "verify_equivalence(oracleId: \"<oracle-id-for-src-checksum-c>\")"
+          ],
+          "exitCriteria": [
+            "verify_equivalence returns `equivalent` for oracle `<oracle-id-for-src-checksum-c>` using frozen manifest normalizers.",
+            "Zero unexplained diffs across representative inputs."
+          ],
+          "rollback": "Switch back to the legacy `src-checksum-c` implementation.",
+          "notes": [
+            "[2026-12-31] (in_progress) Start dual-run parity check with demo-cli-file oracle.",
+            "[2026-12-31] (done) Dual-run verified equivalent across all 4 zero-normalizer oracles."
+          ],
+          "updatedAt": "<TS>",
+          "kind": "port",
+          "unitId": "src-checksum-c",
+          "boundaryKind": "ffi",
+          "phase": "dual-run",
+          "oracleId": "demo-cli-file"
+        },
+        "metricDeltas": [
+          {
+            "metric": "testFiles",
+            "label": "Application test files",
+            "baseline": 1,
+            "current": 1,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "sqlConcatenation",
+            "label": "SQL concatenation sites",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "unguardedRedirects",
+            "label": "Unguarded redirects",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "hardcodedSecrets",
+            "label": "Hardcoded secrets",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "xssSinks",
+            "label": "XSS output sinks",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "deprecatedRuntimeApis",
+            "label": "Deprecated runtime APIs",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "errorSuppression",
+            "label": "Silent error suppressions",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "webrootClutter",
+            "label": "Webroot clutter / backup files",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          }
+        ],
+        "updatedFiles": [
+          "<REPO_ROOT>/.migratemate/state.json",
+          "<REPO_ROOT>/.migratemate/tasks.md",
+          "<REPO_ROOT>/.migratemate/findings.md",
+          "<REPO_ROOT>/.migratemate/tickets/P-001-src-checksum-c-dual-run.md"
+        ]
+      },
+      "raw": "{\"repoPath\":\"<REPO_ROOT>\",\"outputPath\":\"<REPO_ROOT>/.migratemate\",\"ticket\":{\"id\":\"P-001\",\"order\":1000,\"title\":\"Port src-checksum-c (dual-run)\",\"type\":\"architecture\",\"risk\":\"high\",\"status\":\"done\",\"path\":\"tickets/P-001-src-checksum-c-dual-run.md\",\"recipeIds\":[],\"actions\":[\"Port unit `src-checksum-c` (dual-run) following `tickets/P-001-src-checksum-c-dual-run.md`.\"],\"validation\":[\"verify_equivalence(oracleId: \\\"<oracle-id-for-src-checksum-c>\\\")\"],\"exitCriteria\":[\"verify_equivalence returns `equivalent` for oracle `<oracle-id-for-src-checksum-c>` using frozen manifest normalizers.\",\"Zero unexplained diffs across representative inputs.\"],\"rollback\":\"Switch back to the legacy `src-checksum-c` implementation.\",\"notes\":[\"[2026-12-31] (in_progress) Start dual-run parity check with demo-cli-file oracle.\",\"[2026-12-31] (done) Dual-run verified equivalent across all 4 zero-normalizer oracles.\"],\"updatedAt\":\"<TS>\",\"kind\":\"port\",\"unitId\":\"src-checksum-c\",\"boundaryKind\":\"ffi\",\"phase\":\"dual-run\",\"oracleId\":\"demo-cli-file\"},\"metricDeltas\":[{\"metric\":\"testFiles\",\"label\":\"Application test files\",\"baseline\":1,\"current\":1,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"sqlConcatenation\",\"label\":\"SQL concatenation sites\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"unguardedRedirects\",\"label\":\"Unguarded redirects\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"hardcodedSecrets\",\"label\":\"Hardcoded secrets\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"xssSinks\",\"label\":\"XSS output sinks\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"deprecatedRuntimeApis\",\"label\":\"Deprecated runtime APIs\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"errorSuppression\",\"label\":\"Silent error suppressions\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"webrootClutter\",\"label\":\"Webroot clutter / backup files\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"}],\"updatedFiles\":[\"<REPO_ROOT>/.migratemate/state.json\",\"<REPO_ROOT>/.migratemate/tasks.md\",\"<REPO_ROOT>/.migratemate/findings.md\",\"<REPO_ROOT>/.migratemate/tickets/P-001-src-checksum-c-dual-run.md\"]}"
+    },
+    "updateP002InProgress": {
+      "isError": false,
+      "data": {
+        "repoPath": "<REPO_ROOT>",
+        "outputPath": "<REPO_ROOT>/.migratemate",
+        "ticket": {
+          "id": "P-002",
+          "order": 1001,
+          "title": "Port src-checksum-c (cutover)",
+          "type": "architecture",
+          "risk": "high",
+          "status": "in_progress",
+          "path": "tickets/P-002-src-checksum-c-cutover.md",
+          "recipeIds": [],
+          "actions": [
+            "Port unit `src-checksum-c` (cutover) following `tickets/P-002-src-checksum-c-cutover.md`."
+          ],
+          "validation": [
+            "verify_equivalence(oracleId: \"<oracle-id-for-src-checksum-c>\")"
+          ],
+          "exitCriteria": [
+            "verify_equivalence remains `equivalent` for oracle `<oracle-id-for-src-checksum-c>` on the cutover path.",
+            "Rollback toggle restores legacy behavior cleanly without data loss."
+          ],
+          "rollback": "Switch back to the legacy `src-checksum-c` implementation.",
+          "notes": [
+            "[2026-12-31] (in_progress) Switch boundary harness to Rust release binary."
+          ],
+          "updatedAt": "<TS>",
+          "kind": "port",
+          "unitId": "src-checksum-c",
+          "boundaryKind": "ffi",
+          "phase": "cutover",
+          "oracleId": "demo-cli-file"
+        },
+        "metricDeltas": [
+          {
+            "metric": "testFiles",
+            "label": "Application test files",
+            "baseline": 1,
+            "current": 1,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "sqlConcatenation",
+            "label": "SQL concatenation sites",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "unguardedRedirects",
+            "label": "Unguarded redirects",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "hardcodedSecrets",
+            "label": "Hardcoded secrets",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "xssSinks",
+            "label": "XSS output sinks",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "deprecatedRuntimeApis",
+            "label": "Deprecated runtime APIs",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "errorSuppression",
+            "label": "Silent error suppressions",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "webrootClutter",
+            "label": "Webroot clutter / backup files",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          }
+        ],
+        "updatedFiles": [
+          "<REPO_ROOT>/.migratemate/state.json",
+          "<REPO_ROOT>/.migratemate/tasks.md",
+          "<REPO_ROOT>/.migratemate/findings.md",
+          "<REPO_ROOT>/.migratemate/tickets/P-002-src-checksum-c-cutover.md"
+        ]
+      },
+      "raw": "{\"repoPath\":\"<REPO_ROOT>\",\"outputPath\":\"<REPO_ROOT>/.migratemate\",\"ticket\":{\"id\":\"P-002\",\"order\":1001,\"title\":\"Port src-checksum-c (cutover)\",\"type\":\"architecture\",\"risk\":\"high\",\"status\":\"in_progress\",\"path\":\"tickets/P-002-src-checksum-c-cutover.md\",\"recipeIds\":[],\"actions\":[\"Port unit `src-checksum-c` (cutover) following `tickets/P-002-src-checksum-c-cutover.md`.\"],\"validation\":[\"verify_equivalence(oracleId: \\\"<oracle-id-for-src-checksum-c>\\\")\"],\"exitCriteria\":[\"verify_equivalence remains `equivalent` for oracle `<oracle-id-for-src-checksum-c>` on the cutover path.\",\"Rollback toggle restores legacy behavior cleanly without data loss.\"],\"rollback\":\"Switch back to the legacy `src-checksum-c` implementation.\",\"notes\":[\"[2026-12-31] (in_progress) Switch boundary harness to Rust release binary.\"],\"updatedAt\":\"<TS>\",\"kind\":\"port\",\"unitId\":\"src-checksum-c\",\"boundaryKind\":\"ffi\",\"phase\":\"cutover\",\"oracleId\":\"demo-cli-file\"},\"metricDeltas\":[{\"metric\":\"testFiles\",\"label\":\"Application test files\",\"baseline\":1,\"current\":1,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"sqlConcatenation\",\"label\":\"SQL concatenation sites\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"unguardedRedirects\",\"label\":\"Unguarded redirects\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"hardcodedSecrets\",\"label\":\"Hardcoded secrets\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"xssSinks\",\"label\":\"XSS output sinks\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"deprecatedRuntimeApis\",\"label\":\"Deprecated runtime APIs\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"errorSuppression\",\"label\":\"Silent error suppressions\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"webrootClutter\",\"label\":\"Webroot clutter / backup files\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"}],\"updatedFiles\":[\"<REPO_ROOT>/.migratemate/state.json\",\"<REPO_ROOT>/.migratemate/tasks.md\",\"<REPO_ROOT>/.migratemate/findings.md\",\"<REPO_ROOT>/.migratemate/tickets/P-002-src-checksum-c-cutover.md\"]}"
+    },
+    "verifyP002": {
+      "isError": false,
+      "data": {
+        "repoPath": "<REPO_ROOT>",
+        "ticketId": "P-002",
+        "passed": true,
+        "failures": [],
+        "warnings": [],
+        "exitCriteria": [
+          "verify_equivalence remains `equivalent` for oracle `<oracle-id-for-src-checksum-c>` on the cutover path.",
+          "Rollback toggle restores legacy behavior cleanly without data loss."
+        ],
+        "regressions": [],
+        "metricDeltas": [
+          {
+            "metric": "testFiles",
+            "label": "Application test files",
+            "baseline": 1,
+            "current": 1,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "sqlConcatenation",
+            "label": "SQL concatenation sites",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "unguardedRedirects",
+            "label": "Unguarded redirects",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "hardcodedSecrets",
+            "label": "Hardcoded secrets",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "xssSinks",
+            "label": "XSS output sinks",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "deprecatedRuntimeApis",
+            "label": "Deprecated runtime APIs",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "errorSuppression",
+            "label": "Silent error suppressions",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "webrootClutter",
+            "label": "Webroot clutter / backup files",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          }
+        ],
+        "changedFiles": []
+      },
+      "raw": "{\"repoPath\":\"<REPO_ROOT>\",\"ticketId\":\"P-002\",\"passed\":true,\"failures\":[],\"warnings\":[],\"exitCriteria\":[\"verify_equivalence remains `equivalent` for oracle `<oracle-id-for-src-checksum-c>` on the cutover path.\",\"Rollback toggle restores legacy behavior cleanly without data loss.\"],\"regressions\":[],\"metricDeltas\":[{\"metric\":\"testFiles\",\"label\":\"Application test files\",\"baseline\":1,\"current\":1,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"sqlConcatenation\",\"label\":\"SQL concatenation sites\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"unguardedRedirects\",\"label\":\"Unguarded redirects\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"hardcodedSecrets\",\"label\":\"Hardcoded secrets\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"xssSinks\",\"label\":\"XSS output sinks\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"deprecatedRuntimeApis\",\"label\":\"Deprecated runtime APIs\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"errorSuppression\",\"label\":\"Silent error suppressions\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"webrootClutter\",\"label\":\"Webroot clutter / backup files\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"}],\"changedFiles\":[]}"
+    },
+    "updateP002Done": {
+      "isError": false,
+      "data": {
+        "repoPath": "<REPO_ROOT>",
+        "outputPath": "<REPO_ROOT>/.migratemate",
+        "ticket": {
+          "id": "P-002",
+          "order": 1001,
+          "title": "Port src-checksum-c (cutover)",
+          "type": "architecture",
+          "risk": "high",
+          "status": "done",
+          "path": "tickets/P-002-src-checksum-c-cutover.md",
+          "recipeIds": [],
+          "actions": [
+            "Port unit `src-checksum-c` (cutover) following `tickets/P-002-src-checksum-c-cutover.md`."
+          ],
+          "validation": [
+            "verify_equivalence(oracleId: \"<oracle-id-for-src-checksum-c>\")"
+          ],
+          "exitCriteria": [
+            "verify_equivalence remains `equivalent` for oracle `<oracle-id-for-src-checksum-c>` on the cutover path.",
+            "Rollback toggle restores legacy behavior cleanly without data loss."
+          ],
+          "rollback": "Switch back to the legacy `src-checksum-c` implementation.",
+          "notes": [
+            "[2026-12-31] (in_progress) Switch boundary harness to Rust release binary.",
+            "[2026-12-31] (done) Cutover verified equivalent; decommission P-003 intentionally left todo."
+          ],
+          "updatedAt": "<TS>",
+          "kind": "port",
+          "unitId": "src-checksum-c",
+          "boundaryKind": "ffi",
+          "phase": "cutover",
+          "oracleId": "demo-cli-file"
+        },
+        "metricDeltas": [
+          {
+            "metric": "testFiles",
+            "label": "Application test files",
+            "baseline": 1,
+            "current": 1,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "sqlConcatenation",
+            "label": "SQL concatenation sites",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "unguardedRedirects",
+            "label": "Unguarded redirects",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "hardcodedSecrets",
+            "label": "Hardcoded secrets",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "xssSinks",
+            "label": "XSS output sinks",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "deprecatedRuntimeApis",
+            "label": "Deprecated runtime APIs",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "errorSuppression",
+            "label": "Silent error suppressions",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "webrootClutter",
+            "label": "Webroot clutter / backup files",
+            "baseline": 0,
+            "current": 0,
+            "delta": 0,
+            "direction": "unchanged"
+          }
+        ],
+        "updatedFiles": [
+          "<REPO_ROOT>/.migratemate/state.json",
+          "<REPO_ROOT>/.migratemate/tasks.md",
+          "<REPO_ROOT>/.migratemate/findings.md",
+          "<REPO_ROOT>/.migratemate/tickets/P-002-src-checksum-c-cutover.md"
+        ]
+      },
+      "raw": "{\"repoPath\":\"<REPO_ROOT>\",\"outputPath\":\"<REPO_ROOT>/.migratemate\",\"ticket\":{\"id\":\"P-002\",\"order\":1001,\"title\":\"Port src-checksum-c (cutover)\",\"type\":\"architecture\",\"risk\":\"high\",\"status\":\"done\",\"path\":\"tickets/P-002-src-checksum-c-cutover.md\",\"recipeIds\":[],\"actions\":[\"Port unit `src-checksum-c` (cutover) following `tickets/P-002-src-checksum-c-cutover.md`.\"],\"validation\":[\"verify_equivalence(oracleId: \\\"<oracle-id-for-src-checksum-c>\\\")\"],\"exitCriteria\":[\"verify_equivalence remains `equivalent` for oracle `<oracle-id-for-src-checksum-c>` on the cutover path.\",\"Rollback toggle restores legacy behavior cleanly without data loss.\"],\"rollback\":\"Switch back to the legacy `src-checksum-c` implementation.\",\"notes\":[\"[2026-12-31] (in_progress) Switch boundary harness to Rust release binary.\",\"[2026-12-31] (done) Cutover verified equivalent; decommission P-003 intentionally left todo.\"],\"updatedAt\":\"<TS>\",\"kind\":\"port\",\"unitId\":\"src-checksum-c\",\"boundaryKind\":\"ffi\",\"phase\":\"cutover\",\"oracleId\":\"demo-cli-file\"},\"metricDeltas\":[{\"metric\":\"testFiles\",\"label\":\"Application test files\",\"baseline\":1,\"current\":1,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"sqlConcatenation\",\"label\":\"SQL concatenation sites\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"unguardedRedirects\",\"label\":\"Unguarded redirects\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"hardcodedSecrets\",\"label\":\"Hardcoded secrets\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"xssSinks\",\"label\":\"XSS output sinks\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"deprecatedRuntimeApis\",\"label\":\"Deprecated runtime APIs\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"errorSuppression\",\"label\":\"Silent error suppressions\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"},{\"metric\":\"webrootClutter\",\"label\":\"Webroot clutter / backup files\",\"baseline\":0,\"current\":0,\"delta\":0,\"direction\":\"unchanged\"}],\"updatedFiles\":[\"<REPO_ROOT>/.migratemate/state.json\",\"<REPO_ROOT>/.migratemate/tasks.md\",\"<REPO_ROOT>/.migratemate/findings.md\",\"<REPO_ROOT>/.migratemate/tickets/P-002-src-checksum-c-cutover.md\"]}"
+    }
+  }
+}

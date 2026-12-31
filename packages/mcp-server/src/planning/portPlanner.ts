@@ -3,7 +3,9 @@ import type { DependencyGraphAnalysis } from "../analyzers/dependencyGraphAnalyz
 import type { BehavioralAnalysis } from "../analyzers/gitBehavioralAnalyzer.js";
 import { stripCCommentsAndDeadBlocks } from "../analyzers/c/cIncludeExtractor.js";
 import type { RepositoryAnalysis } from "../analyzers/types.js";
+import type { Ecosystem } from "../ecosystems.js";
 import { getProfile, type ProfileDefinition } from "../profiles/index.js";
+import { loadBundledRecipeIndex } from "../recipes/bundledRecipes.js";
 import { exists, readFile } from "../utils/fs.js";
 
 export type BoundaryKind = "ffi" | "module" | "sql" | "component" | "http" | "cli";
@@ -82,7 +84,7 @@ export interface PortPlanOutput {
 }
 
 export const PORT_KNOWN_LIMITATIONS = [
-  "update_ticket and verify_checkpoint are NOT port-aware yet. Their metric-regression gate may flag legitimate large deletions of legacy code during decommission as regressions. Do not rely on verify_checkpoint for port tickets in this release.",
+  "Port tickets (P-XXX) use per-ticket qualifying-oracle test-first gates, oracle exit-criteria checks, and phase ordering via update_ticket and verify_checkpoint; metric regressions are warnings during a port.",
   "Boundary contracts are draft and unverified. This tool cannot verify ABI compatibility, struct layout, ownership, or type equivalence.",
   "This tool never executes commands and never fabricates target build/test commands. Replace every SUPPLY: placeholder manually."
 ] as const;
@@ -274,9 +276,17 @@ export async function generatePortPlan(input: PortPlanInput): Promise<PortPlanOu
 
   let supportTier: SupportTier;
   let supportTierReason: string;
-  // "verified pair" requires a status:"stable" port recipe WITH committed end-to-end evidence.
-  // Draft port recipes (such as c99-to-rust) must stay at "profile-only heuristics".
-  const hasVerifiedPair = false;
+  // "verified pair" requires a status:"stable" kind:"port" recipe targeting targetEcosystem.
+  // Draft port recipes (such as c99-to-rust before promotion) stay at "profile-only heuristics".
+  const sourceIndex = sourceProfile ? loadBundledRecipeIndex(sourceEcosystem as Ecosystem) : null;
+  const hasVerifiedPair = Boolean(
+    sourceIndex?.recipes.some(
+      (entry) =>
+        entry.kind === "port" &&
+        entry.status === "stable" &&
+        entry.target?.name === targetEcosystem
+    )
+  );
   if (hasVerifiedPair) {
     supportTier = "verified pair";
     supportTierReason = `Verified stable port recipe with committed end-to-end evidence exists for "${sourceEcosystem}" -> "${targetEcosystem}".`;
@@ -318,7 +328,10 @@ export async function generatePortPlan(input: PortPlanInput): Promise<PortPlanOu
     fileSet.add(pair.source);
     fileSet.add(pair.header);
   }
-  const allFiles = [...fileSet].sort();
+  const cExtensions = new Set([".c", ".h"]);
+  const allFiles = [...fileSet]
+    .filter((f) => sourceEcosystem !== "c" || cExtensions.has(path.extname(f).toLowerCase()))
+    .sort();
 
   const inDegree = new Map<string, number>();
   for (const f of allFiles) inDegree.set(f, 0);
