@@ -173,6 +173,14 @@ export const verifyEquivalenceInputSchema = z.strictObject({
   confirmed: z.boolean().default(false)
 });
 
+export const generatePortPlanInputSchema = z.strictObject({
+  repoPath: z.string().min(1),
+  targetEcosystem: z.string().min(1),
+  sourceEcosystem: z.string().min(1).optional(),
+  strategy: z.enum(["strangler-fig", "branch-by-abstraction"]).default("strangler-fig"),
+  unitGranularity: z.enum(["module", "coarse"]).default("module")
+});
+
 export const doctorInputSchema = z.strictObject({
   repoPath: z.string().min(1).optional(),
   includeNetwork: z.boolean().default(false)
@@ -195,7 +203,8 @@ export const toolInputSchemas = {
   submit_skill_pr: submitSkillPrInputSchema,
   doctor: doctorInputSchema,
   capture_golden_master: captureGoldenMasterInputSchema,
-  verify_equivalence: verifyEquivalenceInputSchema
+  verify_equivalence: verifyEquivalenceInputSchema,
+  generate_port_plan: generatePortPlanInputSchema
 } as const;
 
 export type ToolName = keyof typeof toolInputSchemas;
@@ -217,3 +226,4 @@ export type SubmitSkillPrInput = z.infer<typeof submitSkillPrInputSchema>;
 export type DoctorInput = z.infer<typeof doctorInputSchema>;
 export type CaptureGoldenMasterInput = z.infer<typeof captureGoldenMasterInputSchema>;
 export type VerifyEquivalenceInput = z.infer<typeof verifyEquivalenceInputSchema>;
+export type GeneratePortPlanInput = z.infer<typeof generatePortPlanInputSchema>;

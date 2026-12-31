@@ -289,7 +289,7 @@ describe("generate_report integration", () => {
 });
 
 describe("MCP server integration (tools/list and doctor)", () => {
-  it("lists exactly 17 tools including doctor, capture_golden_master, and verify_equivalence", async () => {
+  it("lists exactly 18 tools including doctor, capture_golden_master, verify_equivalence, and generate_port_plan", async () => {
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
     const server = createServer();
     const client = new Client({ name: "integration-test", version: "0.1.0" }, { capabilities: {} });
@@ -300,10 +300,11 @@ describe("MCP server integration (tools/list and doctor)", () => {
     try {
       const listResult = await client.listTools();
       const names = listResult.tools.map((t) => t.name);
-      expect(names).toHaveLength(17);
+      expect(names).toHaveLength(18);
       expect(names).toContain("doctor");
       expect(names).toContain("capture_golden_master");
       expect(names).toContain("verify_equivalence");
+      expect(names).toContain("generate_port_plan");
 
       const doctorResult = await client.callTool({
         name: "doctor",
