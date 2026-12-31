@@ -116,7 +116,7 @@ Once published (`v0.1.0`), replace `command` with `npx` and `args` with `["-y", 
 
 ## Tools
 
-MigrateMate exposes 18 MCP tools:
+MigrateMate exposes 18 MCP tools (all declare explicit MCP `ToolAnnotations` advisory hints):
 
 - `doctor`: Run read-only setup, bundled asset, recipe index, recipe cache, and optional workspace/network diagnostics without writing files.
 - `capture_golden_master`: Consent-gated (`confirmed: true`) capture of stdout, stderr, and exit code from the current implementation into `<repoPath>/.migratemate/oracles/<id>/` without a shell (records explicit frozen normalizers, git state, and standing defect caveat; does not satisfy `T-001`).
@@ -137,6 +137,25 @@ MigrateMate exposes 18 MCP tools:
 - `verify_checkpoint`: Check ticket `exitCriteria` (evaluated for port tickets with oracle staleness checks), detect code-metric regressions against baseline (warnings for port tickets, failures for upgrades), and run Two-Hats diff scope checks before marking a ticket `done`.
 - `scaffold_skill`: Create a draft skill from `templates/skill.md` for an uncovered dependency without writing files. Requires live research before submission.
 - `submit_skill_pr`: Validate a completed skill (requiring a `## Research` section with real source URLs and check dates) and open a pull request on `ArchitW/MigrateMate` after explicit user confirmation (`confirmed: true`).
+
+## Support Matrix
+
+Read the live, derived support matrix via the static MCP resource `migratemate://support-matrix` (`application/json`). It is computed at read time from `src/profiles/` and bundled recipe indexes (including `kind: "port"` recipes and their real `draft`/`stable` status).
+
+*Snapshot (`2026-12-31`, `16` profiles, `109` bundled recipes — read `migratemate://support-matrix` for authoritative live data):*
+
+| Ecosystem | Analyzer | Dependency Graph | Seam Detection | Bundled Recipes | Port Recipes |
+| --- | --- | --- | --- | ---: | --- |
+| `javascript` | `deepAnalyzer` | `supported` | `supported` | 29 | — |
+| `general` | `genericOnly` | `none` | `none` | 27 | — |
+| `php` | `genericOnly` | `supported` | `supported` | 11 | — |
+| `python` | `genericOnly` | `supported` | `partial` | 8 | — |
+| `java` | `genericOnly` | `none` | `partial` | 6 | — |
+| `dotnet` | `genericOnly` | `none` | `partial` | 5 | — |
+| `go` / `rust` | `genericOnly` | `none` | `partial` | 4 each | — |
+| `database` / `ruby` / `typescript` | `genericOnly` | `none` (`ts`: `supported`) | `none` (`ts`: `supported`, `ruby`: `partial`) | 3 each | — |
+| `c` | `genericOnly` | `supported` | `none` | 2 | `c99-to-rust` (`draft`) |
+| `cpp` / `perl` / `swift` / `dart` | `genericOnly` | `none` | `none` | 1 each | — |
 
 ## Usage
 

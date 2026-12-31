@@ -1,6 +1,12 @@
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+import {
+  CallToolRequestSchema,
+  ListResourcesRequestSchema,
+  ListToolsRequestSchema,
+  ReadResourceRequestSchema,
+  type ToolAnnotations
+} from "@modelcontextprotocol/sdk/types.js";
 import type { ZodError } from "zod";
 import {
   toolInputSchemas,
@@ -43,6 +49,7 @@ import { handleSuggestSeams } from "./tools/suggestSeams.js";
 import { handleUpdateTicket } from "./tools/updateTicket.js";
 import { handleVerifyCheckpoint } from "./tools/verifyCheckpoint.js";
 import { ECOSYSTEMS } from "./ecosystems.js";
+import { buildSupportMatrix, SUPPORT_MATRIX_URI } from "./resources/supportMatrix.js";
 import { toToolResult } from "./tools/toolResult.js";
 import { ERROR_CODES, MigrateMateError, toToolError } from "./utils/errors.js";
 
@@ -52,12 +59,20 @@ interface ToolDefinition {
   name: ToolName;
   description: string;
   inputSchema: unknown;
+  annotations: Required<ToolAnnotations>;
 }
 
 const TOOLS: ToolDefinition[] = [
   {
     name: "analyze_repository",
     description: "Analyzes a local repository of any language. Detects ecosystems, manifests, dependencies, runtime, tests, CI, and Docker.",
+    annotations: {
+      title: "Analyze Repository",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    },
     inputSchema: {
       type: "object",
       required: ["repoPath"],
@@ -72,6 +87,13 @@ const TOOLS: ToolDefinition[] = [
   {
     name: "refresh_recipes",
     description: "Downloads the latest recipe index for an ecosystem from GitHub.",
+    annotations: {
+      title: "Refresh Recipes",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true
+    },
     inputSchema: {
       type: "object",
       required: ["ecosystem"],
@@ -95,6 +117,13 @@ const TOOLS: ToolDefinition[] = [
   {
     name: "search_recipes",
     description: "Searches the cached recipe index.",
+    annotations: {
+      title: "Search Recipes",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    },
     inputSchema: {
       type: "object",
       required: ["ecosystem"],
@@ -112,6 +141,13 @@ const TOOLS: ToolDefinition[] = [
   {
     name: "get_recipe",
     description: "Downloads or reads a full Markdown recipe.",
+    annotations: {
+      title: "Get Recipe",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true
+    },
     inputSchema: {
       type: "object",
       required: ["ecosystem", "id"],
@@ -126,6 +162,13 @@ const TOOLS: ToolDefinition[] = [
   {
     name: "recommend_recipes",
     description: "Analyzes a repo and recommends matching recipes.",
+    annotations: {
+      title: "Recommend Recipes",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true
+    },
     inputSchema: {
       type: "object",
       required: ["repoPath"],
@@ -141,6 +184,13 @@ const TOOLS: ToolDefinition[] = [
   {
     name: "generate_migration_plan",
     description: "Generates an incremental migration plan using repo analysis and selected or recommended recipes.",
+    annotations: {
+      title: "Generate Migration Plan",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true
+    },
     inputSchema: {
       type: "object",
       required: ["repoPath"],
@@ -157,6 +207,13 @@ const TOOLS: ToolDefinition[] = [
   {
     name: "generate_report",
     description: "Writes MigrateMate incremental project workspace documents (report, migration plan, findings, known issues, tasks, tickets, decisions, state, and recipes) into <repoPath>/.migratemate.",
+    annotations: {
+      title: "Generate Report",
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: false,
+      openWorldHint: true
+    },
     inputSchema: {
       type: "object",
       required: ["repoPath"],
@@ -175,6 +232,13 @@ const TOOLS: ToolDefinition[] = [
     name: "update_ticket",
     description:
       "Updates an incremental migration ticket's status and session notes in <repoPath>/.migratemate (state.json, tasks.md, findings.md, and the ticket Markdown file). Enforces test-first baseline gates unless force=true with a written note.",
+    annotations: {
+      title: "Update Ticket",
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: false,
+      openWorldHint: false
+    },
     inputSchema: {
       type: "object",
       required: ["repoPath", "ticketId", "status"],
@@ -193,6 +257,13 @@ const TOOLS: ToolDefinition[] = [
     name: "analyze_hotspots",
     description:
       "Analyzes Git history for churn-by-complexity hotspots, temporal change coupling across commits, and ownership risks.",
+    annotations: {
+      title: "Analyze Hotspots",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    },
     inputSchema: {
       type: "object",
       required: ["repoPath"],
@@ -208,6 +279,13 @@ const TOOLS: ToolDefinition[] = [
     name: "map_dependencies",
     description:
       "Builds an internal static file dependency graph showing entrypoints, high fan-in shared hubs, orphan candidates, and cycles.",
+    annotations: {
+      title: "Map Dependencies",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    },
     inputSchema: {
       type: "object",
       required: ["repoPath"],
@@ -222,6 +300,13 @@ const TOOLS: ToolDefinition[] = [
     name: "suggest_seams",
     description:
       "Detects testability blockers (DB coupling, superglobals, I/O side effects, concrete instantiations) and recommends dependency-breaking seams and characterization test stubs.",
+    annotations: {
+      title: "Suggest Seams",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    },
     inputSchema: {
       type: "object",
       required: ["repoPath"],
@@ -237,6 +322,13 @@ const TOOLS: ToolDefinition[] = [
     name: "verify_checkpoint",
     description:
       "Verifies ticket exit criteria, checks code-metric regressions against baseline, and inspects Two-Hats git diff scope before marking a ticket done.",
+    annotations: {
+      title: "Verify Checkpoint",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    },
     inputSchema: {
       type: "object",
       required: ["repoPath"],
@@ -252,7 +344,14 @@ const TOOLS: ToolDefinition[] = [
   {
     name: "scaffold_skill",
     description:
-      "Creates a draft skill from the universal template for a repository dependency that has no skill yet. Returns the template, folder path, index entry, and mandatory live-research instructions for the agent. Writes no files.",
+      "Creates a draft skill from the universal template for a repository dependency that has no skill yet. Returns the template, folder path, index entry, and mandatory live-research instructions for the agent. Writes no project files (may refresh recipe cache index on cache miss).",
+    annotations: {
+      title: "Scaffold Skill",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true
+    },
     inputSchema: {
       type: "object",
       required: ["repoPath", "dependency"],
@@ -291,6 +390,13 @@ const TOOLS: ToolDefinition[] = [
     name: "submit_skill_pr",
     description:
       "Validates a completed skill and creates a pull request for it. Before any push or PR, it returns a summary with status 'consent_required'. The agent must show the summary to the user and call again with confirmed: true only after the user agrees. Uses git over SSH and GITHUB_TOKEN for the pull request.",
+    annotations: {
+      title: "Submit Skill PR",
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: false,
+      openWorldHint: true
+    },
     inputSchema: {
       type: "object",
       required: ["skillMarkdown"],
@@ -312,6 +418,13 @@ const TOOLS: ToolDefinition[] = [
     name: "doctor",
     description:
       "Runs read-only setup, bundled asset, recipe index, recipe cache, and optional workspace/network diagnostics. Writes no files and skips network checks unless includeNetwork is true.",
+    annotations: {
+      title: "Doctor",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true
+    },
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -325,6 +438,13 @@ const TOOLS: ToolDefinition[] = [
     name: "capture_golden_master",
     description:
       "Consent-gated capture of stdout, stderr, and exit code from the current implementation into <repoPath>/.migratemate/oracles/<id>/ (no shell; requires confirmed:true). Encodes current behavior including defects and does not satisfy T-001.",
+    annotations: {
+      title: "Capture Golden Master",
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: false,
+      openWorldHint: true
+    },
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -360,6 +480,13 @@ const TOOLS: ToolDefinition[] = [
     name: "verify_equivalence",
     description:
       "Consent-gated comparison of a candidate command against a frozen golden-master oracle (no shell; requires confirmed:true). Normalizers come strictly from the manifest. Returns equivalent, divergent, or inconclusive.",
+    annotations: {
+      title: "Verify Equivalence",
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: false,
+      openWorldHint: true
+    },
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -377,6 +504,13 @@ const TOOLS: ToolDefinition[] = [
     name: "generate_port_plan",
     description:
       "Generates a deterministic port-map plan (port-map.md, draft boundary contracts, and oracle-based P-XXX port tickets) under <repoPath>/.migratemate/. Executes no commands and never fabricates target build/test invocations.",
+    annotations: {
+      title: "Generate Port Plan",
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: true,
+      openWorldHint: false
+    },
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -411,9 +545,41 @@ function toolNotImplemented(toolName: string) {
 }
 
 export function createServer(): Server {
-  const server = new Server({ name: "migratemate", version: "0.1.0" }, { capabilities: { tools: {} } });
+  const server = new Server(
+    { name: "migratemate", version: "0.1.0" },
+    { capabilities: { tools: {}, resources: {} } }
+  );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOLS }));
+
+  server.setRequestHandler(ListResourcesRequestSchema, async () => ({
+    resources: [
+      {
+        uri: SUPPORT_MATRIX_URI,
+        name: "support-matrix",
+        title: "MigrateMate Support Matrix",
+        description:
+          "Live support matrix derived from the ecosystem profile registry and bundled recipe indexes (including port recipe status).",
+        mimeType: "application/json"
+      }
+    ]
+  }));
+
+  server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
+    const uri = request.params.uri;
+    if (uri !== SUPPORT_MATRIX_URI) {
+      throw new MigrateMateError(ERROR_CODES.INVALID_INPUT, `Unknown resource URI: ${uri}`, { uri });
+    }
+    return {
+      contents: [
+        {
+          uri: SUPPORT_MATRIX_URI,
+          mimeType: "application/json",
+          text: JSON.stringify(buildSupportMatrix(), null, 2) + "\n"
+        }
+      ]
+    };
+  });
 
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     try {

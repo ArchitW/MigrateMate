@@ -49,6 +49,19 @@ try {
   assert.ok(toolNames.includes("capture_golden_master"), `Expected capture_golden_master in ${toolNames.join(", ")}`);
   assert.ok(toolNames.includes("verify_equivalence"), `Expected verify_equivalence in ${toolNames.join(", ")}`);
   assert.ok(toolNames.includes("generate_port_plan"), `Expected generate_port_plan in ${toolNames.join(", ")}`);
+  for (const tool of toolsResult.tools) {
+    for (const key of ["title", "readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"]) {
+      assert.ok(tool.annotations && key in tool.annotations, `Missing annotation ${key} on ${tool.name}`);
+    }
+  }
+
+  const resourcesResult = await client.listResources();
+  const matrixResource = resourcesResult.resources.find((r) => r.uri === "migratemate://support-matrix");
+  assert.ok(matrixResource, "Expected migratemate://support-matrix in resources/list");
+  const matrixRead = await client.readResource({ uri: "migratemate://support-matrix" });
+  const matrixJson = JSON.parse(matrixRead.contents[0].text);
+  assert.equal(matrixJson.schemaVersion, "1");
+  assert.ok(matrixJson.totalProfiles >= 16, `Expected >=16 profiles, got ${matrixJson.totalProfiles}`);
 
   const searchResult = await client.callTool({
     name: "search_recipes",
