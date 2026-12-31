@@ -80,7 +80,7 @@ describe("ecosystem profile registry contract", () => {
     const depGraphSupported = listProfiles()
       .filter((profile) => profile.capabilities.dependencyGraph === "supported")
       .map((profile) => profile.id);
-    expect(depGraphSupported).toEqual(["javascript", "typescript", "python", "php"]);
+    expect(depGraphSupported).toEqual(["javascript", "typescript", "python", "php", "c"]);
 
     const seamSupported = listProfiles()
       .filter((profile) => profile.capabilities.seamDetection === "supported")

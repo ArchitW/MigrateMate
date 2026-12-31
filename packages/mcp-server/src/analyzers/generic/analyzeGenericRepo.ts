@@ -1,5 +1,6 @@
 import type { Ecosystem } from "../../ecosystems.js";
 import { resolveRepoPath } from "../../utils/paths.js";
+import { detectCBuildInfo } from "../c/cIncludeExtractor.js";
 import { analyzeRisks, summarizeRisks } from "../javascript/riskAnalyzer.js";
 import type { RepositoryAnalysis, RepositoryRisk, TestAnalysis } from "../types.js";
 import {
@@ -130,6 +131,14 @@ export async function buildGenericAnalysis(
     if (!(runtime in versions)) {
       versions[runtime] = value.version;
       runtimeSources.push(value.source);
+    }
+  }
+  if (ecosystems.includes("c") || detectedLanguages.includes("c")) {
+    const cBuild = await detectCBuildInfo(repoPath);
+    const std = cBuild.standards[0];
+    if (std && !("c" in versions)) {
+      versions.c = std;
+      runtimeSources.push(...cBuild.standardSources);
     }
   }
 

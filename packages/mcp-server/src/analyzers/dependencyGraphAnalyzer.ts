@@ -1,6 +1,16 @@
 import path from "node:path";
 import { glob, readFile } from "../utils/fs.js";
 import { resolveRepoPath } from "../utils/paths.js";
+import {
+  detectCBuildInfo,
+  extractCIncludes,
+  hasIncludeGuard,
+  hasMainFunction,
+  pairCSourceHeaders,
+  resolveCInclude,
+  type CEdgeConfidence,
+  type CUnresolvedInclude
+} from "./c/cIncludeExtractor.js";
 import { isProductionSourceFile, SOURCE_SCAN_IGNORE } from "./scanIgnore.js";
 
 export interface DependencyEdge {
@@ -14,6 +24,18 @@ export interface SharedHub {
   dependencies: number;
 }
 
+export interface CycleDetail {
+  nodes: string[];
+  guarded: boolean;
+  severity: "low" | "normal";
+}
+
+export interface OrphanDetail {
+  file: string;
+  confidence: "normal" | "low";
+  reason: string;
+}
+
 export interface DependencyGraphAnalysis {
   repoPath: string;
   fileCount: number;
@@ -23,6 +45,19 @@ export interface DependencyGraphAnalysis {
   orphanCandidates: string[];
   cycles: string[][];
   edges: DependencyEdge[];
+  edgeDetails?: Array<{ from: string; to: string; confidence: CEdgeConfidence }>;
+  unresolved?: CUnresolvedInclude[];
+  unresolvedCount?: number;
+  cycleDetails?: CycleDetail[];
+  orphanDetails?: OrphanDetail[];
+  headerSourcePairs?: Array<{ source: string; header: string }>;
+  cBuildInfo?: {
+    standards: string[];
+    standardSources: string[];
+    includeDirs: string[];
+    buildFiles: string[];
+    compileCommandsPresent: boolean;
+  };
 }
 
 const PHP_INCLUDE_REGEX =
@@ -156,6 +191,17 @@ export async function analyzeDependencyGraph(
     .sort();
 
   const knownFiles = new Set(sourceFiles);
+  const hasCFiles = sourceFiles.some((file) => {
+    const ext = path.extname(file).toLowerCase();
+    return ext === ".c" || ext === ".h";
+  });
+  const cBuildInfo = hasCFiles ? await detectCBuildInfo(repoPath) : undefined;
+  const cListedSources = new Set(cBuildInfo?.listedSources ?? []);
+  const cMainEntrypoints = new Set<string>();
+  const cGuardedHeaders = new Map<string, boolean>();
+  const cEdgeDetails: Array<{ from: string; to: string; confidence: CEdgeConfidence }> = [];
+  const cUnresolved: CUnresolvedInclude[] = [];
+
   const adjacency = new Map<string, string[]>();
   const inDegree = new Map<string, number>();
   const outDegree = new Map<string, number>();
@@ -176,6 +222,35 @@ export async function analyzeDependencyGraph(
     }
     const ext = path.extname(file).toLowerCase();
     const seenTargets = new Set<string>();
+
+    if (ext === ".c" || ext === ".h") {
+      if (ext === ".h") {
+        cGuardedHeaders.set(file, hasIncludeGuard(content));
+      } else if (hasMainFunction(content)) {
+        cMainEntrypoints.add(file);
+      }
+      for (const directive of extractCIncludes(content)) {
+        const resolved = resolveCInclude(file, directive, knownFiles, cBuildInfo?.includeDirs ?? []);
+        if (resolved.status === "resolved" && !seenTargets.has(resolved.target)) {
+          seenTargets.add(resolved.target);
+          adjacency.get(file)!.push(resolved.target);
+          inDegree.set(resolved.target, (inDegree.get(resolved.target) ?? 0) + 1);
+          outDegree.set(file, (outDegree.get(file) ?? 0) + 1);
+          edges.push({ from: file, to: resolved.target });
+          cEdgeDetails.push({ from: file, to: resolved.target, confidence: resolved.confidence });
+        } else if (resolved.status === "unresolved") {
+          cUnresolved.push({
+            from: file,
+            target: directive.target,
+            line: directive.line,
+            form: directive.form === "macro" ? "macro" : "quoted",
+            reason: resolved.reason
+          });
+        }
+      }
+      continue;
+    }
+
     for (const rawImport of extractRawImports(ext, content)) {
       const target = resolveImportTarget(file, rawImport, knownFiles);
       if (target && !seenTargets.has(target)) {
@@ -199,18 +274,66 @@ export async function analyzeDependencyGraph(
     .slice(0, 20);
 
   const entrypoints = sourceFiles
-    .filter((file) => (inDegree.get(file) ?? 0) === 0 && (outDegree.get(file) ?? 0) > 0 && !BACKUP_NAME_HINT.test(path.basename(file)))
+    .filter((file) => {
+      const ext = path.extname(file).toLowerCase();
+      if (ext === ".c") {
+        return cListedSources.has(file) || cMainEntrypoints.has(file);
+      }
+      return (
+        (inDegree.get(file) ?? 0) === 0 &&
+        (outDegree.get(file) ?? 0) > 0 &&
+        !BACKUP_NAME_HINT.test(path.basename(file))
+      );
+    })
     .slice(0, 30);
 
+  const orphanDetails: OrphanDetail[] = [];
   const orphanCandidates = sourceFiles
-    .filter(
-      (file) =>
+    .filter((file) => {
+      const ext = path.extname(file).toLowerCase();
+      if (ext === ".c") {
+        if (cListedSources.has(file) || cMainEntrypoints.has(file)) {
+          return false;
+        }
+        // Translation units absent from both the build system and graph are low-confidence candidates.
+        orphanDetails.push({ file, confidence: "low", reason: "unlisted-translation-unit" });
+        return true;
+      }
+      if (ext === ".h") {
+        if ((inDegree.get(file) ?? 0) === 0) {
+          orphanDetails.push({ file, confidence: "normal", reason: "unreferenced-header" });
+          return true;
+        }
+        return false;
+      }
+      return (
         ((inDegree.get(file) ?? 0) === 0 && (outDegree.get(file) ?? 0) === 0) ||
         (BACKUP_NAME_HINT.test(path.basename(file)) && (inDegree.get(file) ?? 0) === 0)
-    )
+      );
+    })
     .slice(0, 30);
 
   const cycles = findCycles(adjacency);
+
+  if (!hasCFiles) {
+    return {
+      repoPath,
+      fileCount: sourceFiles.length,
+      edgeCount: edges.length,
+      entrypoints,
+      sharedHubs,
+      orphanCandidates,
+      cycles,
+      edges: edges.slice(0, maxEdges)
+    };
+  }
+
+  const cycleDetails: CycleDetail[] = cycles.map((cycleNodes) => {
+    const uniqueNodes = [...new Set(cycleNodes)];
+    const headerNodes = uniqueNodes.filter((n) => path.extname(n).toLowerCase() === ".h");
+    const guarded = headerNodes.length > 0 && headerNodes.every((n) => cGuardedHeaders.get(n) === true);
+    return { nodes: cycleNodes, guarded, severity: guarded ? "low" : "normal" };
+  });
 
   return {
     repoPath,
@@ -220,7 +343,24 @@ export async function analyzeDependencyGraph(
     sharedHubs,
     orphanCandidates,
     cycles,
-    edges: edges.slice(0, maxEdges)
+    edges: edges.slice(0, maxEdges),
+    edgeDetails: cEdgeDetails.slice(0, maxEdges),
+    unresolved: cUnresolved,
+    unresolvedCount: cUnresolved.length,
+    cycleDetails,
+    orphanDetails: orphanDetails.slice(0, 30),
+    headerSourcePairs: pairCSourceHeaders(sourceFiles),
+    ...(cBuildInfo
+      ? {
+          cBuildInfo: {
+            standards: cBuildInfo.standards,
+            standardSources: cBuildInfo.standardSources,
+            includeDirs: cBuildInfo.includeDirs,
+            buildFiles: cBuildInfo.buildFiles,
+            compileCommandsPresent: cBuildInfo.compileCommandsPresent
+          }
+        }
+      : {})
   };
 }
 
@@ -270,8 +410,23 @@ export function generateSystemMapMarkdown(graph: DependencyGraphAnalysis): strin
 
   if (graph.cycles.length > 0) {
     lines.push("## Circular Dependencies", "");
-    for (const cycle of graph.cycles) {
-      lines.push(`- ${cycle.map((node) => `\`${node}\``).join(" -> ")}`);
+    if (graph.cycleDetails && graph.cycleDetails.length === graph.cycles.length) {
+      for (const detail of graph.cycleDetails) {
+        const tag = detail.guarded ? " (guarded header cycle, low severity)" : " (unguarded cycle, normal severity)";
+        lines.push(`- ${detail.nodes.map((node) => `\`${node}\``).join(" -> ")}${tag}`);
+      }
+    } else {
+      for (const cycle of graph.cycles) {
+        lines.push(`- ${cycle.map((node) => `\`${node}\``).join(" -> ")}`);
+      }
+    }
+    lines.push("");
+  }
+
+  if (graph.unresolved && graph.unresolved.length > 0) {
+    lines.push("## Unresolved Includes", "");
+    for (const item of graph.unresolved) {
+      lines.push(`- \`${item.from}:${item.line}\` — \`${item.target}\` (${item.reason})`);
     }
     lines.push("");
   }
