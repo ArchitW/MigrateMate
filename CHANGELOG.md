@@ -77,6 +77,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `objc-to-swift-interop`: Migrate Objective-C classes to Swift incrementally via bridging headers and nullability annotations.
 - `dart-2-to-3-null-safety`: Upgrade legacy Dart/Flutter 2 projects to Dart 3 sound null safety.
 - `vbnet-framework-to-dotnet-10`: Port legacy VB.NET (`.NET Framework 4.x`) `.vbproj` projects to SDK-style `.NET 10` LTS.
+- `dual-run-verification`: Run old and new implementations side by side on identical inputs with explicit nondeterminism tolerance rules.
+- `strangler-fig-migration` (updated): Deepened with pre-checks, port applicability (language/DB/UI), five-recipe chaining diagram, per-step validation gates/exit criteria, and live-verified Research URLs.
+- `branch-by-abstraction` (updated): Deepened with pre-checks, port applicability, cross-links (`mysql-ext-to-pdo`, `request-to-undici`, `moment-to-temporal`), per-step gates, and live-verified Research URLs.
+- `golden-master-approval-testing` (updated): Deepened as the stack-agnostic `T-001` bootstrap (`requiresTests: false`) with port applicability, scrubbing guidance, Feathers book reference, and live-verified Research URLs.
+- `feature-flag-cutover` (updated): Deepened with fail-safe defaults, progressive rollout, kill-switch drill, mandatory retirement cleanup, port applicability, and live-verified Research URLs.
 
 ## [0.1.0] - 2026-12-30
 
