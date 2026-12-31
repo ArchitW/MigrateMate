@@ -5,7 +5,7 @@ description: Port legacy C99 translation units to Rust one unit at a time behind
 ecosystem: c
 category: language
 risk: high
-status: draft
+status: stable
 requiresTests: true
 verifiedAt: "2026-12-31"
 kind: port
@@ -50,10 +50,11 @@ relatedRecipes:
 
 # Port C99 Codebase Incrementally to Rust via FFI Strangler Fig
 
-> **Draft Status Notice:** This recipe ships as `status: draft` because this
-> repository's CI has no Rust toolchain (`rustc`/`cargo`) to execute an
-> end-to-end C99-to-Rust port verification. It is hidden from default
-> `recommend_recipes` output unless `includeDrafts: true` is passed.
+> **Verification Evidence:** Promoted to `status: stable` after executing the
+> C99 → Rust port stack end to end on [`examples/c99-port-demo/`](../../../examples/c99-port-demo/CASE-STUDY.md)
+> (`4/4` zero-normalizer oracles verified `equivalent`, ASan/UBSan clean,
+> phase-ordering negative gate verified, `P-001` and `P-002` passed
+> `verify_checkpoint`; `decommission` documented, not executed).
 
 ## Summary
 

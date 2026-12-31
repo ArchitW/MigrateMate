@@ -1,0 +1,31 @@
+{
+  "status": "verified",
+  "verdict": "equivalent",
+  "oracleId": "demo-cli-stdin",
+  "reasons": [
+    "Normalized stdout, normalized stderr, and exit code match the frozen oracle."
+  ],
+  "expectedExitCode": 0,
+  "actualExitCode": 0,
+  "stdoutDiff": {
+    "match": true,
+    "lineCountDelta": 0
+  },
+  "stderrDiff": {
+    "match": true,
+    "lineCountDelta": 0
+  },
+  "actualStdoutPreview": "lines=3 words=12 bytes=85 checksum=58d108ae\n",
+  "actualStderrPreview": "",
+  "reportPath": "<REPO_ROOT>/.migratemate/oracles/demo-cli-stdin/verifications/2026-12-31T05-28-00-363Z-eb05bdb0.json",
+  "warnings": [
+    "Captured output may contain secrets or PII. Review artifacts before sharing and never auto-commit captures."
+  ],
+  "caveat": "Golden masters encode CURRENT behavior including defects; they are not a correctness specification. Oracles do not satisfy the T-001 test gate in this release.",
+  "command": [
+    "node",
+    "run-stdin.mjs",
+    "rust/target/release/textstats-rs",
+    "samples/hello.txt"
+  ]
+}

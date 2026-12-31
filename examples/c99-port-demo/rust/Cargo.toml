@@ -1,0 +1,14 @@
+[package]
+name = "textstats-rust"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+name = "textstats"
+path = "src/lib.rs"
+
+[[bin]]
+name = "textstats-rs"
+path = "src/main.rs"

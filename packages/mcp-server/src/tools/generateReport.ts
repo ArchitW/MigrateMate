@@ -135,11 +135,13 @@ export async function handleGenerateReport(
       type: "known-issues"
     },
     { path: "tasks.md", content: generateTasksMarkdown(state), type: "tasks" },
-    ...state.tickets.map((ticket) => ({
-      path: ticket.path,
-      content: generateTicketMarkdown(ticket, state.preconditions),
-      type: "tickets" as const
-    })),
+    ...state.tickets
+      .filter((ticket) => ticket.kind !== "port")
+      .map((ticket) => ({
+        path: ticket.path,
+        content: generateTicketMarkdown(ticket, state.preconditions),
+        type: "tickets" as const
+      })),
     { path: "decisions.md", content: existingDecisions ?? generateDecisionsMarkdown(state), type: "decisions" },
     { path: "system-map.md", content: generateSystemMapMarkdown(dependencyGraph), type: "system-map" },
     { path: "state.json", content: JSON.stringify(state, null, 2) + "\n", type: "state" }

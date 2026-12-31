@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "1",
+  "id": "demo-cli-stdin",
+  "command": [
+    "node",
+    "run-stdin.mjs",
+    "build/textstats",
+    "samples/hello.txt"
+  ],
+  "cwd": ".",
+  "normalizers": [],
+  "timeoutMs": 30000,
+  "maxOutputBytes": 1048576,
+  "stabilityRuns": 2,
+  "envAllowlist": {
+    "LANG": "en_SG.UTF-8"
+  },
+  "git": {
+    "sha": "6eebe8648e96d6efe71ed4c3372111fa9c0e14a7",
+    "dirty": false
+  },
+  "capturedAt": "2026-12-31T05:27:59.954Z",
+  "serverVersion": "0.1.0",
+  "exitCode": 0,
+  "timedOut": false,
+  "stdoutTruncated": false,
+  "stderrTruncated": false,
+  "stdoutBytes": 44,
+  "stderrBytes": 0,
+  "normalizationRemovedFraction": {
+    "stdout": 0,
+    "stderr": 0
+  },
+  "stability": {
+    "runs": 2,
+    "stable": true,
+    "differingRegions": []
+  },
+  "warnings": [
+    "Captured output may contain secrets or PII. Review artifacts before sharing and never auto-commit captures."
+  ],
+  "caveat": "Golden masters encode CURRENT behavior including defects; they are not a correctness specification. Oracles do not satisfy the T-001 test gate in this release.",
+  "artifacts": {
+    "stdout": "stdout.txt",
+    "stderr": "stderr.txt",
+    "exitCode": "exit-code.txt"
+  }
+}

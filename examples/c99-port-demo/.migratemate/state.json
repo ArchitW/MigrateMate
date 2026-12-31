@@ -1,0 +1,587 @@
+{
+  "schemaVersion": "0.1",
+  "repoPath": "<REPO_ROOT>",
+  "projectName": "textstats-rust",
+  "ecosystems": [
+    "c",
+    "rust"
+  ],
+  "overallRisk": "medium",
+  "strategy": "Migrate runtime and dependencies incrementally with validation after each step.",
+  "preconditions": [
+    "Create a migration branch.",
+    "Confirm the application can run locally.",
+    "Run existing tests and record baseline results.",
+    "Create or update known issues register.",
+    "Avoid mixing behavior changes with migration changes."
+  ],
+  "updatedAt": "2026-12-31T05:28:01.106Z",
+  "baselineMetrics": {
+    "scannedFiles": 8,
+    "testFiles": 1,
+    "sqlConcatenation": 0,
+    "unguardedRedirects": 0,
+    "hardcodedSecrets": 0,
+    "xssSinks": 0,
+    "deprecatedRuntimeApis": 0,
+    "errorSuppression": 0,
+    "webrootClutter": 0
+  },
+  "currentMetrics": {
+    "scannedFiles": 8,
+    "testFiles": 1,
+    "sqlConcatenation": 0,
+    "unguardedRedirects": 0,
+    "hardcodedSecrets": 0,
+    "xssSinks": 0,
+    "deprecatedRuntimeApis": 0,
+    "errorSuppression": 0,
+    "webrootClutter": 0
+  },
+  "metricDeltas": [
+    {
+      "metric": "testFiles",
+      "label": "Application test files",
+      "baseline": 1,
+      "current": 1,
+      "delta": 0,
+      "direction": "unchanged"
+    },
+    {
+      "metric": "sqlConcatenation",
+      "label": "SQL concatenation sites",
+      "baseline": 0,
+      "current": 0,
+      "delta": 0,
+      "direction": "unchanged"
+    },
+    {
+      "metric": "unguardedRedirects",
+      "label": "Unguarded redirects",
+      "baseline": 0,
+      "current": 0,
+      "delta": 0,
+      "direction": "unchanged"
+    },
+    {
+      "metric": "hardcodedSecrets",
+      "label": "Hardcoded secrets",
+      "baseline": 0,
+      "current": 0,
+      "delta": 0,
+      "direction": "unchanged"
+    },
+    {
+      "metric": "xssSinks",
+      "label": "XSS output sinks",
+      "baseline": 0,
+      "current": 0,
+      "delta": 0,
+      "direction": "unchanged"
+    },
+    {
+      "metric": "deprecatedRuntimeApis",
+      "label": "Deprecated runtime APIs",
+      "baseline": 0,
+      "current": 0,
+      "delta": 0,
+      "direction": "unchanged"
+    },
+    {
+      "metric": "errorSuppression",
+      "label": "Silent error suppressions",
+      "baseline": 0,
+      "current": 0,
+      "delta": 0,
+      "direction": "unchanged"
+    },
+    {
+      "metric": "webrootClutter",
+      "label": "Webroot clutter / backup files",
+      "baseline": 0,
+      "current": 0,
+      "delta": 0,
+      "direction": "unchanged"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-001",
+      "title": "No CI configuration detected",
+      "area": "ci-not-detected",
+      "severity": "medium",
+      "summary": "No CI provider detected",
+      "evidence": [
+        "No CI provider detected"
+      ]
+    },
+    {
+      "id": "F-002",
+      "title": "No Docker configuration detected",
+      "area": "docker-not-detected",
+      "severity": "low",
+      "summary": "No Dockerfile or docker-compose file detected",
+      "evidence": [
+        "No Dockerfile or docker-compose file detected"
+      ]
+    }
+  ],
+  "tickets": [
+    {
+      "id": "T-001",
+      "order": 1,
+      "title": "Upgrade runtime",
+      "type": "runtime",
+      "risk": "high",
+      "painCategory": "stability",
+      "status": "todo",
+      "path": "tickets/T-001-upgrade-runtime.md",
+      "recipeIds": [
+        "c99-to-rust"
+      ],
+      "actions": [
+        "Update the local runtime version.",
+        "Update the runtime version in the manifest and lockfile.",
+        "Update the Docker base image.",
+        "Update the CI runtime version.",
+        "Reinstall dependencies.",
+        "Run tests and build."
+      ],
+      "validation": [
+        "cargo test",
+        "cargo build"
+      ],
+      "exitCriteria": [
+        "Targeted migration recipes completed without behavioral regression.",
+        "Validation commands pass (cargo test)."
+      ],
+      "rollback": "Revert manifest, lockfile, Dockerfile, and CI runtime changes.",
+      "notes": [],
+      "updatedAt": "2026-12-31T05:28:00.408Z"
+    },
+    {
+      "id": "T-002",
+      "order": 2,
+      "title": "Upgrade build tools",
+      "type": "build-tools",
+      "risk": "medium",
+      "painCategory": "debt",
+      "status": "todo",
+      "path": "tickets/T-002-upgrade-build-tools.md",
+      "recipeIds": [
+        "autotools-make-to-cmake"
+      ],
+      "actions": [
+        "Update build tool dependencies.",
+        "Update configuration files.",
+        "Run the production build and tests."
+      ],
+      "validation": [
+        "cargo test",
+        "cargo build"
+      ],
+      "exitCriteria": [
+        "Targeted migration recipes completed without behavioral regression.",
+        "Validation commands pass (cargo test)."
+      ],
+      "rollback": "Revert build tool dependency and configuration changes.",
+      "notes": [],
+      "updatedAt": "2026-12-31T05:28:00.408Z"
+    },
+    {
+      "id": "T-003",
+      "order": 3,
+      "title": "Post-migration shim and artifact cleanup",
+      "type": "shim-cleanup",
+      "risk": "low",
+      "painCategory": "debt",
+      "status": "todo",
+      "path": "tickets/T-003-post-migration-shim-and-artifact-cleanup.md",
+      "recipeIds": [],
+      "actions": [
+        "Remove temporary compatibility shims, feature flags, and legacy wrapper entrypoints.",
+        "Delete or quarantine dead backup files and redundant vendor directories.",
+        "Verify no live callers reference removed legacy modules."
+      ],
+      "validation": [
+        "cargo test"
+      ],
+      "exitCriteria": [
+        "Temporary shims and orphaned webroot clutter reach 0.",
+        "Validation checks pass (cargo test)."
+      ],
+      "rollback": "Restore quarantined shim or archive from version control if a caller still depends on it.",
+      "notes": [],
+      "updatedAt": "2026-12-31T05:28:00.408Z"
+    },
+    {
+      "id": "T-004",
+      "order": 4,
+      "title": "Final validation",
+      "type": "validation",
+      "risk": "low",
+      "painCategory": "stability",
+      "status": "todo",
+      "path": "tickets/T-004-final-validation.md",
+      "recipeIds": [],
+      "actions": [
+        "Run the full test suite.",
+        "Run the build.",
+        "Review migration checklist and known issues."
+      ],
+      "validation": [
+        "cargo test",
+        "cargo build"
+      ],
+      "exitCriteria": [
+        "All prior tickets are done or explicitly documented.",
+        "Zero regressed code metrics remain."
+      ],
+      "rollback": "Revert the migration branch if validation fails.",
+      "notes": [],
+      "updatedAt": "2026-12-31T05:28:00.408Z"
+    },
+    {
+      "id": "P-001",
+      "order": 1000,
+      "title": "Port src-checksum-c (dual-run)",
+      "type": "architecture",
+      "risk": "high",
+      "status": "done",
+      "path": "tickets/P-001-src-checksum-c-dual-run.md",
+      "recipeIds": [],
+      "actions": [
+        "Port unit `src-checksum-c` (dual-run) following `tickets/P-001-src-checksum-c-dual-run.md`."
+      ],
+      "validation": [
+        "verify_equivalence(oracleId: \"<oracle-id-for-src-checksum-c>\")"
+      ],
+      "exitCriteria": [
+        "verify_equivalence returns `equivalent` for oracle `<oracle-id-for-src-checksum-c>` using frozen manifest normalizers.",
+        "Zero unexplained diffs across representative inputs."
+      ],
+      "rollback": "Switch back to the legacy `src-checksum-c` implementation.",
+      "notes": [
+        "[2026-12-31] (in_progress) Start dual-run parity check with demo-cli-file oracle.",
+        "[2026-12-31] (done) Dual-run verified equivalent across all 4 zero-normalizer oracles."
+      ],
+      "updatedAt": "2026-12-31T05:28:00.703Z",
+      "kind": "port",
+      "unitId": "src-checksum-c",
+      "boundaryKind": "ffi",
+      "phase": "dual-run",
+      "oracleId": "demo-cli-file"
+    },
+    {
+      "id": "P-002",
+      "order": 1001,
+      "title": "Port src-checksum-c (cutover)",
+      "type": "architecture",
+      "risk": "high",
+      "status": "done",
+      "path": "tickets/P-002-src-checksum-c-cutover.md",
+      "recipeIds": [],
+      "actions": [
+        "Port unit `src-checksum-c` (cutover) following `tickets/P-002-src-checksum-c-cutover.md`."
+      ],
+      "validation": [
+        "verify_equivalence(oracleId: \"<oracle-id-for-src-checksum-c>\")"
+      ],
+      "exitCriteria": [
+        "verify_equivalence remains `equivalent` for oracle `<oracle-id-for-src-checksum-c>` on the cutover path.",
+        "Rollback toggle restores legacy behavior cleanly without data loss."
+      ],
+      "rollback": "Switch back to the legacy `src-checksum-c` implementation.",
+      "notes": [
+        "[2026-12-31] (in_progress) Switch boundary harness to Rust release binary.",
+        "[2026-12-31] (done) Cutover verified equivalent; decommission P-003 intentionally left todo."
+      ],
+      "updatedAt": "2026-12-31T05:28:01.106Z",
+      "kind": "port",
+      "unitId": "src-checksum-c",
+      "boundaryKind": "ffi",
+      "phase": "cutover",
+      "oracleId": "demo-cli-file"
+    },
+    {
+      "id": "P-003",
+      "order": 1002,
+      "title": "Port src-checksum-c (decommission)",
+      "type": "shim-cleanup",
+      "risk": "high",
+      "status": "todo",
+      "path": "tickets/P-003-src-checksum-c-decommission.md",
+      "recipeIds": [],
+      "actions": [
+        "Port unit `src-checksum-c` (decommission) following `tickets/P-003-src-checksum-c-decommission.md`."
+      ],
+      "validation": [
+        "verify_equivalence(oracleId: \"<oracle-id-for-src-checksum-c>\")"
+      ],
+      "exitCriteria": [
+        "verify_equivalence returns `equivalent` for oracle `<oracle-id-for-src-checksum-c>` after legacy removal.",
+        "Zero active callers reference the retired legacy unit."
+      ],
+      "rollback": "Switch back to the legacy `src-checksum-c` implementation.",
+      "notes": [],
+      "updatedAt": "2026-12-31T05:27:59.616Z",
+      "kind": "port",
+      "unitId": "src-checksum-c",
+      "boundaryKind": "ffi",
+      "phase": "decommission",
+      "oracleId": "<oracle-id-for-src-checksum-c>"
+    },
+    {
+      "id": "P-004",
+      "order": 1003,
+      "title": "Port src-counter-c (dual-run)",
+      "type": "architecture",
+      "risk": "high",
+      "status": "todo",
+      "path": "tickets/P-004-src-counter-c-dual-run.md",
+      "recipeIds": [],
+      "actions": [
+        "Port unit `src-counter-c` (dual-run) following `tickets/P-004-src-counter-c-dual-run.md`."
+      ],
+      "validation": [
+        "verify_equivalence(oracleId: \"<oracle-id-for-src-counter-c>\")"
+      ],
+      "exitCriteria": [
+        "verify_equivalence returns `equivalent` for oracle `<oracle-id-for-src-counter-c>` using frozen manifest normalizers.",
+        "Zero unexplained diffs across representative inputs."
+      ],
+      "rollback": "Switch back to the legacy `src-counter-c` implementation.",
+      "notes": [],
+      "updatedAt": "2026-12-31T05:27:59.616Z",
+      "kind": "port",
+      "unitId": "src-counter-c",
+      "boundaryKind": "ffi",
+      "phase": "dual-run",
+      "oracleId": "<oracle-id-for-src-counter-c>"
+    },
+    {
+      "id": "P-005",
+      "order": 1004,
+      "title": "Port src-counter-c (cutover)",
+      "type": "architecture",
+      "risk": "high",
+      "status": "todo",
+      "path": "tickets/P-005-src-counter-c-cutover.md",
+      "recipeIds": [],
+      "actions": [
+        "Port unit `src-counter-c` (cutover) following `tickets/P-005-src-counter-c-cutover.md`."
+      ],
+      "validation": [
+        "verify_equivalence(oracleId: \"<oracle-id-for-src-counter-c>\")"
+      ],
+      "exitCriteria": [
+        "verify_equivalence remains `equivalent` for oracle `<oracle-id-for-src-counter-c>` on the cutover path.",
+        "Rollback toggle restores legacy behavior cleanly without data loss."
+      ],
+      "rollback": "Switch back to the legacy `src-counter-c` implementation.",
+      "notes": [],
+      "updatedAt": "2026-12-31T05:27:59.616Z",
+      "kind": "port",
+      "unitId": "src-counter-c",
+      "boundaryKind": "ffi",
+      "phase": "cutover",
+      "oracleId": "<oracle-id-for-src-counter-c>"
+    },
+    {
+      "id": "P-006",
+      "order": 1005,
+      "title": "Port src-counter-c (decommission)",
+      "type": "shim-cleanup",
+      "risk": "high",
+      "status": "todo",
+      "path": "tickets/P-006-src-counter-c-decommission.md",
+      "recipeIds": [],
+      "actions": [
+        "Port unit `src-counter-c` (decommission) following `tickets/P-006-src-counter-c-decommission.md`."
+      ],
+      "validation": [
+        "verify_equivalence(oracleId: \"<oracle-id-for-src-counter-c>\")"
+      ],
+      "exitCriteria": [
+        "verify_equivalence returns `equivalent` for oracle `<oracle-id-for-src-counter-c>` after legacy removal.",
+        "Zero active callers reference the retired legacy unit."
+      ],
+      "rollback": "Switch back to the legacy `src-counter-c` implementation.",
+      "notes": [],
+      "updatedAt": "2026-12-31T05:27:59.616Z",
+      "kind": "port",
+      "unitId": "src-counter-c",
+      "boundaryKind": "ffi",
+      "phase": "decommission",
+      "oracleId": "<oracle-id-for-src-counter-c>"
+    },
+    {
+      "id": "P-007",
+      "order": 1006,
+      "title": "Port src-main-c (dual-run)",
+      "type": "architecture",
+      "risk": "high",
+      "status": "todo",
+      "path": "tickets/P-007-src-main-c-dual-run.md",
+      "recipeIds": [],
+      "actions": [
+        "Port unit `src-main-c` (dual-run) following `tickets/P-007-src-main-c-dual-run.md`."
+      ],
+      "validation": [
+        "verify_equivalence(oracleId: \"<oracle-id-for-src-main-c>\")"
+      ],
+      "exitCriteria": [
+        "verify_equivalence returns `equivalent` for oracle `<oracle-id-for-src-main-c>` using frozen manifest normalizers.",
+        "Zero unexplained diffs across representative inputs."
+      ],
+      "rollback": "Switch back to the legacy `src-main-c` implementation.",
+      "notes": [],
+      "updatedAt": "2026-12-31T05:27:59.616Z",
+      "kind": "port",
+      "unitId": "src-main-c",
+      "boundaryKind": "ffi",
+      "phase": "dual-run",
+      "oracleId": "<oracle-id-for-src-main-c>"
+    },
+    {
+      "id": "P-008",
+      "order": 1007,
+      "title": "Port src-main-c (cutover)",
+      "type": "architecture",
+      "risk": "high",
+      "status": "todo",
+      "path": "tickets/P-008-src-main-c-cutover.md",
+      "recipeIds": [],
+      "actions": [
+        "Port unit `src-main-c` (cutover) following `tickets/P-008-src-main-c-cutover.md`."
+      ],
+      "validation": [
+        "verify_equivalence(oracleId: \"<oracle-id-for-src-main-c>\")"
+      ],
+      "exitCriteria": [
+        "verify_equivalence remains `equivalent` for oracle `<oracle-id-for-src-main-c>` on the cutover path.",
+        "Rollback toggle restores legacy behavior cleanly without data loss."
+      ],
+      "rollback": "Switch back to the legacy `src-main-c` implementation.",
+      "notes": [],
+      "updatedAt": "2026-12-31T05:27:59.616Z",
+      "kind": "port",
+      "unitId": "src-main-c",
+      "boundaryKind": "ffi",
+      "phase": "cutover",
+      "oracleId": "<oracle-id-for-src-main-c>"
+    },
+    {
+      "id": "P-009",
+      "order": 1008,
+      "title": "Port src-main-c (decommission)",
+      "type": "shim-cleanup",
+      "risk": "high",
+      "status": "todo",
+      "path": "tickets/P-009-src-main-c-decommission.md",
+      "recipeIds": [],
+      "actions": [
+        "Port unit `src-main-c` (decommission) following `tickets/P-009-src-main-c-decommission.md`."
+      ],
+      "validation": [
+        "verify_equivalence(oracleId: \"<oracle-id-for-src-main-c>\")"
+      ],
+      "exitCriteria": [
+        "verify_equivalence returns `equivalent` for oracle `<oracle-id-for-src-main-c>` after legacy removal.",
+        "Zero active callers reference the retired legacy unit."
+      ],
+      "rollback": "Switch back to the legacy `src-main-c` implementation.",
+      "notes": [],
+      "updatedAt": "2026-12-31T05:27:59.616Z",
+      "kind": "port",
+      "unitId": "src-main-c",
+      "boundaryKind": "ffi",
+      "phase": "decommission",
+      "oracleId": "<oracle-id-for-src-main-c>"
+    },
+    {
+      "id": "P-010",
+      "order": 1009,
+      "title": "Port src-stats-h (dual-run)",
+      "type": "architecture",
+      "risk": "high",
+      "status": "todo",
+      "path": "tickets/P-010-src-stats-h-dual-run.md",
+      "recipeIds": [],
+      "actions": [
+        "Port unit `src-stats-h` (dual-run) following `tickets/P-010-src-stats-h-dual-run.md`."
+      ],
+      "validation": [
+        "verify_equivalence(oracleId: \"<oracle-id-for-src-stats-h>\")"
+      ],
+      "exitCriteria": [
+        "verify_equivalence returns `equivalent` for oracle `<oracle-id-for-src-stats-h>` using frozen manifest normalizers.",
+        "Zero unexplained diffs across representative inputs."
+      ],
+      "rollback": "Switch back to the legacy `src-stats-h` implementation.",
+      "notes": [],
+      "updatedAt": "2026-12-31T05:27:59.616Z",
+      "kind": "port",
+      "unitId": "src-stats-h",
+      "boundaryKind": "ffi",
+      "phase": "dual-run",
+      "oracleId": "<oracle-id-for-src-stats-h>"
+    },
+    {
+      "id": "P-011",
+      "order": 1010,
+      "title": "Port src-stats-h (cutover)",
+      "type": "architecture",
+      "risk": "high",
+      "status": "todo",
+      "path": "tickets/P-011-src-stats-h-cutover.md",
+      "recipeIds": [],
+      "actions": [
+        "Port unit `src-stats-h` (cutover) following `tickets/P-011-src-stats-h-cutover.md`."
+      ],
+      "validation": [
+        "verify_equivalence(oracleId: \"<oracle-id-for-src-stats-h>\")"
+      ],
+      "exitCriteria": [
+        "verify_equivalence remains `equivalent` for oracle `<oracle-id-for-src-stats-h>` on the cutover path.",
+        "Rollback toggle restores legacy behavior cleanly without data loss."
+      ],
+      "rollback": "Switch back to the legacy `src-stats-h` implementation.",
+      "notes": [],
+      "updatedAt": "2026-12-31T05:27:59.616Z",
+      "kind": "port",
+      "unitId": "src-stats-h",
+      "boundaryKind": "ffi",
+      "phase": "cutover",
+      "oracleId": "<oracle-id-for-src-stats-h>"
+    },
+    {
+      "id": "P-012",
+      "order": 1011,
+      "title": "Port src-stats-h (decommission)",
+      "type": "shim-cleanup",
+      "risk": "high",
+      "status": "todo",
+      "path": "tickets/P-012-src-stats-h-decommission.md",
+      "recipeIds": [],
+      "actions": [
+        "Port unit `src-stats-h` (decommission) following `tickets/P-012-src-stats-h-decommission.md`."
+      ],
+      "validation": [
+        "verify_equivalence(oracleId: \"<oracle-id-for-src-stats-h>\")"
+      ],
+      "exitCriteria": [
+        "verify_equivalence returns `equivalent` for oracle `<oracle-id-for-src-stats-h>` after legacy removal.",
+        "Zero active callers reference the retired legacy unit."
+      ],
+      "rollback": "Switch back to the legacy `src-stats-h` implementation.",
+      "notes": [],
+      "updatedAt": "2026-12-31T05:27:59.616Z",
+      "kind": "port",
+      "unitId": "src-stats-h",
+      "boundaryKind": "ffi",
+      "phase": "decommission",
+      "oracleId": "<oracle-id-for-src-stats-h>"
+    }
+  ]
+}

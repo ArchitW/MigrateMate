@@ -301,13 +301,16 @@ export function buildTickets(
     }
   }
 
-  // Keep completed/active/blocked historical tickets (such as completed baseline T-001) intact,
-  // and always place final validation last.
+  // Keep completed/active/blocked historical tickets (such as completed baseline T-001)
+  // AND all port tickets (kind === "port") intact, and always place final validation last.
   const retainedHistorical = previousTickets.filter(
-    (existing) => !matchedIds.has(existing.id) && existing.status !== "todo"
+    (existing) => !matchedIds.has(existing.id) && (existing.kind === "port" || existing.status !== "todo")
   );
 
   return [...retainedHistorical, ...currentTickets].sort((a, b) => {
+    const portA = a.kind === "port" ? 1 : 0;
+    const portB = b.kind === "port" ? 1 : 0;
+    if (portA !== portB) return portA - portB;
     if (a.type === "validation" && b.type !== "validation") return 1;
     if (b.type === "validation" && a.type !== "validation") return -1;
     return a.order - b.order;

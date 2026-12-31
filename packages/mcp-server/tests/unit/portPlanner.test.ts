@@ -1,8 +1,11 @@
-import { cp, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { analyzeRepository } from "../../src/analyzers/analyzeRepository.js";
+import { readOracleGitState } from "../../src/oracles/oracleRunner.js";
 import { handleGeneratePortPlan } from "../../src/tools/generatePortPlan.js";
 import { handleGenerateReport } from "../../src/tools/generateReport.js";
 import { generatePortPlanInputSchema, generateReportInputSchema } from "../../src/tools/schemas.js";
@@ -55,7 +58,7 @@ describe("port-map planner (generate_port_plan)", () => {
     );
 
     // 1. Support tier & incomplete graph propagation
-    expect(plan.supportTier).toBe("profile-only heuristics");
+    expect(plan.supportTier).toBe("verified pair");
     expect(plan.graphIncomplete).toBe(true);
     expect(plan.incompleteReasons.some((r) => r.includes("unresolved include"))).toBe(true);
     expect(plan.units.some((u) => u.provisional)).toBe(true);
@@ -89,11 +92,20 @@ describe("port-map planner (generate_port_plan)", () => {
     expect(plan.markdown).not.toMatch(/\bgo\s+(?:test|build)\b/i);
     expect(plan.markdown).not.toMatch(/\bdotnet\s+(?:test|build)\b/i);
 
-    // 7. Three phases per unit chained to baselines + loud known limitation
+    // 7. Three phases per unit chained to baselines + updated port-aware note
     expect(plan.tickets.length).toBe(plan.units.length * 3);
     expect(plan.tickets.every((t) => t.kind === "port")).toBe(true);
     expect(plan.markdown).toContain("verify_equivalence");
-    expect(plan.markdown).toContain("NOT port-aware yet");
+    expect(plan.markdown).toContain("Port tickets (P-XXX) use per-ticket qualifying-oracle test-first gates");
+    expect(plan.markdown).not.toContain("NOT port-aware yet");
+
+    // 7b. P-XXX tickets are persisted into state.json (order >= 1000 so T-001 stays order 1)
+    const stateAfterPlan = JSON.parse(
+      await readFile(path.join(repo, ".migratemate", "state.json"), "utf8")
+    ) as { tickets: Array<{ id: string; kind?: string; order: number; status: string }> };
+    const persistedPortIds = stateAfterPlan.tickets.filter((t) => t.kind === "port").map((t) => t.id);
+    expect(persistedPortIds).toEqual(plan.tickets.map((t) => t.id));
+    expect(stateAfterPlan.tickets.every((t) => t.order >= 1000)).toBe(true);
 
     // 8. Writes strictly confined under .migratemate/
     const after = await snapshotTree(repo);
@@ -107,7 +119,7 @@ describe("port-map planner (generate_port_plan)", () => {
     );
     expect(secondRun.markdown).toBe(plan.markdown);
 
-    // 10. generate_report(overwrite=true) preserves port-map.md, contracts/, and P-XXX tickets
+    // 10. generate_report(overwrite=true) preserves port-map.md, contracts/, P-XXX files, and P-XXX entries in state.json
     const contractRel = plan.contractFiles[0]!.path;
     const ticketRel = plan.tickets[0]!.path;
     await handleGenerateReport(generateReportInputSchema.parse({ repoPath: repo, overwrite: true }));
@@ -116,6 +128,13 @@ describe("port-map planner (generate_port_plan)", () => {
       plan.contractFiles[0]!.content
     );
     expect(await readFile(path.join(repo, ".migratemate", ticketRel), "utf8")).toBe(plan.tickets[0]!.markdown);
+    const stateAfterReport = JSON.parse(
+      await readFile(path.join(repo, ".migratemate", "state.json"), "utf8")
+    ) as { tickets: Array<{ id: string; kind?: string; order: number }> };
+    expect(stateAfterReport.tickets.some((t) => t.order === 1 && t.kind !== "port")).toBe(true);
+    expect(stateAfterReport.tickets.filter((t) => t.kind === "port").map((t) => t.id)).toEqual(
+      plan.tickets.map((t) => t.id)
+    );
   });
 
   it("produces a useful process-only plan for an unsupported target ecosystem", async () => {
@@ -131,5 +150,49 @@ describe("port-map planner (generate_port_plan)", () => {
     expect(plan.markdown).toContain("strangler-fig-migration");
     expect(plan.markdown).toContain("SUPPLY: target zig build/test command");
     expect(plan.units.length).toBeGreaterThan(0);
+  });
+
+  it("ignores .migratemate/ in readOracleGitState, preserves 'c' in co-located C+Rust repos, and excludes non-C helper files", async () => {
+    const repo = path.join(tempRoot, "c-plus-rust");
+    await cp(cFixturePath, repo, { recursive: true });
+    await mkdir(path.join(repo, "rust", "src"), { recursive: true });
+    await writeFile(path.join(repo, "rust", "Cargo.toml"), '[package]\nname = "demo"\nversion = "0.1.0"\nedition = "2021"\n');
+    await writeFile(path.join(repo, "rust", "src", "lib.rs"), "pub fn ok() {}\n");
+    await writeFile(path.join(repo, "helper.mjs"), "export const x = 1;\n");
+
+    // D3: root Makefile C repo with nested rust/Cargo.toml must keep "c" first in ecosystems.
+    const analysis = await analyzeRepository(repo);
+    expect(analysis.ecosystems[0]).toBe("c");
+    expect(analysis.ecosystems).toContain("rust");
+
+    // D7: C port plan excludes helper.mjs and rust/src/lib.rs.
+    const plan = await handleGeneratePortPlan(
+      generatePortPlanInputSchema.parse({ repoPath: repo, targetEcosystem: "rust" })
+    );
+    expect(plan.sourceEcosystem).toBe("c");
+    const allUnitFiles = plan.units.flatMap((u) => u.files);
+    expect(allUnitFiles.every((f) => f.endsWith(".c") || f.endsWith(".h"))).toBe(true);
+    expect(allUnitFiles).not.toContain("helper.mjs");
+    expect(allUnitFiles).not.toContain("rust/src/lib.rs");
+
+    // D2: readOracleGitState ignores .migratemate/ writes on a clean repo, still catches real edits.
+    const gitEnv = {
+      ...process.env,
+      GIT_AUTHOR_NAME: "Test",
+      GIT_AUTHOR_EMAIL: "test@example.com",
+      GIT_COMMITTER_NAME: "Test",
+      GIT_COMMITTER_EMAIL: "test@example.com",
+      GIT_CONFIG_NOSYSTEM: "1"
+    };
+    execFileSync("git", ["init", "-b", "main"], { cwd: repo, env: gitEnv });
+    execFileSync("git", ["add", "Makefile", "src", "include", "rust", "helper.mjs"], { cwd: repo, env: gitEnv });
+    execFileSync("git", ["commit", "-m", "init"], { cwd: repo, env: gitEnv });
+
+    const stateWithWorkspaceOnly = await readOracleGitState(repo);
+    expect(stateWithWorkspaceOnly.dirty).toBe(false);
+
+    await writeFile(path.join(repo, "helper.mjs"), "export const x = 2;\n");
+    const stateWithSourceEdit = await readOracleGitState(repo);
+    expect(stateWithSourceEdit.dirty).toBe(true);
   });
 });

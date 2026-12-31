@@ -1,0 +1,3 @@
+Hello MigrateMate
+Incremental C99 to Rust port case study
+Deterministic output check

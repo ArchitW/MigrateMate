@@ -91,6 +91,10 @@ export async function buildGenericAnalysis(
   }
 
   const detectedLanguages = await detectLanguages(repoPath);
+  const cBuild =
+    detectedLanguages.includes("c") || signals.some((signal) => signal.ecosystem === "c")
+      ? await detectCBuildInfo(repoPath)
+      : null;
   const ecosystems: Ecosystem[] = unique(signals.map((signal) => signal.ecosystem));
   if (ecosystems.length === 0) {
     for (const language of detectedLanguages) {
@@ -98,6 +102,19 @@ export async function buildGenericAnalysis(
       if (ecosystem && !ecosystems.includes(ecosystem)) {
         ecosystems.push(ecosystem);
       }
+    }
+  } else if (
+    detectedLanguages.includes("c") &&
+    !ecosystems.includes("c") &&
+    cBuild &&
+    (cBuild.standards.length > 0 || cBuild.buildFiles.length > 0)
+  ) {
+    const hasRootCBuild = cBuild.buildFiles.some((file) => !file.includes("/"));
+    const hasRootManifest = signals.some((signal) => !signal.manifest.includes("/"));
+    if (hasRootCBuild && !hasRootManifest) {
+      ecosystems.unshift("c");
+    } else {
+      ecosystems.push("c");
     }
   }
   const primary = ecosystems[0] ?? "general";
@@ -133,8 +150,7 @@ export async function buildGenericAnalysis(
       runtimeSources.push(value.source);
     }
   }
-  if (ecosystems.includes("c") || detectedLanguages.includes("c")) {
-    const cBuild = await detectCBuildInfo(repoPath);
+  if (cBuild) {
     const std = cBuild.standards[0];
     if (std && !("c" in versions)) {
       versions.c = std;

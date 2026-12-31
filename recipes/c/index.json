@@ -33,7 +33,7 @@
       "path": "recipes/c/language/c99-to-rust.md",
       "category": "language",
       "risk": "high",
-      "status": "draft",
+      "status": "stable",
       "requiresTests": true,
       "kind": "port",
       "port": {
