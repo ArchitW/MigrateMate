@@ -25,6 +25,29 @@
         "files": ["Makefile", "configure.ac", "CMakeLists.txt"],
         "indicators": ["Makefile", "configure.ac", "AM_INIT_AUTOMAKE"]
       }
+    },
+    {
+      "id": "c99-to-rust",
+      "title": "Port C99 Codebase Incrementally to Rust via FFI Strangler Fig",
+      "description": "Port legacy C99 translation units to Rust one unit at a time behind a #[repr(C)] FFI boundary, golden-master oracles, and unsafe audits.",
+      "path": "recipes/c/language/c99-to-rust.md",
+      "category": "language",
+      "risk": "high",
+      "status": "draft",
+      "requiresTests": true,
+      "kind": "port",
+      "port": {
+        "strategy": "strangler-fig-ffi",
+        "boundary": "ffi",
+        "oracle": "cli-golden-master"
+      },
+      "tags": ["c", "c99", "rust", "ffi", "port"],
+      "source": { "name": "c", "versionRange": "c99" },
+      "target": { "name": "rust", "versionRange": "*" },
+      "applicability": {
+        "files": ["Makefile", "CMakeLists.txt", "compile_commands.json"],
+        "indicators": ["-std=c99", "c99", "gnu99"]
+      }
     }
   ]
 }

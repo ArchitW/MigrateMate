@@ -274,9 +274,15 @@ export async function generatePortPlan(input: PortPlanInput): Promise<PortPlanOu
 
   let supportTier: SupportTier;
   let supportTierReason: string;
-  if (sourceProfile?.capabilities.dependencyGraph === "supported" && targetProfile) {
+  // "verified pair" requires a status:"stable" port recipe WITH committed end-to-end evidence.
+  // Draft port recipes (such as c99-to-rust) must stay at "profile-only heuristics".
+  const hasVerifiedPair = false;
+  if (hasVerifiedPair) {
+    supportTier = "verified pair";
+    supportTierReason = `Verified stable port recipe with committed end-to-end evidence exists for "${sourceEcosystem}" -> "${targetEcosystem}".`;
+  } else if (sourceProfile?.capabilities.dependencyGraph === "supported" && targetProfile) {
     supportTier = "profile-only heuristics";
-    supportTierReason = `Source "${sourceEcosystem}" supports static dependency extraction; target "${targetEcosystem}" is a registered profile (no verified port recipe exists yet).`;
+    supportTierReason = `Source "${sourceEcosystem}" supports static dependency extraction; target "${targetEcosystem}" is a registered profile (no verified stable port recipe with committed end-to-end evidence exists yet).`;
   } else if (!targetProfile) {
     supportTier = "unsupported target — process-only plan";
     supportTierReason = `No profile exists for target "${targetEcosystem}". Plan uses stack-agnostic general baselines and SUPPLY placeholders.`;

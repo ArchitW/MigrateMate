@@ -4,6 +4,13 @@ export type { Ecosystem };
 
 export type RecipeRisk = "low" | "medium" | "high" | "critical";
 export type RecipeStatus = "draft" | "stable" | "deprecated";
+export type RecipeKind = "upgrade" | "port";
+
+export interface RecipePortMetadata {
+  strategy?: string;
+  boundary?: string;
+  oracle?: string;
+}
 
 export interface RecipeTechnologyRef {
   name?: string;
@@ -32,6 +39,8 @@ export interface RecipeIndexEntry {
   target?: RecipeTechnologyRef;
   applicability?: RecipeApplicability;
   relatedRecipes?: string[];
+  kind?: RecipeKind;
+  port?: RecipePortMetadata;
 }
 
 export interface RecipeIndex {
