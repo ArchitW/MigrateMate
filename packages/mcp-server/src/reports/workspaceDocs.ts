@@ -8,7 +8,15 @@ import type {
 import type { MissingSkill } from "../skills/skillTypes.js";
 
 export type TicketStatus = "todo" | "in_progress" | "done" | "blocked";
+export type TicketKind = "upgrade" | "port";
+export type PortPhase = "dual-run" | "cutover" | "decommission";
 export type DeltaDirection = "improved" | "regressed" | "unchanged";
+
+export interface PortTestFirstRecord {
+  oracleId: string;
+  satisfiedAt: string;
+  ticketId: string;
+}
 
 export interface MetricSummary {
   scannedFiles: number;
@@ -56,6 +64,12 @@ export interface ProjectTicket {
   rollback: string;
   notes: string[];
   updatedAt: string;
+  kind?: TicketKind;
+  unitId?: string;
+  boundaryKind?: string;
+  phase?: PortPhase;
+  oracleId?: string;
+  portTestFirstSatisfied?: PortTestFirstRecord;
 }
 
 export interface TestGateBypassRecord {
@@ -256,7 +270,13 @@ export function buildTickets(
         ...(step.exitCriteria ? { exitCriteria: [...step.exitCriteria] } : {}),
         rollback: step.rollback,
         notes: [...existing.notes],
-        updatedAt: existing.updatedAt
+        updatedAt: existing.updatedAt,
+        ...(existing.kind ? { kind: existing.kind } : {}),
+        ...(existing.unitId ? { unitId: existing.unitId } : {}),
+        ...(existing.boundaryKind ? { boundaryKind: existing.boundaryKind } : {}),
+        ...(existing.phase ? { phase: existing.phase } : {}),
+        ...(existing.oracleId ? { oracleId: existing.oracleId } : {}),
+        ...(existing.portTestFirstSatisfied ? { portTestFirstSatisfied: existing.portTestFirstSatisfied } : {})
       });
     } else {
       maxNumber += 1;

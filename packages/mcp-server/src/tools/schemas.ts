@@ -75,7 +75,8 @@ export const updateTicketInputSchema = z.strictObject({
   status: z.enum(["todo", "in_progress", "done", "blocked"]),
   note: z.string().optional(),
   outputPath: z.string().default(".migratemate"),
-  force: z.boolean().default(false)
+  force: z.boolean().default(false),
+  oracleId: z.string().min(1).optional()
 });
 
 export const analyzeHotspotsInputSchema = z.strictObject({
