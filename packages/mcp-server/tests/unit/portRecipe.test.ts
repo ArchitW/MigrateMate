@@ -7,7 +7,7 @@ import addFormats from "ajv-formats";
 import matter from "gray-matter";
 import { describe, expect, it } from "vitest";
 import type { RepositoryAnalysis } from "../../src/analyzers/types.js";
-import { loadBundledRecipeIndex } from "../../src/recipes/bundledRecipes.js";
+import { RecipeCache } from "../../src/recipes/recipeCache.js";
 import { matchRecipes } from "../../src/recipes/recipeMatcher.js";
 import { handleGeneratePortPlan } from "../../src/tools/generatePortPlan.js";
 import { handleRecommendRecipes } from "../../src/tools/recommendRecipes.js";
@@ -52,49 +52,67 @@ describe("port recipe schema and c99-to-rust matching", () => {
   });
 
   it("hides draft c99-to-rust by default, surfaces it with includeDrafts:true on C99 fixture, and rejects unrelated 'c'", async () => {
-    const defaultRecs = await handleRecommendRecipes(
-      recommendRecipesInputSchema.parse({ repoPath: cFixturePath, includeDrafts: false })
-    );
-    expect(defaultRecs.recommendations.map((r) => r.recipeId)).not.toContain("c99-to-rust");
+    const tmpCacheRoot = await mkdtemp(path.join(os.tmpdir(), "mm-c99-rec-cache-"));
+    const prevCacheDir = process.env.MIGRATEMATE_CACHE_DIR;
+    process.env.MIGRATEMATE_CACHE_DIR = tmpCacheRoot;
+    try {
+      const cIndex = JSON.parse(await readFile(path.join(repoRoot, "recipes", "c", "index.json"), "utf8"));
+      const cache = new RecipeCache();
+      await cache.writeIndex("c", cIndex);
 
-    const draftRecs = await handleRecommendRecipes(
-      recommendRecipesInputSchema.parse({ repoPath: cFixturePath, includeDrafts: true })
-    );
-    const c99Match = draftRecs.recommendations.find((r) => r.recipeId === "c99-to-rust");
-    expect(c99Match).toBeDefined();
-    expect(c99Match!.evidence.some((e) => e.toLowerCase().includes("c99"))).toBe(true);
+      const defaultRecs = await handleRecommendRecipes(
+        recommendRecipesInputSchema.parse({ repoPath: cFixturePath, includeDrafts: false }),
+        { cache }
+      );
+      expect(defaultRecs.recommendations.map((r) => r.recipeId)).not.toContain("c99-to-rust");
 
-    // JS fixture must NOT recommend c99-to-rust even with includeDrafts:true
-    const jsRecs = await handleRecommendRecipes(
-      recommendRecipesInputSchema.parse({ repoPath: jsFixturePath, includeDrafts: true })
-    );
-    expect(jsRecs.recommendations.map((r) => r.recipeId)).not.toContain("c99-to-rust");
+      const draftRecs = await handleRecommendRecipes(
+        recommendRecipesInputSchema.parse({ repoPath: cFixturePath, includeDrafts: true }),
+        { cache }
+      );
+      const c99Match = draftRecs.recommendations.find((r) => r.recipeId === "c99-to-rust");
+      expect(c99Match).toBeDefined();
+      expect(c99Match!.evidence.some((e) => e.toLowerCase().includes("c99"))).toBe(true);
 
-    // Negative test: repo with only the letter "c" in unrelated text must NOT match c99-to-rust
-    const cIndex = loadBundledRecipeIndex("c")!;
-    const unrelatedAnalysis = {
-      repoPath: "/tmp/unrelated-calc",
-      ecosystem: "general",
-      ecosystems: ["general"],
-      languages: ["cobol"],
-      packageManager: "unknown",
-      projectName: "calc-core",
-      runtime: { sources: [] },
-      dependencies: {},
-      devDependencies: {},
-      peerDependencies: {},
-      optionalDependencies: {},
-      frameworks: [],
-      testing: { detected: false, frameworks: [], testScripts: [], testFiles: 0, coverageDetected: false, confidence: "none" },
-      buildTools: [],
-      ci: { detected: false, providers: [], nodeVersions: [] },
-      docker: { detected: false, files: [], nodeImages: [] },
-      risks: [],
-      summary: { overallRisk: "low", riskCount: 0, highCount: 0, mediumCount: 0, lowCount: 0, criticalCount: 0 }
-    } as unknown as RepositoryAnalysis;
+      // JS fixture must NOT recommend c99-to-rust even with includeDrafts:true
+      const jsRecs = await handleRecommendRecipes(
+        recommendRecipesInputSchema.parse({ repoPath: jsFixturePath, includeDrafts: true }),
+        { cache }
+      );
+      expect(jsRecs.recommendations.map((r) => r.recipeId)).not.toContain("c99-to-rust");
 
-    const negativeMatches = await matchRecipes(unrelatedAnalysis, cIndex, true);
-    expect(negativeMatches.map((m) => m.recipeId)).not.toContain("c99-to-rust");
+      // Negative test: repo with only the letter "c" in unrelated text must NOT match c99-to-rust
+      const unrelatedAnalysis = {
+        repoPath: "/tmp/unrelated-calc",
+        ecosystem: "general",
+        ecosystems: ["general"],
+        languages: ["cobol"],
+        packageManager: "unknown",
+        projectName: "calc-core",
+        runtime: { sources: [] },
+        dependencies: {},
+        devDependencies: {},
+        peerDependencies: {},
+        optionalDependencies: {},
+        frameworks: [],
+        testing: { detected: false, frameworks: [], testScripts: [], testFiles: 0, coverageDetected: false, confidence: "none" },
+        buildTools: [],
+        ci: { detected: false, providers: [], nodeVersions: [] },
+        docker: { detected: false, files: [], nodeImages: [] },
+        risks: [],
+        summary: { overallRisk: "low", riskCount: 0, highCount: 0, mediumCount: 0, lowCount: 0, criticalCount: 0 }
+      } as unknown as RepositoryAnalysis;
+
+      const negativeMatches = await matchRecipes(unrelatedAnalysis, cIndex, true);
+      expect(negativeMatches.map((m) => m.recipeId)).not.toContain("c99-to-rust");
+    } finally {
+      if (prevCacheDir === undefined) {
+        delete process.env.MIGRATEMATE_CACHE_DIR;
+      } else {
+        process.env.MIGRATEMATE_CACHE_DIR = prevCacheDir;
+      }
+      await rm(tmpCacheRoot, { recursive: true, force: true });
+    }
   });
 
   it("keeps generate_port_plan support tier at profile-only heuristics while c99-to-rust is draft", async () => {
